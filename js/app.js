@@ -944,10 +944,10 @@ function gate(mode){if(!CLOUD_ON)return;let g=$('#gate');if(!g){g=document.creat
  if(mode==='wait'){g.innerHTML=`<div class="gate-card">${brand}<p class="sub" style="margin:0;text-align:center">Opening your designs…</p></div>`;return}
  if(mode==='off'){g.innerHTML=`<div class="panel gate-card">${brand}<p class="sub" style="margin:0;text-align:center">Sign-in could not be reached. Check your connection and try again.</p><button type="button" class="btn gold" id="gt-retry">Try again</button>${skip}</div>`;
   $('#gt-retry').onclick=()=>cloudInit();$('#gt-skip').onclick=gateOff;return}
- g.innerHTML=`<form class="panel gate-card" id="gt">${brand}<div style="text-align:center"><h2 style="font-size:30px">${up?'Create your account':'Sign in'}</h2><p class="sub" style="margin:6px auto 0">${up?'One account keeps your designs on every device and lets you share them with your partner.':'Welcome back. Your designs are waiting.'}</p></div>
+ g.innerHTML=`<form class="panel gate-card" id="gt">${brand}<div class="gate-head"><h2>${up?'Create your account':'Sign in'}</h2>${up?'<p class="sub">One account keeps your designs on every device.</p>':''}</div>
   ${up?'<div class="f"><label for="gt-name">Name</label><input type="text" id="gt-name" autocomplete="name" required></div>':''}
   <div class="f"><label for="gt-email">Email</label><input type="email" id="gt-email" autocomplete="email" required></div>
-  <div class="f"><label for="gt-pass"><span>Password</span><button type="button" class="link" id="gt-eye" aria-pressed="false">Show</button></label><input type="password" id="gt-pass" placeholder="${up?'At least 6 characters':''}" autocomplete="${up?'new-password':'current-password'}" minlength="6" required></div>
+  <div class="f"><label for="gt-pass">Password</label><div class="pw"><input type="password" id="gt-pass" placeholder="${up?'At least 6 characters':''}" autocomplete="${up?'new-password':'current-password'}" minlength="6" required><button type="button" class="pw-eye" id="gt-eye" aria-pressed="false">Show</button></div></div>
   <p class="err" id="gt-err" hidden></p>
   <button class="btn gold" id="gt-go">${up?'Create account':'Sign in'}</button>
   <button type="button" class="btn" id="gt-swap">${up?'I already have an account':'Create an account'}</button>${skip}</form>`;
@@ -1001,7 +1001,7 @@ function authModal(mode){if(!cloud.sb){toast('Sign-in needs an internet connecti
  L.innerHTML=`<div class="scrim" id="scrim"><form class="panel modal" id="au" style="width:min(440px,100%)"><div><div class="eyebrow">Account</div><h2 style="font-size:30px;margin-top:6px">${up?'Create your account':'Sign in'}</h2><p class="sub" style="margin-top:6px">${up?'An account keeps your designs in step across devices and lets you share them with your partner.':'Pick up your designs on this device.'}</p></div>
   ${up?'<div class="f"><label for="au-name">Name</label><input type="text" id="au-name" autocomplete="name" required></div>':''}
   <div class="f"><label for="au-email">Email</label><input type="email" id="au-email" autocomplete="email" required></div>
-  <div class="f"><label for="au-pass"><span>Password</span><button type="button" class="link" id="au-eye" aria-pressed="false">Show</button></label><input type="password" id="au-pass" placeholder="${up?'At least 6 characters':''}" autocomplete="${up?'new-password':'current-password'}" minlength="6" required></div>
+  <div class="f"><label for="au-pass">Password</label><div class="pw"><input type="password" id="au-pass" placeholder="${up?'At least 6 characters':''}" autocomplete="${up?'new-password':'current-password'}" minlength="6" required><button type="button" class="pw-eye" id="au-eye" aria-pressed="false">Show</button></div></div>
   <p class="err" id="au-err" hidden></p>
   <div class="row" style="justify-content:space-between"><button type="button" class="btn ghost" id="au-swap" style="padding-left:0">${up?'I have an account':'Create account'}</button><div class="row"><button type="button" class="btn ghost" id="au-cancel">Cancel</button><button class="btn gold" id="au-go">${up?'Create account':'Sign in'}</button></div></div></form></div>`;
  eye('au');$('#au-cancel').onclick=()=>L.innerHTML='';$('#au-swap').onclick=()=>authModal(up?'in':'up');
