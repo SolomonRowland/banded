@@ -249,6 +249,7 @@ const HELP={
  accentCoverage:'How far small stones run along the band. A full eternity goes all the way around and cannot be resized.',
  accentStone:'What the small stones are. They usually match the center stone, but a colored accent adds character.',
  accentSetting:'How the small stones are held. Pavé uses tiny beads of metal for the most sparkle. Channel sets them between two walls of metal, which is smoother and more secure.',
+ accentLayout:'The path the stones follow along the band. A straight row is the classic. Twisted winds two strands around each other, and double or triple rows add width and sparkle.',
  accentCount:'Roughly how many small stones there are. More stones mean more sparkle, more cost and a little more upkeep.',
  accentSize:'The size of each small stone. Smaller stones look delicate. Larger ones look bolder.',
  insideStones:'A stone set on the inside of the band, against the skin. Only the wearer knows it is there.',
@@ -335,6 +336,8 @@ function guideModal(toNew){const first=!guideSeen();const L=$('#layer');let step
   $('#scrim').onclick=e=>{if(e.target.id==='scrim'&&!first){guideDone();L.innerHTML=''}};
   L.querySelector('.modal').scrollTop=0};
  draw()}
+const BAND_TYPES=['Men\'s wedding band','Wedding band','Anniversary band','Eternity band'];const BAND_TPL=['Blank','Simple band'];
+const isMale=id=>(person(id)||{}).sex==='Male';
 function newModal(){if(!S.people.some(x=>x.size)){toast(S.people.length?'Add a ring size under People first.':'Add who the ring is for under People first.');location.hash='#people';return}if(!guideSeen()){guideModal(true);return}let kind='single';const L=$('#layer');
  L.innerHTML=`<div class="scrim" id="scrim"><form class="panel modal" id="nf"><div><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="eyebrow">New design</div><button type="button" class="btn ghost sm" id="n-guide" style="padding:0">Ring guide</button></div><h2 style="font-size:30px">What are you designing?</h2></div>
  <div class="choice"><button type="button" data-k="single" class="on"><b>One ring</b><span>An engagement ring, band or anniversary ring on its own.</span></button><button type="button" data-k="set"><b>A set</b><span>Rings designed together. Choose which details they share.</span></button></div>
@@ -344,20 +347,24 @@ function newModal(){if(!S.people.some(x=>x.size)){toast(S.people.length?'Add a r
  <div class="f"><label for="n-tpl">Start from</label><select id="n-tpl">${Object.keys(TEMPLATES).map(s=>`<option>${s}</option>`).join('')}</select></div>
  <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="n-cancel">Cancel</button><button class="btn gold">Create design</button></div></form></div>`;
  L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;L.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x===b));$('#n-setw').hidden=kind!=='set';$('#n-typew').hidden=kind==='set'});
+ const fit=()=>{const m=isMale($('#n-person').value);const set=(el,list)=>{el.innerHTML=list.map(x=>`<option>${esc(x)}</option>`).join('');el.dispatchEvent(new Event('dd-sync'))};
+  set($('#n-type'),m?BAND_TYPES:O.ringType);set($('#n-tpl'),Object.keys(TEMPLATES).filter(k=>!m||BAND_TPL.includes(k)));
+  L.querySelector('.choice').hidden=m;if(m){kind='single';L.querySelectorAll('.choice [data-k]').forEach(x=>x.classList.toggle('on',x.dataset.k==='single'));$('#n-setw').hidden=true;$('#n-typew').hidden=false}};
+ $('#n-person').onchange=fit;fit();
  $('#n-cancel').onclick=()=>L.innerHTML='';$('#n-guide').onclick=()=>guideModal(true);$('#scrim').onclick=e=>{if(e.target.id==='scrim')L.innerHTML=''};
  $('#nf').onsubmit=e=>{e.preventDefault();const pid=$('#n-person').value;const p=person(pid);const tpl=TEMPLATES[$('#n-tpl').value];const roles=kind==='set'?SETS[$('#n-set').value]:[$('#n-type').value];
   const me=S.people.find(x=>x.id!==pid);
   const blankCost=()=>({center:'',setting:'',accents:'',band:'',engraving:'',other:''});
   const rings=roles.map((role,i)=>{const his=role==='Partner band';const f=i===0&&role==='Engagement ring'?{...tpl}:(tpl.metal?{metal:tpl.metal,karat:tpl.karat}:{});
    f.ringType=his?'Wedding band':role==='Eternity band'?'Eternity band':role==='Engagement ring'?'Engagement ring':role==='Wedding band'?'Wedding band':role;
-   if(role!=='Engagement ring'){f.stoneType=f.stoneType||'None (plain band)';f.bandWidth=his?'6.0 mm':'2.0 mm'}
+   if(role!=='Engagement ring'){f.stoneType=f.stoneType||'None (plain band)';f.bandWidth=his||(kind==='single'&&isMale(pid))?'6.0 mm':'2.0 mm'}
    f.size=his&&me?me.size:p.size;return {role,recipient:his&&me?me.id:undefined,f,eng:[],cost:blankCost()}});
   const d={id:'d'+uid(),name:kind==='set'?'New set for '+p.name:'New '+roles[0].toLowerCase(),kind,recipient:pid,status:'Idea',rating:0,notes:'',sharedKeys:kind==='set'?['metal','karat','finish','size']:[],shared:{},rings};
   if(kind==='set'){d.sharedKeys.forEach(k=>{d.shared[k]=k==='size'?p.size:(tpl[k]||'')})}
   S.designs.push(d);S.ui.ring=0;save();L.innerHTML='';location.hash='#design-'+d.id;toast(`Size ${p.size} filled in from ${p.name}'s profile`)};}
 
 /* ================= Designer ================= */
-function field(d,i,k,label){const v=getV(d,i,k);const opts=O[k];const isSet=d.kind==='set';const shared=isSet&&d.sharedKeys.includes(k);
+function field(d,i,k,label){const v=getV(d,i,k);let opts=O[k];if(k==='ringType'&&isMale(d.rings[i].recipient||d.recipient))opts=[...new Set([...BAND_TYPES,...(v?[v]:[])])];const isSet=d.kind==='set';const shared=isSet&&d.sharedKeys.includes(k);
  const p=person(d.rings[i].recipient||d.recipient);const pre=k==='size'&&p&&+v===+p.size;
  const lab=k==='size'?sizeLabel:x=>x;
  return `<div class="f ${shared?'shared':''}"><label for="f-${k}"><span class="lb">${label}${HELP[k]?`<button type="button" class="info ${HELPK===k?'on':''}" data-help="${k}" aria-label="About ${esc(label.toLowerCase())}" aria-expanded="${HELPK===k}">i</button>`:''}</span>${pre?`<span class="prefill">from ${esc(p.name)}</span>`:''}${isSet?`<button type="button" class="link ${shared?'on':''}" data-share="${k}" title="${shared?'Shared by every ring in the set':'Only this ring'}">${shared?'⛓ All rings':'This ring'}</button>`:''}</label>
@@ -424,8 +431,10 @@ function vDesigner(el){const id=location.hash.slice(8);const d=design(id);if(!d)
      <div class="links">${dFinds(d).map(x=>`<div class="lrow">${findPhoto(x)?ph(findPhoto(x),'thumb'):''}<a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.store)} ↗</b> <span class="muted">${esc(x.desc)}</span></a><button class="btn sm ghost" data-fdel="${x.id}">Unlink</button></div>`).join('')}
      <div class="row" style="flex-wrap:nowrap;margin-top:6px"><input type="text" id="l-url" placeholder="Paste a link to a ring you found" style="flex:2" aria-label="Link"><select id="l-store" style="flex:1" aria-label="Store"><option value="">Store…</option>${S.stores.map(x=>`<option>${esc(x.name)}</option>`).join('')}<option>Other</option></select><button class="btn sm" id="l-add">Link</button></div></div></div>
      <div class="f"><label for="d-notes">Notes <span class="hint">the only free-text box</span></label><textarea id="d-notes" rows="3">${esc(d.notes)}</textarea></div></div></details>
-  </div></div>`;
+  </div></div>
+ <div class="savebar"><span class="muted">Changes save as you go.</span><button class="btn gold" id="d-save">Save design</button></div>`;
  // events
+ $('#d-save').onclick=()=>{save();location.hash='#designs';toast(`“${d.name}” saved`)};
  $('#d-name').oninput=e=>{d.name=e.target.value;save()};
  $('#d-status').onchange=e=>{d.status=e.target.value;save()};
  $('#d-stars').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;d.rating=+b.dataset.r===d.rating?0:+b.dataset.r;save();render()};
@@ -483,7 +492,7 @@ function vPeople(el){let p=person(S.ui.person)||S.people[0];
  <section class="panel block"><header><h2>Ring size</h2><span class="muted mono" style="font-size:13px">${p.size?`Inside diameter ${sizeMM(p.size).toFixed(2)} mm · circumference ${(sizeMM(p.size)*Math.PI).toFixed(1)} mm`:''}</span></header>
   <div class="form2">${sel('size','US size',sizeLabel)}${sel('finger','Worn on')}${sel('sizeSource','How we know')}${sel('knuckle','Knuckle and fit')}</div></section>
  <section class="panel block"><header><h2>About</h2></header>
-  <div class="form2"><div class="f"><label for="p-name">Name</label><input type="text" id="p-name" value="${esc(p.name)}"></div>${sel('relation','Relationship')}${sel('birthMonth','Birthstone')}${sel('budget','Budget')}</div></section>
+  <div class="form2"><div class="f"><label for="p-name">Name</label><input type="text" id="p-name" value="${esc(p.name)}"></div>${sel('sex','Male or female')}${sel('relation','Relationship')}${sel('birthMonth','Birthstone')}${sel('budget','Budget')}</div></section>
  <section class="panel block"><header><h2>Taste</h2></header>
   <div class="form2">${pick('metals',0,'Favorite metal')}${pick('metals',1,'Second choice metal')}${pick('stonePref',0,'Favorite stone')}${pick('stonePref',1,'Second choice stone')}${pick('stylePref',0,'Style')}${pick('stylePref',1,'Second style')}
   <div class="f wide"><label for="p-notes">Notes about their taste</label><textarea id="p-notes" rows="3">${esc(p.notes)}</textarea></div></div></section>
@@ -491,7 +500,9 @@ function vPeople(el){let p=person(S.ui.person)||S.people[0];
   <div class="form2">${sel('undertone','Skin undertone')}${sel('lifestyle','Hands and lifestyle')}${sel('allergy','Metal sensitivities')}</div></section>
  <section class="panel block"><header><h2>Designs for ${esc(p.name)}</h2></header>
   <div class="list">${mine.map(d=>`<a class="li" href="#design-${d.id}" style="text-decoration:none"><div><div class="tt">${esc(d.name)}</div><div class="dd">${esc(summary(resolve(d,0)))}</div></div><span class="price mono">${money(designCost(d))}</span></a>`).join('')||'<div class="li muted">None yet</div>'}</div></section>
+ <div class="savebar"><span class="muted">Changes save as you go.</span><button class="btn gold" id="p-save">Save ${esc(p.name)}</button></div>
  <section class="panel block"><header><h2>Remove ${esc(p.name)}</h2></header><div style="padding:20px 24px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap"><p class="sub" style="margin:0">Takes ${esc(p.name)} and their size, taste and notes out of People.</p><button class="btn" id="p-del">Remove person</button></div></section></div>`;
+ $('#p-save').onclick=()=>{save();toast(`${p.name} saved`)};
  $('#p-who').onchange=e=>{S.ui.person=e.target.value;save();render();window.scrollTo(0,0)};
  el.querySelectorAll('[data-pk]').forEach(x=>x.onchange=()=>{const k=x.dataset.pk;const old=p[k];p[k]=k==='size'&&x.value?+x.value:x.value;let n=0;
   if(k==='size'&&p.size)S.designs.forEach(d=>d.rings.forEach((r,i)=>{if(wearer(d,i)!==p.id)return;const sh=d.kind==='set'&&d.sharedKeys.includes('size')&&!(r.recipient&&r.recipient!==d.recipient);const cur=sh?d.shared.size:r.f.size;if(+cur===+p.size)return;if(cur===''||cur==null||+cur===+old){if(sh)d.shared.size=p.size;else r.f.size=p.size;n++}}));
@@ -506,6 +517,7 @@ function vPeople(el){let p=person(S.ui.person)||S.people[0];
 function personModal(){const L=$('#layer');
  L.innerHTML=`<div class="scrim" id="scrim"><form class="panel modal" id="pf" style="width:min(460px,100%)"><div><div class="eyebrow">New person</div><h2 style="font-size:30px;margin-top:6px">Who is the ring for?</h2><p class="sub" style="margin-top:6px">Start with their name. You can fill in the rest of their details on their page.</p></div>
   <div class="f"><label for="np-name"><span>Name</span><span class="hint">required</span></label><input type="text" id="np-name" maxlength="60" autocomplete="off" required></div>
+  <div class="f"><label for="np-sex"><span>Male or female</span><span class="hint">sets which rings are offered</span></label><select id="np-sex"><option value="">Choose…</option>${O.sex.map(o=>`<option>${o}</option>`).join('')}</select></div>
   <div class="f"><label for="np-rel">Relationship</label><select id="np-rel"><option value="">Choose…</option>${O.relation.map(o=>`<option>${esc(o)}</option>`).join('')}</select></div>
   <div class="f"><label for="np-size"><span>Ring size</span><span class="hint">add later if you don't know it</span></label><select id="np-size"><option value="">Not sure yet</option>${O.size.map(o=>`<option value="${o}">${esc(sizeLabel(o))}</option>`).join('')}</select></div>
   <p class="err" id="np-err" hidden></p>
@@ -514,7 +526,7 @@ function personModal(){const L=$('#layer');
  $('#pf').onsubmit=e=>{e.preventDefault();const name=$('#np-name').value.trim();const er=$('#np-err');
   if(!name){er.textContent='Enter a name to add this person.';er.hidden=false;$('#np-name').focus();return}
   if(S.people.some(x=>x.name.trim().toLowerCase()===name.toLowerCase())){er.textContent=name+' is already in People.';er.hidden=false;return}
-  const n={id:'p'+uid(),name,relation:$('#np-rel').value,size:$('#np-size').value?+$('#np-size').value:'',metals:[],stonePref:[],stylePref:[],notes:''};
+  const n={id:'p'+uid(),name,sex:$('#np-sex').value,relation:$('#np-rel').value,size:$('#np-size').value?+$('#np-size').value:'',metals:[],stonePref:[],stylePref:[],notes:''};
   S.people.push(n);S.ui.person=n.id;save();L.innerHTML='';render();window.scrollTo(0,0);toast(name+' added')};
  $('#np-name').focus()}
 
@@ -786,6 +798,7 @@ function dataMenu(){const el=$('#data');if(!el)return;const who=cloud.user&&(clo
  el.innerHTML=`<option value="" hidden>Settings</option><option value="guide">Ring guide</option>${CLOUD_ON?`<optgroup label="${cloud.ready?esc('Signed in as '+who):'Account'}">${cloud.ready?'<option value="partner">Invite someone</option><option value="switch">Switch account</option><option value="signout">Sign out</option>':'<option value="signin">Sign in</option><option value="signup">Create account</option>'}</optgroup>`:''}<optgroup label="Data"><option value="sample">Load sample data</option><option value="fresh">Start fresh</option><option value="backup">Download backup</option><option value="restore">Restore from backup</option></optgroup>`;
  el.value='';el.dispatchEvent(new Event('dd-sync'))}
 function loadSB(){return new Promise((res,rej)=>{if(window.supabase)return res();const el=document.createElement('script');el.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';el.onload=()=>res();el.onerror=()=>rej(new Error('offline'));document.head.appendChild(el)})}
+function eye(p){const b=$('#'+p+'-eye'),i=$('#'+p+'-pass');if(!b||!i)return;b.onclick=()=>{const on=i.type==='password';i.type=on?'text':'password';b.textContent=on?'Hide':'Show';b.setAttribute('aria-pressed',on);b.classList.toggle('on',on);i.focus()}}
 function gateOff(){const g=$('#gate');if(g)g.remove()}
 function gate(mode){if(!CLOUD_ON)return;let g=$('#gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}
  const wm=document.querySelector('.top .wm');const brand=`<div class="wm" style="justify-content:center">${wm?wm.innerHTML:'Banded'}</div>`;const up=mode==='up';
@@ -796,11 +809,11 @@ function gate(mode){if(!CLOUD_ON)return;let g=$('#gate');if(!g){g=document.creat
  g.innerHTML=`<form class="panel gate-card" id="gt">${brand}<div style="text-align:center"><h2 style="font-size:30px">${up?'Create your account':'Sign in'}</h2><p class="sub" style="margin:6px auto 0">${up?'One account keeps your designs on every device and lets you share them with your partner.':'Welcome back. Your designs are waiting.'}</p></div>
   ${up?'<div class="f"><label for="gt-name">Name</label><input type="text" id="gt-name" autocomplete="name" required></div>':''}
   <div class="f"><label for="gt-email">Email</label><input type="email" id="gt-email" autocomplete="email" required></div>
-  <div class="f"><label for="gt-pass">Password <span class="hint">${up?'at least 6 characters':''}</span></label><input type="password" id="gt-pass" autocomplete="${up?'new-password':'current-password'}" minlength="6" required></div>
+  <div class="f"><label for="gt-pass"><span>Password</span><button type="button" class="link" id="gt-eye" aria-pressed="false">Show</button></label><input type="password" id="gt-pass" placeholder="${up?'At least 6 characters':''}" autocomplete="${up?'new-password':'current-password'}" minlength="6" required></div>
   <p class="err" id="gt-err" hidden></p>
   <button class="btn gold" id="gt-go">${up?'Create account':'Sign in'}</button>
   <button type="button" class="btn" id="gt-swap">${up?'I already have an account':'Create an account'}</button>${skip}</form>`;
- $('#gt-swap').onclick=()=>gate(up?'in':'up');$('#gt-skip').onclick=gateOff;
+ eye('gt');$('#gt-swap').onclick=()=>gate(up?'in':'up');$('#gt-skip').onclick=gateOff;
  const fail=t=>{const e=$('#gt-err');if(e){e.textContent=t;e.hidden=false}const b=$('#gt-go');if(b)b.disabled=false};
  $('#gt').onsubmit=async e=>{e.preventDefault();$('#gt-go').disabled=true;const email=$('#gt-email').value.trim();const password=$('#gt-pass').value;
   try{const {data,error}=up?await cloud.sb.auth.signUp({email,password,options:{data:{name:$('#gt-name').value.trim()}}}):await cloud.sb.auth.signInWithPassword({email,password});
@@ -850,10 +863,10 @@ function authModal(mode){if(!cloud.sb){toast('Sign-in needs an internet connecti
  L.innerHTML=`<div class="scrim" id="scrim"><form class="panel modal" id="au" style="width:min(440px,100%)"><div><div class="eyebrow">Account</div><h2 style="font-size:30px;margin-top:6px">${up?'Create your account':'Sign in'}</h2><p class="sub" style="margin-top:6px">${up?'An account keeps your designs in step across devices and lets you share them with your partner.':'Pick up your designs on this device.'}</p></div>
   ${up?'<div class="f"><label for="au-name">Name</label><input type="text" id="au-name" autocomplete="name" required></div>':''}
   <div class="f"><label for="au-email">Email</label><input type="email" id="au-email" autocomplete="email" required></div>
-  <div class="f"><label for="au-pass">Password <span class="hint">${up?'at least 6 characters':''}</span></label><input type="password" id="au-pass" autocomplete="${up?'new-password':'current-password'}" minlength="6" required></div>
+  <div class="f"><label for="au-pass"><span>Password</span><button type="button" class="link" id="au-eye" aria-pressed="false">Show</button></label><input type="password" id="au-pass" placeholder="${up?'At least 6 characters':''}" autocomplete="${up?'new-password':'current-password'}" minlength="6" required></div>
   <p class="err" id="au-err" hidden></p>
   <div class="row" style="justify-content:space-between"><button type="button" class="btn ghost" id="au-swap" style="padding-left:0">${up?'I have an account':'Create account'}</button><div class="row"><button type="button" class="btn ghost" id="au-cancel">Cancel</button><button class="btn gold" id="au-go">${up?'Create account':'Sign in'}</button></div></div></form></div>`;
- $('#au-cancel').onclick=()=>L.innerHTML='';$('#au-swap').onclick=()=>authModal(up?'in':'up');
+ eye('au');$('#au-cancel').onclick=()=>L.innerHTML='';$('#au-swap').onclick=()=>authModal(up?'in':'up');
  const fail=t=>{const e=$('#au-err');if(e){e.textContent=t;e.hidden=false}const g=$('#au-go');if(g)g.disabled=false};
  $('#au').onsubmit=async e=>{e.preventDefault();$('#au-go').disabled=true;const email=$('#au-email').value.trim();const password=$('#au-pass').value;
   try{const {data,error}=up?await cloud.sb.auth.signUp({email,password,options:{data:{name:$('#au-name').value.trim()}}}):await cloud.sb.auth.signInWithPassword({email,password});

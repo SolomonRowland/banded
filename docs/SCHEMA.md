@@ -110,6 +110,7 @@ These are the keys allowed in `ring.f` and `design.shared`. Full option lists ar
 | `accentCoverage` | Stones along the band | 5 choices, e.g. None, Quarter way, Half way |
 | `accentStone` | Accent stone | 17 choices, e.g. Natural diamond, Lab diamond, Moissanite |
 | `accentSetting` | Accent setting | 8 choices, e.g. Micro-pavé, Pavé, French pavé |
+| `accentLayout` | Band stone layout | 9 choices, e.g. Straight row, Twisted / rope, Double row |
 | `accentCount` | Number of stones | 11 choices, e.g. 0, 6, 10 |
 | `accentSize` | Accent stone size | 8 choices, e.g. 0.8 mm, 1.0 mm, 1.2 mm |
 
