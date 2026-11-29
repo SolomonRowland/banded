@@ -644,16 +644,34 @@ function vBrief(el){const d=design(S.ui.design)||S.designs[0];if(!d){location.ha
 }
 
 /* ================= Search design ================= */
-function searchTerms(d){const f=resolve(d,0);const t=[];
- if(hasStone(f)){if(f.carat)t.push(f.carat.replace(' ct','').replace(/\.00$/,'')+' carat');if(f.stoneColor&&!/Colorless|Near/.test(f.stoneColor))t.push(f.stoneColor.toLowerCase());if(f.shape)t.push(f.shape.toLowerCase());t.push(f.stoneType.replace('Natural ','').toLowerCase())}
- if(f.halo&&f.halo!=='None')t.push(f.halo.toLowerCase());else if(f.style&&!/Plain|Minimal/.test(f.style))t.push(f.style.split(' (')[0].toLowerCase());
- if(f.accentCoverage&&f.accentCoverage!=='None')t.push(f.accentCoverage==='Full eternity'?'eternity':'pavé');
- if(f.edge==='Milgrain')t.push('milgrain');
- t.push((f.ringType||'engagement ring').toLowerCase().replace("men's ",'mens '));
- if(f.metal)t.push(f.metal.replace(/Two-tone.*/,'two tone').toLowerCase());
+function searchTerms(d){const f=resolve(d,0);const t=[];const on=k=>f[k]&&!/^(None|Not applicable|Same as band|Not sure)/.test(f[k]);const lc=x=>String(x).toLowerCase();
+ const band=!hasStone(f);
+ if(!band){
+  if(f.carat)t.push(f.carat.replace(' ct','').replace(/\.00$/,'')+' carat');
+  if(on('stoneColor')&&!/Colorless|Near/.test(f.stoneColor))t.push(lc(f.stoneColor));
+  if(f.shape)t.push(lc(f.shape));
+  t.push(lc(f.stoneType.replace('Natural ','')));
+  if(on('halo'))t.push(lc(f.halo));
+  if(on('sideStones'))t.push('three stone');
+  else if(f.style&&!/Plain|Minimal|Halo|Pavé/.test(f.style))t.push(lc(f.style.split(' (')[0].split(' /')[0]));
+  if(on('settingType')&&!/^Prong$/.test(f.settingType))t.push(lc(f.settingType.split(' /')[0]));
+  if(/^[3468] prongs/.test(f.prongCount||''))t.push(f.prongCount.replace(' prongs',' prong'));
+  if(on('orientation')&&f.orientation!=='North-south')t.push(lc(f.orientation));
+ }
+ if(on('accentLayout')&&!/Straight/.test(f.accentLayout))t.push(lc(f.accentLayout.split(' /')[0].split(' (')[0]));
+ if(on('accentCoverage'))t.push(f.accentCoverage==='Full eternity'?'eternity':lc(f.accentSetting&&on('accentSetting')?f.accentSetting.replace('Micro-pavé','pavé'):'pavé'));
+ if(on('profile')&&!/^(Flat|Half-round)$/.test(f.profile))t.push(lc(f.profile.replace('Cathedral shoulders','cathedral')));
+ if(band){if(f.bandWidth)t.push(f.bandWidth.replace(' mm','mm'));if(on('fit')&&/Comfort/.test(f.fit))t.push('comfort fit');if(on('finish')&&f.finish!=='High polish')t.push(lc(f.finish.split(' /')[0].replace('Satin','brushed')))}
+ if(on('edge')&&f.edge!=='Plain')t.push(lc(f.edge));
+ t.push(lc(f.ringType||'engagement ring').replace("men's ",'mens ').replace(' / ring guard',''));
+ if(f.karat&&/k$/.test(f.karat))t.push(f.karat);
+ if(f.metal)t.push(lc(f.metal.replace(/Two-tone.*/,'two tone')));
  if(d.kind==='set')t.push('bridal set');
- return [...new Set(t)].join(' ')}
-function searchURL(q,where){const g=(x,m)=>'https://www.google.com/search?q='+encodeURIComponent(x)+(m?'&tbm='+m:'');
+ return [...new Set(t.join(' ').split(' '))].join(' ')}
+const PRICE={'Under $1,500':[0,1500],'$1,500–3,000':[1500,3000],'$3,000–5,000':[3000,5000],'$5,000–8,000':[5000,8000],'$8,000–12,000':[8000,12000],'$12,000–20,000':[12000,20000],'$20,000+':[20000,0]};
+function simPrice(d){const p=S.ui.simP&&S.ui.simP[d.id];if(p!==undefined)return p;const w=person(d.recipient);return w&&PRICE[w.budget]?w.budget:''}
+const priceNum=s=>{const m=String(s||'').replace(/,/g,'').match(/\d+(\.\d+)?/);return m?+m[0]:NaN};
+function searchURL(q,where,pr){const r=PRICE[pr];const tb=r?'&tbs='+encodeURIComponent('mr:1,price:1'+(r[0]?',ppr_min:'+r[0]:'')+(r[1]?',ppr_max:'+r[1]:'')):'';const g=(x,m)=>'https://www.google.com/search?q='+encodeURIComponent(x)+(m?'&tbm='+m:'')+(m==='shop'?tb:'');
  if(where==='shopping')return g(q,'shop');if(where==='images')return g(q,'isch');if(where==='pinterest')return 'https://www.pinterest.com/search/pins/?q='+encodeURIComponent(q);
  const st=S.stores.find(x=>x.id===where);return st?g('site:'+st.domain+' '+q):g(q,'shop')}
 /* ================= Similar rings ================= */
@@ -662,8 +680,8 @@ function searchURL(q,where){const g=(x,m)=>'https://www.google.com/search?q='+en
    Otherwise the same search opens on each store's own site with one tap. */
 const SIM={};
 function vSimilar(el){const d=design(S.ui.design)||S.designs[0];if(!d){location.hash='#designs';return}S.ui.design=d.id;
- S.ui.simQ=S.ui.simQ||{};const q=(S.ui.simQ[d.id]||searchTerms(d)).trim();const st=S.stores.find(x=>x.id===S.ui.simWhere);const where=st?st.id:'all';
- const key=d.id+'|'+q+'|'+where;const hit=SIM[key];
+ S.ui.simQ=S.ui.simQ||{};const q=(S.ui.simQ[d.id]||searchTerms(d)).trim();const st=S.stores.find(x=>x.id===S.ui.simWhere);const where=st?st.id:'all';const pr=simPrice(d);
+ const key=d.id+'|'+q+'|'+where+'|'+pr;const hit=SIM[key];
  const places=[['shopping','Google Shopping'],['images','Google Images'],['pinterest','Pinterest'],...S.stores.map(x=>[x.id,x.name])];
  const saved=r=>S.finds.some(x=>x.url===r.link);
  const results=!cloud.ready?(CLOUD_ON?`<div class="panel" style="padding:32px 24px;text-align:center"><h2>See photos and prices here</h2><p class="sub" style="margin:8px auto 16px">Sign in and matching rings load on this page, ready to scroll and save.</p><button class="btn gold" id="sm-in">Sign in</button></div>`:'')
@@ -675,15 +693,18 @@ function vSimilar(el){const d=design(S.ui.design)||S.designs[0];if(!d){location.
  <div class="head"><div><div class="eyebrow">Similar rings</div><h1>Rings like yours</h1><p class="sub">Searched from the choices you made for “${esc(d.name)}”, so there is nothing to retype. Save a ring you like and it joins this design's finds and its brief.</p></div>
   <div class="row"><select id="sm-d" class="filled" style="width:auto" aria-label="Design">${S.designs.map(x=>`<option value="${x.id}" ${x.id===d.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div></div>
  <form class="panel form2" id="sm-f">
-  <div class="f wide"><label for="sm-q"><span>Search words</span><span class="hint">filled in from the design</span></label><input type="text" id="sm-q" value="${esc(q)}"></div>
+  <div class="f wide"><label for="sm-q"><span>Search words</span><span class="hint">filled in from the design</span></label><textarea id="sm-q" rows="3">${esc(q)}</textarea></div>
+  <div class="f"><label for="sm-price"><span>Price range</span>${person(d.recipient)&&person(d.recipient).budget?`<span class="hint">from ${esc(person(d.recipient).name)}'s budget</span>`:''}</label><select id="sm-price" class="filled"><option value="">Any price</option>${O.budget.map(o=>`<option ${o===pr?'selected':''}>${esc(o)}</option>`).join('')}</select></div>
   ${cloud.ready?`<div class="f"><label for="sm-where">Where to look</label><select id="sm-where" class="filled"><option value="all">All stores</option>${S.stores.map(x=>`<option value="${x.id}" ${x.id===where?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
   <div class="f" style="justify-content:flex-end"><div class="row"><button class="btn gold" id="sm-go">Search again</button><button type="button" class="btn ghost" id="sm-reset">Reset words</button></div></div>`:`<div class="f wide"><div class="row"><button class="btn" id="sm-go">Update links</button><button type="button" class="btn ghost" id="sm-reset">Reset words</button></div></div>`}
  </form>
  ${results}
  <section class="panel block"><header><h2>${cloud.ready?'Open the same search elsewhere':'Open this search'}</h2></header>
-  <div class="list">${places.map(([id,name])=>`<div class="li"><div><div class="tt">${esc(name)}</div></div><a class="btn sm" href="${esc(searchURL(q,id))}" target="_blank" rel="noopener">Open ↗</a></div>`).join('')}</div></section>`;
+  <div class="list">${places.map(([id,name])=>`<div class="li"><div><div class="tt">${esc(name)}</div></div><a class="btn sm" href="${esc(searchURL(q,id,pr))}" target="_blank" rel="noopener">Open ↗</a></div>`).join('')}</div></section>`;
  $('#sm-d').onchange=e=>{S.ui.design=e.target.value;save();render();window.scrollTo(0,0)};
- $('#sm-f').onsubmit=e=>{e.preventDefault();const v=$('#sm-q').value.trim();if(v&&v!==searchTerms(d))S.ui.simQ[d.id]=v;else delete S.ui.simQ[d.id];const w=$('#sm-where');if(w)S.ui.simWhere=w.value;delete SIM[d.id+'|'+(v||searchTerms(d))+'|'+(w&&S.stores.find(x=>x.id===w.value)?w.value:'all')];save();render()};
+ $('#sm-q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#sm-go').click()}};
+ $('#sm-price').onchange=e=>{S.ui.simP=S.ui.simP||{};S.ui.simP[d.id]=e.target.value;save();render()};
+ $('#sm-f').onsubmit=e=>{e.preventDefault();const v=$('#sm-q').value.replace(/\s+/g,' ').trim();if(v&&v!==searchTerms(d))S.ui.simQ[d.id]=v;else delete S.ui.simQ[d.id];const w=$('#sm-where');if(w)S.ui.simWhere=w.value;delete SIM[d.id+'|'+(v||searchTerms(d))+'|'+(w&&S.stores.find(x=>x.id===w.value)?w.value:'all')+'|'+pr];save();render()};
  $('#sm-reset').onclick=()=>{delete S.ui.simQ[d.id];save();render()};
  {const w=$('#sm-where');if(w)w.onchange=()=>{S.ui.simWhere=w.value;save();render()}}
  {const b=$('#sm-in');if(b)b.onclick=()=>authModal('in')}
@@ -691,10 +712,10 @@ function vSimilar(el){const d=design(S.ui.design)||S.designs[0];if(!d){location.
   const nf={id:'f'+uid(),url:r.link,store:m?m.name:(r.store||'Other'),desc:r.title.slice(0,90),tag:'Overall look',liked:true,design:d.id};if(r.price)nf.price=r.price;
   if(r.image){const np=addWebPhoto(nf.id,r.image,r.link);if(np)nf.photo=np.id}
   S.finds.unshift(nf);save();b.textContent='Saved';b.disabled=true;toast('Saved to this design\'s finds')});
- if(cloud.ready&&!hit&&q)simRun(key,q,st)}
-async function simRun(key,q,st){SIM[key]={busy:true};let out;
- try{const {data,error}=await cloud.sb.functions.invoke('ring-search',{body:{q,store:st?st.name:''}});if(error)throw error;
-  out={rows:(Array.isArray(data&&data.results)?data.results:[]).filter(r=>r&&/^https:\/\//i.test(r.link||'')).slice(0,40).map(r=>({title:String(r.title||'').slice(0,140),price:String(r.price||'').slice(0,24),store:String(r.store||'').slice(0,60),link:r.link,image:/^https:\/\//i.test(r.image||'')?r.image:''}))}}
+ if(cloud.ready&&!hit&&q)simRun(key,q,st,pr)}
+async function simRun(key,q,st,pr){SIM[key]={busy:true};let out;const r=PRICE[pr];
+ try{const {data,error}=await cloud.sb.functions.invoke('ring-search',{body:{q,store:st?st.name:'',min:r?r[0]:0,max:r?r[1]:0}});if(error)throw error;
+  out={rows:(Array.isArray(data&&data.results)?data.results:[]).filter(r=>r&&/^https:\/\//i.test(r.link||'')).filter(x=>{if(!r)return true;const n=priceNum(x.price);return isNaN(n)||(n>=r[0]*0.9&&(!r[1]||n<=r[1]*1.1))}).slice(0,40).map(r=>({title:String(r.title||'').slice(0,140),price:String(r.price||'').slice(0,24),store:String(r.store||'').slice(0,60),link:r.link,image:/^https:\/\//i.test(r.image||'')?r.image:''}))}}
  catch(e){out={err:true,rows:[]}}
  SIM[key]=out;if(view()==='similar'&&$('#sm-wait'))keepScroll()}
 
