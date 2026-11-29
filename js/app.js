@@ -326,14 +326,14 @@ function guideModal(toNew){const first=!guideSeen();const L=$('#layer');let step
    `<div class="help">Tap the <span class="info" aria-hidden="true" style="margin:0 3px;cursor:default;display:inline-grid;vertical-align:-3px">i</span> beside any field for a short explanation. This guide is always under Menu at the top.</div>`]];
  const close=()=>{guideDone();L.innerHTML='';if(toNew)newModal()};
  const draw=()=>{const [t,s,...body]=pages[step];const last=step===pages.length-1;
-  L.innerHTML=`<div class="scrim" id="scrim"><div class="panel modal guide" role="dialog" aria-label="Ring guide"><div><div class="row" style="justify-content:space-between;flex-wrap:nowrap;min-height:30px"><div class="eyebrow">Ring guide · ${step+1} of ${pages.length}</div>${first?'':`<button type="button" class="btn ghost sm" id="g-skip" style="padding:0">${toNew?'Skip guide':'Close'}</button>`}</div><h2 style="font-size:30px;margin-top:6px">${t}</h2><p class="sub" style="margin-top:6px">${s}</p></div>
+  L.innerHTML=`<div class="scrim" id="scrim"><div class="panel modal guide" role="dialog" aria-label="Ring guide"><div><div class="row" style="justify-content:space-between;flex-wrap:nowrap;min-height:30px"><div class="eyebrow">Ring guide · ${step+1} of ${pages.length}</div><button type="button" class="btn sm" id="g-skip">${toNew?'Skip guide':'Close'}</button></div><h2 style="font-size:30px;margin-top:6px">${t}</h2><p class="sub" style="margin-top:6px">${s}</p></div>
    ${body.join('')}
-   ${first?'':`<div class="f"><label for="g-jump">Jump to</label><select id="g-jump" class="filled">${pages.map((p,j)=>`<option value="${j}" ${j===step?'selected':''}>${j+1}. ${p[0]}</option>`).join('')}</select></div>`}
+   ${false?'':`<div class="f"><label for="g-jump">Jump to</label><select id="g-jump" class="filled">${pages.map((p,j)=>`<option value="${j}" ${j===step?'selected':''}>${j+1}. ${p[0]}</option>`).join('')}</select></div>`}
    <div class="row g-nav"><span style="flex:1"></span>${step?'<button type="button" class="btn" id="g-back">Back</button>':''}<button type="button" class="btn gold" id="g-next">${last?(toNew?'Start designing':'Done'):'Next'}</button></div></div></div>`;
   const sk=$('#g-skip');if(sk)sk.onclick=close;const bk=$('#g-back');if(bk)bk.onclick=()=>{step--;draw()};
   const jp=$('#g-jump');if(jp)jp.onchange=()=>{step=+jp.value;draw()};
   $('#g-next').onclick=()=>{if(last)close();else{step++;draw()}};
-  $('#scrim').onclick=e=>{if(e.target.id==='scrim'&&!first){guideDone();L.innerHTML=''}};
+  $('#scrim').onclick=e=>{if(e.target.id==='scrim'){guideDone();L.innerHTML=''}};
   L.querySelector('.modal').scrollTop=0};
  draw()}
 const BAND_TYPES=['Men\'s wedding band','Wedding band','Anniversary band','Eternity band'];const BAND_TPL=['Blank','Simple band'];
