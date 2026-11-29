@@ -781,8 +781,31 @@ function dataMenu(){const el=$('#data');if(!el)return;const who=cloud.user&&(clo
  el.innerHTML=`<option value="">Menu</option><option value="guide">Ring guide</option>${CLOUD_ON?`<optgroup label="${cloud.ready?esc('Signed in as '+who):'Account'}">${cloud.ready?'<option value="partner">Share with your partner</option><option value="signout">Sign out</option>':'<option value="signin">Sign in</option><option value="signup">Create account</option>'}</optgroup>`:''}<optgroup label="Colors">${THEMES.map(([k,l])=>`<option value="theme:${k}">${k===cur?'✓ ':''}${l}</option>`).join('')}</optgroup><optgroup label="Data"><option value="sample">Load sample data</option><option value="fresh">Start fresh</option><option value="backup">Download backup</option><option value="restore">Restore from backup</option></optgroup>`;
  el.value='';el.dispatchEvent(new Event('dd-sync'))}
 function loadSB(){return new Promise((res,rej)=>{if(window.supabase)return res();const el=document.createElement('script');el.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';el.onload=()=>res();el.onerror=()=>rej(new Error('offline'));document.head.appendChild(el)})}
-async function cloudInit(){if(!CLOUD_ON)return;try{await loadSB();cloud.sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
-  const {data}=await cloud.sb.auth.getSession();if(data&&data.session)await cloudStart(data.session.user)}catch(e){setSync('Offline')}
+function gateOff(){const g=$('#gate');if(g)g.remove()}
+function gate(mode){if(!CLOUD_ON)return;let g=$('#gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}
+ const wm=document.querySelector('.top .wm');const brand=`<div class="wm" style="justify-content:center">${wm?wm.innerHTML:'Banded'}</div>`;const up=mode==='up';
+ const skip='<button type="button" class="btn ghost sm" id="gt-skip">Continue without an account</button>';
+ if(mode==='wait'){g.innerHTML=`<div class="gate-card">${brand}<p class="sub" style="margin:0;text-align:center">Opening your designs…</p></div>`;return}
+ if(mode==='off'){g.innerHTML=`<div class="panel gate-card">${brand}<p class="sub" style="margin:0;text-align:center">Sign-in could not be reached. Check your connection and try again.</p><button type="button" class="btn gold" id="gt-retry">Try again</button>${skip}</div>`;
+  $('#gt-retry').onclick=()=>cloudInit();$('#gt-skip').onclick=gateOff;return}
+ g.innerHTML=`<form class="panel gate-card" id="gt">${brand}<div style="text-align:center"><h2 style="font-size:30px">${up?'Create your account':'Sign in'}</h2><p class="sub" style="margin:6px auto 0">${up?'One account keeps your designs on every device and lets you share them with your partner.':'Welcome back. Your designs are waiting.'}</p></div>
+  ${up?'<div class="f"><label for="gt-name">Name</label><input type="text" id="gt-name" autocomplete="name" required></div>':''}
+  <div class="f"><label for="gt-email">Email</label><input type="email" id="gt-email" autocomplete="email" required></div>
+  <div class="f"><label for="gt-pass">Password <span class="hint">${up?'at least 6 characters':''}</span></label><input type="password" id="gt-pass" autocomplete="${up?'new-password':'current-password'}" minlength="6" required></div>
+  <p class="err" id="gt-err" hidden></p>
+  <button class="btn gold" id="gt-go">${up?'Create account':'Sign in'}</button>
+  <button type="button" class="btn" id="gt-swap">${up?'I already have an account':'Create an account'}</button>${skip}</form>`;
+ $('#gt-swap').onclick=()=>gate(up?'in':'up');$('#gt-skip').onclick=gateOff;
+ const fail=t=>{const e=$('#gt-err');if(e){e.textContent=t;e.hidden=false}const b=$('#gt-go');if(b)b.disabled=false};
+ $('#gt').onsubmit=async e=>{e.preventDefault();$('#gt-go').disabled=true;const email=$('#gt-email').value.trim();const password=$('#gt-pass').value;
+  try{const {data,error}=up?await cloud.sb.auth.signUp({email,password,options:{data:{name:$('#gt-name').value.trim()}}}):await cloud.sb.auth.signInWithPassword({email,password});
+   if(error)return fail(/invalid login/i.test(error.message||'')?'That email and password do not match. Try again, or create an account.':(error.message||'That did not work. Check the email and password.'));
+   if(!data||!data.session)return fail('Account created, but it is waiting on an email confirmation. Turn off “Confirm email” in Supabase, then sign in.');
+   gateOff();await cloudStart(data.session.user);dataMenu();if(cloud.ready)toast('Signed in. Your designs now stay in step.')}
+  catch(x){fail('Could not reach the server. Check your connection.')}}}
+async function cloudInit(){if(!CLOUD_ON)return;gate('wait');let ses=null;try{await loadSB();cloud.sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
+  const {data}=await cloud.sb.auth.getSession();ses=data&&data.session}catch(e){setSync('Offline')}
+ if(ses){gateOff();try{await cloudStart(ses.user)}catch(e){setSync('Offline')}}else gate(cloud.sb?'in':'off');
  dataMenu()}
 function applyRemote(data){const ui=S.ui;S={...blank(),...data,ui};if(!Array.isArray(S.photos))S.photos=[];ui.space=cloud.space;ui.dirty=false;cloud.last=canon(pack());localSave()}
 async function cloudStart(user){cloud.user=user;const {data:sid,error}=await cloud.sb.rpc('my_space');
@@ -816,7 +839,7 @@ async function cloudUpload(id,dataURL){try{const blob=await (await fetch(dataURL
 function cloudRemove(p){if(!cloud.ready||p.src!=='upload'||!p.url)return;try{Promise.resolve(cloud.sb.storage.from('photos').remove([cloud.space+'/'+p.id+'.jpg'])).catch(()=>{})}catch(e){}}
 /* Photos uploaded before signing in move to shared storage so the other person can see them. */
 async function migratePhotos(){let n=0;for(const p of S.photos.slice()){if(p.src==='upload'&&!p.url&&IMG[p.id]){const u=await cloudUpload(p.id,IMG[p.id]);if(u){p.url=u;n++}}}if(n){save();if(!$('#layer').innerHTML)keepScroll()}}
-async function cloudSignOut(){clearTimeout(cloud.t);await cloudPushNow();try{await cloud.sb.auth.signOut()}catch(e){}cloud.ready=false;cloud.user=null;cloud.space=null;cloud.last='';setSync('');dataMenu();render();toast('Signed out. Your designs stay on this device.')}
+async function cloudSignOut(){clearTimeout(cloud.t);await cloudPushNow();try{await cloud.sb.auth.signOut()}catch(e){}cloud.ready=false;cloud.user=null;cloud.space=null;cloud.last='';setSync('');dataMenu();render();gate('in')}
 function authModal(mode){if(!cloud.sb){toast('Sign-in needs an internet connection. Reload and try again.');return}const up=mode==='up';const L=$('#layer');
  L.innerHTML=`<div class="scrim" id="scrim"><form class="panel modal" id="au" style="width:min(440px,100%)"><div><div class="eyebrow">Account</div><h2 style="font-size:30px;margin-top:6px">${up?'Create your account':'Sign in'}</h2><p class="sub" style="margin-top:6px">${up?'An account keeps your designs in step across devices and lets you share them with your partner.':'Pick up your designs on this device.'}</p></div>
   ${up?'<div class="f"><label for="au-name">Name</label><input type="text" id="au-name" autocomplete="name" required></div>':''}
