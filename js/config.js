@@ -4,6 +4,6 @@
    with a partner, shared photos and in-app search results. Steps are in docs/SUPABASE.md.
    The anon key is meant to be public; the access rules in supabase/schema.sql protect the data. */
 window.BANDED_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: ''
+  supabaseUrl: 'https://ffjkbtmonvtnrrehyshn.supabase.co',
+  supabaseAnonKey: 'sb_publishable_DdXbXDZdu_bQJOCzHYgEPQ_ZSNw9qfJ'
 };
