@@ -66,6 +66,14 @@
         "name": {
           "type": "string"
         },
+        "sex": {
+          "description": "Male or female. Male limits new designs to band types",
+          "enum": [
+            "",
+            "Female",
+            "Male"
+          ]
+        },
         "relation": {
           "description": "Relationship",
           "enum": [
@@ -317,6 +325,7 @@
               "accentCoverage",
               "accentStone",
               "accentSetting",
+              "accentLayout",
               "accentCount",
               "accentSize",
               "insideStones",
@@ -830,12 +839,28 @@
                 "",
                 "Micro-pavé",
                 "Pavé",
+                "Partial pavé",
                 "French pavé",
                 "Channel",
                 "Shared prong",
                 "Bar",
                 "Bezel dots",
                 "Scalloped"
+              ]
+            },
+            "accentLayout": {
+              "description": "Accent stones: Band stone layout",
+              "enum": [
+                "",
+                "Straight row",
+                "Twisted / rope",
+                "Double row",
+                "Triple row",
+                "Split band",
+                "Crossover / bypass",
+                "Graduated (stones get smaller)",
+                "Scattered",
+                "Curved / contour"
               ]
             },
             "accentCount": {
@@ -1565,12 +1590,28 @@
                 "",
                 "Micro-pavé",
                 "Pavé",
+                "Partial pavé",
                 "French pavé",
                 "Channel",
                 "Shared prong",
                 "Bar",
                 "Bezel dots",
                 "Scalloped"
+              ]
+            },
+            "accentLayout": {
+              "description": "Accent stones: Band stone layout",
+              "enum": [
+                "",
+                "Straight row",
+                "Twisted / rope",
+                "Double row",
+                "Triple row",
+                "Split band",
+                "Crossover / bypass",
+                "Graduated (stones get smaller)",
+                "Scattered",
+                "Curved / contour"
               ]
             },
             "accentCount": {

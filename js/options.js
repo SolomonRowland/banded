@@ -58,7 +58,8 @@ const O={
  halo:['None','Single halo','Double halo','Hidden halo','Colored halo'],
  sideStones:['None','Two rounds','Two pears','Two trillions','Two tapered baguettes','Two half-moons','Two marquise'],
  accentStone:STONES,
- accentSetting:['Micro-pavé','Pavé','French pavé','Channel','Shared prong','Bar','Bezel dots','Scalloped'],
+ accentLayout:['Straight row','Twisted / rope','Double row','Triple row','Split band','Crossover / bypass','Graduated (stones get smaller)','Scattered','Curved / contour'],
+ accentSetting:['Micro-pavé','Pavé','Partial pavé','French pavé','Channel','Shared prong','Bar','Bezel dots','Scalloped'],
  accentCoverage:['None','Quarter way','Half way','Three-quarter','Full eternity'],
  accentCount:['0','6','10','14','18','24','30','36','44','60','80'],
  accentSize:['0.8 mm','1.0 mm','1.2 mm','1.5 mm','1.8 mm','2.0 mm','2.5 mm','3.0 mm'],
@@ -81,6 +82,7 @@ const O={
  take:['Love it','Like it','Not sure','Not for me'],
  photoTag:['Overall look','Center stone','Setting','Band','Side view','On the hand','Color','Engraving idea','Stack / pairing'],
  /* people */
+ sex:['Female','Male'],
  relation:['Wife','Husband','Bride','Groom','Fiancée','Fiancé','Partner','Myself','Other'],
  finger:['Left ring finger','Right ring finger','Left middle finger','Right hand, any','Thumb ring'],
  metals:['Yellow gold','White gold','Rose gold','Platinum','Mixed metals'],
@@ -101,7 +103,7 @@ const GROUPS=[
  {id:'metal',t:'Metal',f:[['metal','Metal'],['karat','Purity'],['finish','Finish'],['accentMetal','Prong metal'],['edge','Edge detail']]},
  {id:'center',t:'Center stone',f:[['stoneType','Stone'],['stoneColor','Stone color'],['shape','Shape'],['carat','Carat weight'],['colorGrade','Color grade'],['clarity','Clarity'],['cut','Cut grade'],['ratio','Length to width'],['fluorescence','Fluorescence'],['origin','Origin'],['cert','Certificate'],['orientation','Orientation']]},
  {id:'setting',t:'Setting & head',f:[['settingType','Setting'],['prongCount','Prongs'],['prongStyle','Prong style'],['headHeight','Head height'],['gallery','Gallery (side view)'],['gallery2','Second gallery detail'],['gallery3','Third gallery detail']]},
- {id:'accents',t:'Accent stones',f:[['halo','Halo'],['sideStones','Side stones'],['accentCoverage','Stones along the band'],['accentStone','Accent stone'],['accentSetting','Accent setting'],['accentCount','Number of stones'],['accentSize','Accent stone size']]},
+ {id:'accents',t:'Accent stones',f:[['halo','Halo'],['sideStones','Side stones'],['accentCoverage','Stones along the band'],['accentStone','Accent stone'],['accentSetting','Accent setting'],['accentLayout','Band stone layout'],['accentCount','Number of stones'],['accentSize','Accent stone size']]},
  {id:'hidden',t:'Hidden details',f:[['insideStones','Stones inside the band'],['insideStoneType','Hidden stone type'],['insideStonePos','Hidden stone placement'],['surprise','Hidden surprise']]},
 ];
 const LABEL={};GROUPS.forEach(g=>g.f.forEach(([k,l])=>LABEL[k]=l));

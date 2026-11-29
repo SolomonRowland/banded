@@ -22,7 +22,7 @@ const schema={
  },
  $defs:{
   person:{type:'object',description:'Someone a ring is for. Their size prefills every ring they wear.',required:['id','name'],properties:{
-   id:{type:'string'},name:{type:'string'},relation:en('relation','Relationship'),
+   id:{type:'string'},name:{type:'string'},sex:en('sex','Male or female. Male limits new designs to band types'),relation:en('relation','Relationship'),
    size:{type:['number','string'],minimum:3,maximum:13,description:'US ring size, quarter steps'},
    sizeSource:en('sizeSource','How the size is known'),knuckle:en('knuckle','Knuckle and fit'),finger:en('finger','Worn on'),
    metals:{type:'array',maxItems:2,items:{enum:O.metals},description:'Favorite metal, then second choice'},

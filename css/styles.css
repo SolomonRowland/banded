@@ -185,8 +185,16 @@ select.filled{color:var(--ink);border-color:var(--silver)}
 .gate-card .btn{justify-content:center;width:100%}
 .gate-card .btn.gold{min-height:48px}
 .gate-card input{font-size:16px;padding:12px}
+.gate-card .link,#au .link{padding:4px 10px;font-size:10px}
 @media print{#gate{display:none!important}}
+.savebar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:6px}
+.savebar .muted{font-size:13px}
+.savebar .btn{min-height:48px;padding-inline:28px}
+@media(max-width:560px){.savebar .btn{width:100%;justify-content:center}}
+@media print{.savebar{display:none}}
 .g-nav{flex-wrap:nowrap}
+html{touch-action:manipulation}
+@media(pointer:coarse){select,input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],textarea{font-size:16px!important}}
 .g-lb{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;fill:var(--ink);font-family:inherit}
 .g-bd{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
 .g-dt{fill:var(--gold-tint);stroke:var(--gold);stroke-width:1}
