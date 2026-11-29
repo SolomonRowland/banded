@@ -151,7 +151,7 @@ function enhance(){if(!FINE)return;document.querySelectorAll('select:not([data-d
  btn.onclick=()=>ddOpen&&ddOpen.btn===btn?closeDD():openDD(sel,btn);
  btn.onkeydown=e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();openDD(sel,btn)}}})}
 function openDD(sel,btn){closeDD();const pop=document.createElement('div');pop.className='dd-pop';pop.setAttribute('role','listbox');
- const item=o=>`<div class="dd-opt ${o.selected?'sel':''} ${o.value===''?'ph':''}" role="option" aria-selected="${o.selected}" data-v="${esc(o.value)}" tabindex="-1">${esc(o.textContent)}</div>`;
+ const item=o=>o.hidden?'':`<div class="dd-opt ${o.selected?'sel':''} ${o.value===''?'ph':''}" role="option" aria-selected="${o.selected}" data-v="${esc(o.value)}" tabindex="-1">${esc(o.textContent)}</div>`;
  pop.innerHTML=[...sel.children].map(ch=>ch.tagName==='OPTGROUP'?`<div class="dd-grp">${esc(ch.label)}</div>`+[...ch.children].map(item).join(''):item(ch)).join('');
  document.body.appendChild(pop);
  const r=btn.getBoundingClientRect();const H=Math.min(pop.scrollHeight+14,320);const below=window.innerHeight-r.bottom-90;
@@ -191,7 +191,7 @@ $('#data').onchange=e=>{const v=e.target.value;e.target.value='';e.target.dispat
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'banded',version:1,exported:new Date().toISOString(),data:{people:S.people,designs:S.designs,finds:S.finds,stores:S.stores,photos:S.photos},images:Object.fromEntries(S.photos.filter(p=>!p.url&&IMG[p.id]).map(p=>[p.id,IMG[p.id]]))},null,2)],{type:'application/json'}));a.download='banded-backup.json';a.click();toast('Backup downloaded')}
  if(v==='restore')$('#restore-file').click();
  if(v.startsWith('theme:')){S.ui.theme=v.slice(6);localSave();dataMenu();toast('Colors: '+THEMES.find(x=>x[0]===S.ui.theme)[1])}
- if(v==='signin')authModal('in');if(v==='signup')authModal('up');if(v==='partner')partnerModal();if(v==='signout')cloudSignOut()};
+ if(v==='signin')authModal('in');if(v==='signup')authModal('up');if(v==='partner')partnerModal();if(v==='signout'||v==='switch')cloudSignOut()};
 $('#restore-file').onchange=e=>{const file=e.target.files[0];if(!file)return;const fr=new FileReader();fr.onload=()=>{try{const j=JSON.parse(fr.result);const dta=j.data||j;if(!Array.isArray(dta.people)||!Array.isArray(dta.designs))throw 0;
   const b=blank();wipePhotos();S={...b,...dta,ui:{...b.ui,theme:S.ui.theme,person:dta.people[0]?.id||''}};if(!Array.isArray(S.photos))S.photos=[];
   Object.entries(j.images||{}).forEach(([k,v])=>{if(typeof v==='string'&&v.startsWith('data:image/')){IMG[k]=v;idb.put(k,v)}});save();location.hash='#designs';render();toast('Backup restored')}catch(x){toast('That file is not a Banded backup.')}};fr.readAsText(file);e.target.value=''};
@@ -779,11 +779,11 @@ async function checkShare(){if(!location.hash.startsWith('#s='))return;let j=nul
 const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v);
 const pack=()=>({people:S.people,designs:S.designs,finds:S.finds,stores:S.stores,photos:S.photos,sample:!!S.sample});
 function setSync(t){const el=$('#sync');if(!el)return;el.hidden=!t;el.textContent=t||''}
-const THEMES=[['blush','Blush & navy'],['midnight','Blush & navy, dark header'],['champagne','Champagne & gold'],['sky','Sky blue & rose'],['sage','Sage & rose'],['rosewood','Rosewood']];
+const THEMES=[['blush','Blush & navy']];
 function applyTheme(){const t=THEMES.some(x=>x[0]===S.ui.theme)?S.ui.theme:'blush';if(t==='blush')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--top-solid').trim()||'#ffffff';return t}
 function dataMenu(){const el=$('#data');if(!el)return;const who=cloud.user&&(cloud.user.user_metadata&&cloud.user.user_metadata.name||cloud.user.email);const cur=applyTheme();
- el.innerHTML=`<option value="">Menu</option><option value="guide">Ring guide</option>${CLOUD_ON?`<optgroup label="${cloud.ready?esc('Signed in as '+who):'Account'}">${cloud.ready?'<option value="partner">Share with your partner</option><option value="signout">Sign out</option>':'<option value="signin">Sign in</option><option value="signup">Create account</option>'}</optgroup>`:''}<optgroup label="Colors">${THEMES.map(([k,l])=>`<option value="theme:${k}">${k===cur?'✓ ':''}${l}</option>`).join('')}</optgroup><optgroup label="Data"><option value="sample">Load sample data</option><option value="fresh">Start fresh</option><option value="backup">Download backup</option><option value="restore">Restore from backup</option></optgroup>`;
+ el.innerHTML=`<option value="" hidden>Settings</option><option value="guide">Ring guide</option>${CLOUD_ON?`<optgroup label="${cloud.ready?esc('Signed in as '+who):'Account'}">${cloud.ready?'<option value="partner">Invite someone</option><option value="switch">Switch account</option><option value="signout">Sign out</option>':'<option value="signin">Sign in</option><option value="signup">Create account</option>'}</optgroup>`:''}<optgroup label="Data"><option value="sample">Load sample data</option><option value="fresh">Start fresh</option><option value="backup">Download backup</option><option value="restore">Restore from backup</option></optgroup>`;
  el.value='';el.dispatchEvent(new Event('dd-sync'))}
 function loadSB(){return new Promise((res,rej)=>{if(window.supabase)return res();const el=document.createElement('script');el.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';el.onload=()=>res();el.onerror=()=>rej(new Error('offline'));document.head.appendChild(el)})}
 function gateOff(){const g=$('#gate');if(g)g.remove()}
