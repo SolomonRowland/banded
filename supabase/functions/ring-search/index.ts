@@ -1,6 +1,6 @@
 // @ts-nocheck
 // Banded "ring-search" Edge Function. Two jobs, both for signed-in users only:
-//   { q, store }   -> product results with photos, for "Search design"
+//   { q, store, min?, max? } -> product results with photos, for "Search design"
 //   { preview }    -> the main photo and title of one store page, for a saved link
 // The search key stays here on the server (secret SERPAPI_KEY) and never reaches the browser.
 // Deploy:  supabase functions deploy ring-search
@@ -77,12 +77,13 @@ export function shape(data) {
   })).filter((r) => r.link && r.title).slice(0, 20);
 }
 
-async function search(q, store) {
+async function search(q, store, min = 0, max = 0) {
   const key = Deno.env.get("SERPAPI_KEY");
   if (!key) return json({ error: "SERPAPI_KEY is not set" }, 503);
   const url = new URL("https://serpapi.com/search.json");
   url.searchParams.set("engine", "google_shopping");
   url.searchParams.set("q", (store ? store + " " : "") + q);
+  if (min || max) url.searchParams.set("tbs", "mr:1,price:1" + (min ? ",ppr_min:" + min : "") + (max ? ",ppr_max:" + max : ""));
   url.searchParams.set("gl", "us");
   url.searchParams.set("hl", "en");
   url.searchParams.set("api_key", key);
@@ -101,6 +102,7 @@ if (typeof Deno !== "undefined") {
     if (typeof body.preview === "string") return json(await preview(body.preview.slice(0, 2000)));
     const q = String(body.q || "").trim().slice(0, 200);
     if (!q) return json({ results: [] });
-    return search(q, String(body.store || "").slice(0, 60));
+    const n = (x) => Math.max(0, Math.min(1e7, Math.round(Number(x) || 0)));
+    return search(q, String(body.store || "").slice(0, 60), n(body.min), n(body.max));
   });
 }
