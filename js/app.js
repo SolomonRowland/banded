@@ -54,7 +54,7 @@ const STORES0=[
 ];
 let S;
 try{S=JSON.parse(localStorage.getItem('banded-v1'))}catch(e){}
-if(!S||!S.designs)S=sample();
+if(!S||!S.designs)S=(window.BANDED_CONFIG&&window.BANDED_CONFIG.supabaseUrl)?blank():sample();
 if(!S.stores)S.stores=JSON.parse(JSON.stringify(STORES0));if(!S.finds)S.finds=[];if(!S.photos)S.photos=[];
 /* Optional sign-in and sync. Stays off until js/config.js holds a Supabase URL and key. */
 const CFG=window.BANDED_CONFIG||{};
@@ -803,7 +803,8 @@ function gate(mode){if(!CLOUD_ON)return;let g=$('#gate');if(!g){g=document.creat
    if(!data||!data.session)return fail('Account created, but it is waiting on an email confirmation. Turn off “Confirm email” in Supabase, then sign in.');
    gateOff();await cloudStart(data.session.user);dataMenu();if(cloud.ready)toast('Signed in. Your designs now stay in step.')}
   catch(x){fail('Could not reach the server. Check your connection.')}}}
-async function cloudInit(){if(!CLOUD_ON)return;gate('wait');let ses=null;try{await loadSB();cloud.sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
+function dropSample(){if(!S.sample)return;const th=S.ui.theme;S=blank();S.ui.theme=th;localSave();render()}
+async function cloudInit(){if(!CLOUD_ON)return;if(!S.ui.space)dropSample();gate('wait');let ses=null;try{await loadSB();cloud.sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
   const {data}=await cloud.sb.auth.getSession();ses=data&&data.session}catch(e){setSync('Offline')}
  if(ses){gateOff();try{await cloudStart(ses.user)}catch(e){setSync('Offline')}}else gate(cloud.sb?'in':'off');
  dataMenu()}
@@ -813,7 +814,7 @@ async function cloudStart(user){cloud.user=user;const {data:sid,error}=await clo
  cloud.space=sid;const {data:row}=await cloud.sb.from('spaces').select('data').eq('id',sid).single();
  const remote=row&&row.data&&Array.isArray(row.data.designs)?row.data:null;
  const go=async up=>{cloud.ready=true;if(up){S.ui.space=sid;await cloudPushNow(true)}setSync('Synced');cloudWatch();dataMenu();render();migratePhotos()};
- if(!remote)return go(true);
+ if(!remote){dropSample();return go(true)}
  const known=S.ui.space===sid;const real=!S.sample&&(S.designs.length||S.finds.length);
  if(known&&S.ui.dirty)return go(true);
  if(known||!real||canon(pack())===canon(remote)){applyRemote(remote);return go(false)}
