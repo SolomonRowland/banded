@@ -55,7 +55,7 @@ const schema={
   photo:{type:'object',description:'One real photo. Uploads are shrunk to 1400px JPEG; their image data is kept in IndexedDB (database "banded", store "photos", keyed by id) or, when signed in, in Supabase Storage with the link in url.',required:['id','owner','src'],properties:{
    id:{type:'string'},owner:{type:'string',description:'design.id or find.id it belongs to'},src:{enum:['upload','web'],description:'upload = your own picture, web = a photo that lives on another website'},
    url:{type:'string',format:'uri',description:'Where the image loads from. Always set for web photos; set for uploads only once they are in shared storage.'},
-   page:{type:'string',description:'Page the web photo came from'},note:{enum:['',...O.photoTag],description:'What the photo shows'}}},
+   page:{type:'string',description:'Page the web photo came from'},note:{enum:['',...O.photoTag],description:'What the photo shows'},text:{type:'string',maxLength:500,description:'Free notes about the photo'}}},
   store:{type:'object',required:['id','name','domain'],properties:{id:{type:'string'},name:{type:'string'},domain:{type:'string',description:'Host only, e.g. example.com'},tags:{type:'array',items:{type:'string'}},fav:{type:'boolean'}}}
  }};
 fs.writeFileSync(A+'schema/banded.schema.json',JSON.stringify(schema,null,2)+'\n');
