@@ -22,7 +22,7 @@ Until `js/config.js` is filled in, none of this is visible and the app behaves e
    `public` key into [`js/config.js`](../js/config.js). The anon key is designed to be public; the
    rules in `schema.sql` are what protect the data. Never put the `service_role` key in the app.
 5. **Allow your site.** Dashboard > Authentication > URL configuration > set Site URL to where
-   Genorae is hosted (for GitHub Pages, `https://<user>.github.io/banded/`).
+   Genorae is hosted (for GitHub Pages, `https://<user>.github.io/genorae/`).
 
 Sign-in, sharing and shared photos work at this point.
 
