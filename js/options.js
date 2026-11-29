@@ -82,8 +82,7 @@ const O={
  take:['Love it','Like it','Not sure','Not for me'],
  photoTag:['Overall look','Center stone','Setting','Band','Side view','On the hand','Being worn','Chain or clasp','Color','Engraving idea','Stack / pairing'],
  /* people */
- sex:['Female','Male'],
- relation:['Wife','Husband','Bride','Groom','Fiancée','Fiancé','Partner','Myself','Other'],
+ sex:['Her','Him'],
  finger:['Left ring finger','Right ring finger','Left middle finger','Right hand, any','Thumb ring'],
  metals:['Yellow gold','White gold','Rose gold','Platinum','Mixed metals'],
  stonePref:['Diamond','Lab diamond','Moissanite','Colored gemstone','Pearl','No stone'],
@@ -118,7 +117,7 @@ const PICON={'Engagement ring':'<circle cx="12" cy="15" r="6.5"/><path d="M9.5 3
 const picon=(p,sz=24,col='currentColor',w=1.5)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PICON[p]||PICON['Other ring']}</svg>`;
 const inches=(a,b,st=.5)=>{const o=[];for(let x=a;x<=b+.001;x+=st)o.push((+x.toFixed(2))+' in');return o};
 Object.assign(O,{
- forWho:['Her','Him'],
+ forWho:['Myself','Her','Him'],
  necklaceType:['Pendant','Solitaire pendant','Station necklace','Tennis / rivière','Choker','Lariat / Y necklace','Locket','Name or initial','Bar necklace','Cross','Plain chain','Pearl strand'],
  chainLength:['14 in (collar)','16 in (choker)','18 in (princess)','20 in (matinee)','22 in','24 in','30 in (opera)','Adjustable 16–18 in','Adjustable 18–20 in'],
  chainStyle:['Cable','Rolo','Box','Curb','Figaro','Rope','Wheat','Snake','Paperclip','Herringbone','Singapore','Bead / ball','Mariner / anchor'],
@@ -197,7 +196,7 @@ const PCOSTS=[['center','Main stone'],['setting','Setting / making'],['accents',
 const costsOf=d=>isRing(d)?COSTS:PCOSTS;
 const ENGLOC={'Necklace':['Back of pendant','Front of pendant','Inside locket','Clasp tag'],'Bracelet':['Inside','Outside','Clasp tag','On a charm'],'Earrings':['Back of earring'],'Nose ring':[],'Anklet':['Clasp tag','On a charm']};
 const engLocs=d=>ENGLOC[pieceOf(d)]||O.engLoc;
-const designMale=(d,i)=>{const w=d.rings[i||0]&&d.rings[i||0].recipient;if(w&&w!==d.recipient)return isMale(w);return d.forWho?d.forWho==='Him':isMale(d.recipient)};
+const designMale=(d,i)=>{const w=d.rings[i||0]&&d.rings[i||0].recipient;if(w&&w!==d.recipient)return isMale(w);return d.forWho==='Him'?true:d.forWho==='Her'?false:isMale(d.recipient)};
 const PIECE_TPL={
  'Necklace':{'Blank':{},'Solitaire pendant':{necklaceType:'Solitaire pendant',chainLength:'18 in (princess)',chainStyle:'Cable',chainWidth:'1.0 mm',clasp:'Lobster',stoneType:'Lab diamond',stoneColor:'Colorless',shape:'Round',carat:'0.50 ct',pSetting:'Prong',metal:'White gold',karat:'14k'},'Tennis necklace':{necklaceType:'Tennis / rivière',chainLength:'16 in (choker)',clasp:'Box clasp',stoneType:'Lab diamond',stoneColor:'Colorless',shape:'Round',pSetting:'Prong',metal:'White gold',karat:'14k'},'Plain chain':{necklaceType:'Plain chain',chainLength:'20 in (matinee)',chainStyle:'Curb',chainWidth:'3.0 mm',clasp:'Lobster',stoneType:'None',metal:'Yellow gold',karat:'14k'}},
  'Bracelet':{'Blank':{},'Tennis bracelet':{braceletType:'Tennis',braceletFit:'Comfortable',clasp:'Box clasp',safety:'Figure-eight safety catch',stoneType:'Lab diamond',stoneColor:'Colorless',shape:'Round',caratTotal:'3.00 ct total',pSetting:'Prong',metal:'White gold',karat:'14k'},'Plain bangle':{braceletType:'Bangle',stoneType:'None',metal:'Yellow gold',karat:'14k',finish:'High polish'},'Chain bracelet':{braceletType:'Chain',chainStyle:'Paperclip',chainWidth:'3.0 mm',clasp:'Lobster',stoneType:'None',metal:'Yellow gold',karat:'14k'}},

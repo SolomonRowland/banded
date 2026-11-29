@@ -3,8 +3,8 @@
 const APP='Genorae';
 const uid=()=>Math.random().toString(36).slice(2,8);
 function sample(){
- const her={id:'p1',name:'Wife',sex:'Female',relation:'Wife',chainLength:'18 in (princess)',wristSize:'6.5 in',size:6.5,sizeSource:'Borrowed one of their rings',knuckle:'Normal',finger:'Left ring finger',metals:['Yellow gold','Rose gold'],stonePref:['Lab diamond','Colored gemstone'],stylePref:['Classic','Vintage'],undertone:'Warm (gold flatters)',lifestyle:'Moderately active',budget:'$5,000–8,000',allergy:'None known',birthMonth:'September · Sapphire',notes:'Loves things that feel like they have a story behind them. Doesn\'t want it to snag on sweaters.'};
- const me={id:'p2',name:'Husband',sex:'Male',relation:'Husband',size:10,sizeSource:'Professionally sized',knuckle:'Larger knuckle (size up slightly)',finger:'Left ring finger',metals:['Yellow gold'],stonePref:['No stone'],stylePref:['Classic','Minimal'],undertone:'Warm (gold flatters)',lifestyle:'Very hands-on (sports, gardening)',budget:'$1,500–3,000',allergy:'None known',birthMonth:'',notes:''};
+ const her={id:'p1',name:'Anna',sex:'Her',chainLength:'18 in (princess)',wristSize:'6.5 in',size:6.5,sizeSource:'Borrowed one of their rings',knuckle:'Normal',finger:'Left ring finger',metals:['Yellow gold','Rose gold'],stonePref:['Lab diamond','Colored gemstone'],stylePref:['Classic','Vintage'],undertone:'Warm (gold flatters)',lifestyle:'Moderately active',budget:'$5,000–8,000',allergy:'None known',birthMonth:'September · Sapphire',notes:'Loves things that feel like they have a story behind them. Doesn\'t want it to snag on sweaters.'};
+ const me={id:'p2',name:'James',sex:'Him',size:10,sizeSource:'Professionally sized',knuckle:'Larger knuckle (size up slightly)',finger:'Left ring finger',metals:['Yellow gold'],stonePref:['No stone'],stylePref:['Classic','Minimal'],undertone:'Warm (gold flatters)',lifestyle:'Very hands-on (sports, gardening)',budget:'$1,500–3,000',allergy:'None known',birthMonth:'',notes:''};
  const c=(o)=>Object.assign({center:'',setting:'',accents:'',band:'',engraving:'',other:''},o);
  const d1={id:'d1',name:'Oval halo in warm gold',kind:'set',recipient:'p1',status:'Finalist',rating:5,notes:'Leaning this way. Want to see the oval in person next to an elongated cushion.',
   sharedKeys:['metal','karat','finish','size','edge'],shared:{metal:'Yellow gold',karat:'14k',finish:'High polish',size:6.5,edge:'Plain'},
@@ -184,25 +184,40 @@ new MutationObserver(()=>enhance()).observe(document.body,{childList:true,subtre
 
 /* ================= nav & routing ================= */
 const NAV=[['designs','Designs','M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z'],['people','People','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6'],['compare','Compare','M8 4v16M16 4v16M3 8h5M16 16h5'],['shop','Shop','M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6']];
-const VIEWS={designs:vDesigns,designer:vDesigner,people:vPeople,compare:vCompare,shop:vShop,meanings:vMeanings,brief:vBrief,similar:vSimilar};
+const VIEWS={designs:vDesigns,designer:vDesigner,people:vPeople,compare:vCompare,shop:vShop,settings:vSettings,meanings:vMeanings,brief:vBrief,similar:vSimilar};
 function view(){const h=(location.hash||'#designs').slice(1);if(h.startsWith('design-'))return 'designer';return VIEWS[h]?h:'designs'}
 function renderNav(){const v=view();const on=k=>v===k||(k==='designs'&&['designer','brief','meanings','similar'].includes(v));
  $('#nav').innerHTML=NAV.map(([k,l,d])=>`<a href="#${k}" class="${on(k)?'on':''}" ${on(k)?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${l}</a>`).join('')}
-function render(){renderNav();VIEWS[view()]($('#view'))}
+function migrate(){S.people.forEach(p=>{if(p.sex==='Female')p.sex='Her';else if(p.sex==='Male')p.sex='Him';else if(!p.sex&&p.relation)p.sex=/^(Husband|Groom|Fiancé)$/.test(p.relation)?'Him':/^(Wife|Bride|Fiancée)$/.test(p.relation)?'Her':'';if('relation' in p)delete p.relation})}
+function render(){migrate();renderNav();const g=$('#gear');if(g)g.classList.toggle('on',view()==='settings');VIEWS[view()]($('#view'))}
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#q=')){askPage();return}if(location.hash.startsWith('#s=')){checkShare();return}closeDD();$('#layer').innerHTML='';render();window.scrollTo(0,0)});
 const FRAMED=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 function confirmBox(title,text,ok,fn){const L=$('#layer');L.innerHTML=`<div class="scrim" id="scrim"><div class="panel modal" role="alertdialog" aria-label="${esc(title)}" style="width:min(440px,100%)"><div><h2>${esc(title)}</h2><p class="sub">${esc(text)}</p></div><div class="row" style="justify-content:flex-end"><button class="btn ghost" id="cb-no">Cancel</button><button class="btn gold" id="cb-yes">${esc(ok)}</button></div></div></div>`;
  $('#cb-no').onclick=()=>L.innerHTML='';$('#scrim').onclick=e=>{if(e.target.id==='scrim')L.innerHTML=''};$('#cb-yes').onclick=()=>{L.innerHTML='';fn()};$('#cb-no').focus()}
 function blank(){return {people:[],designs:[],finds:[],photos:[],stores:JSON.parse(JSON.stringify(STORES0)),ui:{person:'',design:'',ring:0,compare:[],diffOnly:false,filter:'All',shop:'stores',open:{band:true}}}}
-$('#data').onchange=e=>{const v=e.target.value;e.target.value='';e.target.dispatchEvent(new Event('dd-sync'));
+/* ================= Settings ================= */
+function settingsDo(v){
  if(v==='guide')guideModal(false);
- if(v==='sample')confirmBox('Load the sample data?','This replaces everything here with the three example designs.','Load sample',()=>{const th=S.ui.theme;wipePhotos();S=sample();S.ui.theme=th;save();location.hash='#designs';render();toast('Sample data loaded')});
+ if(v==='sample')confirmBox('Load the sample data?','This replaces everything here with the example designs.','Load sample',()=>{const th=S.ui.theme;wipePhotos();S=sample();S.ui.theme=th;save();location.hash='#designs';render();toast('Sample data loaded')});
  if(v==='fresh')confirmBox('Start fresh?','This removes every design, person and saved find so you can enter your own. Download a backup first if you want to keep them.','Start fresh',()=>{const th=S.ui.theme;wipePhotos();S=blank();S.ui.theme=th;save();location.hash='#people';render();toast('All clear. Add who you are designing for.')});
  if(v==='backup'){if(FRAMED){toast('Backups download in the installed app. This preview has downloads turned off.');return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'banded',version:1,exported:new Date().toISOString(),data:{people:S.people,designs:S.designs,finds:S.finds,stores:S.stores,photos:S.photos},images:Object.fromEntries(S.photos.filter(p=>!p.url&&IMG[p.id]).map(p=>[p.id,IMG[p.id]]))},null,2)],{type:'application/json'}));a.download='genorae-backup.json';a.click();toast('Backup downloaded')}
  if(v==='restore')$('#restore-file').click();
- if(v.startsWith('theme:')){S.ui.theme=v.slice(6);localSave();dataMenu();toast('Colors: '+THEMES.find(x=>x[0]===S.ui.theme)[1])}
- if(v==='signin')authModal('in');if(v==='signup')authModal('up');if(v==='partner')partnerModal();if(v==='ask')askModal();if(v==='signout'||v==='switch')cloudSignOut()};
+ if(v==='signin')authModal('in');if(v==='signup')authModal('up');if(v==='partner')partnerModal();if(v==='ask')askModal();if(v==='signout'||v==='switch')cloudSignOut()}
+function settingsActions(){return ['guide',...(CLOUD_ON?(cloud.ready?['ask','partner','signout']:['signin','signup']):['sample']),'backup','restore','fresh']}
+function vSettings(el){const u=cloud.user;const name=u&&u.user_metadata&&u.user_metadata.name||'';const since=u&&u.created_at&&!isNaN(new Date(u.created_at))?new Date(u.created_at).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'';
+ const row=(t,d,act,label,cls='')=>`<div class="li srow"><div style="min-width:0"><div class="tt">${t}</div><div class="dd">${d}</div></div><button type="button" class="btn sm ${cls}" data-set="${act}">${label}</button></div>`;
+ const has=a=>settingsActions().includes(a);
+ el.innerHTML=`<div class="narrow settings"><div class="head"><div><div class="eyebrow">Settings</div><h1>${APP}</h1><p class="sub">Every heirloom begins with an idea.</p></div></div>
+ ${CLOUD_ON?`<section class="panel block"><header><h2>Account</h2>${cloud.ready?`<span class="muted" style="font-size:13px">${esc($('#sync')&&$('#sync').textContent||'Synced')}</span>`:''}</header>
+  ${cloud.ready?`<dl class="kv skv"><dt>Name</dt><dd>${esc(name||'Not set')}</dd><dt>Signed in as</dt><dd style="word-break:break-all">${esc(u.email||'')}</dd>${since?`<dt>Member since</dt><dd>${since}</dd>`:''}</dl>
+  <div class="list">${row('Design together','Invite someone by email to share and edit the same designs.','partner','Invite')}${row('Partner questionnaire','Send a short form and get their answers back here.','ask','Open')}</div>`
+  :`<div class="list">${row('Sign in','Open your saved designs on this device.','signin','Sign in','gold')}${row('Create an account','Keep designs on every device and share them.','signup','Create')}</div>`}</section>`:''}
+ <section class="panel block"><header><h2>Help</h2></header><div class="list">${row('Jewelry guide','A short illustrated guide for every kind of jewelry.','guide','Open guide')}
+  <div class="li srow"><div><div class="tt">About ${APP}</div><div class="dd">Design a piece, compare ideas, search for something similar and hand a jeweler a clear brief. Tap the small “i” beside any field for a quick explanation.</div></div></div></div></section>
+ <section class="panel block"><header><h2>Your data</h2></header><div class="list">${row('Download a backup','Save a copy of every design, person and photo to this device.','backup','Download')}${row('Restore from a backup','Replace what is here with a backup file.','restore','Restore')}${has('sample')?row('Load sample data','Fill the app with example designs to explore.','sample','Load'):''}${row('Start fresh','Remove every design, person and saved find.','fresh','Start fresh')}</div></section>
+ ${cloud.ready?`<div class="savebar"><span class="muted">Signed in as ${esc(u.email||name)}</span><button type="button" class="btn" data-set="signout" id="s-out">Sign out</button></div>`:''}</div>`;
+ el.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>settingsDo(b.dataset.set))}
 $('#restore-file').onchange=e=>{const file=e.target.files[0];if(!file)return;const fr=new FileReader();fr.onload=()=>{try{const j=JSON.parse(fr.result);const dta=j.data||j;if(!Array.isArray(dta.people)||!Array.isArray(dta.designs))throw 0;
   const b=blank();wipePhotos();S={...b,...dta,ui:{...b.ui,theme:S.ui.theme,person:dta.people[0]?.id||''}};if(!Array.isArray(S.photos))S.photos=[];
   Object.entries(j.images||{}).forEach(([k,v])=>{if(typeof v==='string'&&v.startsWith('data:image/')){IMG[k]=v;idb.put(k,v)}});save();location.hash='#designs';render();toast('Backup restored')}catch(x){toast('That file is not a Genorae backup.')}};fr.readAsText(file);e.target.value=''};
@@ -222,7 +237,7 @@ function vDesigns(el){const FL=['All',...PIECES.filter(p=>S.designs.some(d=>piec
  el.querySelectorAll('.card').forEach(c=>{c.onclick=()=>location.hash='#design-'+c.dataset.id;c.onkeydown=e=>{if(e.key==='Enter')location.hash='#design-'+c.dataset.id}});
  $('#new').onclick=()=>newModal();}
 
-const SETS={'Engagement ring + wedding band':['Engagement ring','Wedding band'],'Engagement ring + two bands (sandwich)':['Engagement ring','Wedding band','Wedding band'],'Bridal set + partner band':['Engagement ring','Wedding band','Partner band'],'Wedding band + eternity band':['Wedding band','Eternity band'],'Matching pair of bands':['Wedding band','Partner band']};
+const SETS={'Engagement ring + wedding band':['Engagement ring','Wedding band'],'Engagement ring + two bands (sandwich)':['Engagement ring','Wedding band','Wedding band'],'Ring set + partner band':['Engagement ring','Wedding band','Partner band'],'Wedding band + eternity band':['Wedding band','Eternity band'],'Matching pair of bands':['Wedding band','Partner band']};
 const TEMPLATES={'Blank':{},'Classic solitaire':{style:'Solitaire',stoneType:'Natural diamond',stoneColor:'Colorless',shape:'Round',carat:'1.00 ct',settingType:'Prong',prongCount:'6 prongs',prongStyle:'Round',headHeight:'Medium',halo:'None',accentCoverage:'None',bandWidth:'2.0 mm',metal:'Platinum',karat:'Platinum 950'},'Halo':{style:'Halo',stoneType:'Lab diamond',stoneColor:'Colorless',shape:'Cushion',carat:'1.50 ct',settingType:'Prong',prongCount:'4 prongs',halo:'Single halo',accentStone:'Lab diamond',accentSetting:'Micro-pavé',accentCoverage:'Half way',bandWidth:'1.8 mm',metal:'White gold',karat:'14k'},'Three-stone':{style:'Three-stone',stoneType:'Natural diamond',shape:'Oval',carat:'1.25 ct',sideStones:'Two pears',settingType:'Prong',prongCount:'4 prongs',bandWidth:'2.0 mm',metal:'Yellow gold',karat:'18k'},'Vintage':{style:'Vintage / estate',stoneType:'Natural diamond',shape:'Old mine',carat:'1.00 ct',edge:'Milgrain',gallery:'Filigree',halo:'Single halo',accentCoverage:'Half way',metal:'Yellow gold',karat:'18k',bandWidth:'1.8 mm'},'Simple band':{style:'Plain band',stoneType:'None (plain band)',bandWidth:'4.0 mm',profile:'Half-round',fit:'Comfort fit',metal:'Yellow gold',karat:'14k'}};
 /* ================= Ring guide and field help ================= */
 const HELP={
@@ -414,19 +429,19 @@ function guideModal(toNew,piece,after){const first=!guideSeen();const L=$('#laye
   L.querySelector('.modal').scrollTop=0};
  draw()}
 const BAND_TYPES=['Men\'s wedding band','Wedding band','Anniversary band','Eternity band'];const BAND_TPL=['Blank','Simple band'];const MALE_RINGS=[...BAND_TYPES,'Signet ring','Stacking ring','Birthstone ring'];
-const sexOf=id=>{const p=person(id)||{};return p.sex||(/^(Husband|Groom|Fiancé)$/.test(p.relation||'')?'Male':/^(Wife|Bride|Fiancée)$/.test(p.relation||'')?'Female':'')};const isMale=id=>sexOf(id)==='Male';
+const sexOf=id=>(person(id)||{}).sex||'';const isMale=id=>sexOf(id)==='Him';const FORWHO={Myself:'for myself',Her:'for her',Him:'for him'};
 function newModal(pre){if(!S.people.length){toast('Add who it is for under People first.');location.hash='#people';return}if(!guideSeen()){guideModal(true);return}pre=pre||{};let piece=PIECES.includes(pre.piece)?pre.piece:'Engagement ring';const L=$('#layer');
  L.innerHTML=`<div class="scrim" id="scrim"><form class="panel modal" id="nf"><div><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="eyebrow">New design</div><button type="button" class="btn ghost sm" id="n-guide" style="padding:0">Guide</button></div><h2 style="font-size:30px">What are you designing?</h2></div>
  <div class="pieces" role="radiogroup" aria-label="Jewelry type">${PIECES.map(p=>`<button type="button" role="radio" data-p="${p}" aria-checked="false">${picon(p,26)}<b>${p}</b></button>`).join('')}</div>
  <div class="f"><label for="n-person">Who is it for</label><select id="n-person">${S.people.map(p=>`<option value="${p.id}" ${p.id===pre.person?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
- <div class="f"><label for="n-who"><span>Designed</span><span class="hint">sets which choices are offered</span></label><select id="n-who" class="filled"><option value="Her">For her</option><option value="Him">For him</option></select></div>
+ <div class="f"><label for="n-who"><span>Designing</span><span class="hint">sets which choices are offered</span></label><select id="n-who" class="filled"><option value="Myself">For myself</option><option value="Her">For her</option><option value="Him">For him</option></select></div>
  <div class="f" id="n-setw" hidden><label for="n-set">Set includes</label><select id="n-set">${Object.keys(SETS).map(s=>`<option>${s}</option>`).join('')}</select></div>
  <div class="f" id="n-typew" hidden><label for="n-type">Ring type</label><select id="n-type"></select></div>
  <div class="f" id="n-tplw"><label for="n-tpl">Start from</label><select id="n-tpl"></select></div>
  <p class="err" id="n-err" hidden></p>
  <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="n-cancel">Cancel</button><button class="btn gold">Create design</button></div></form></div>`;
  const set=(el,list)=>{el.innerHTML=list.map(x=>`<option>${esc(x)}</option>`).join('');el.dispatchEvent(new Event('dd-sync'))};
- const him=()=>$('#n-who').value==='Him';
+ const him=()=>{const v=$('#n-who').value;return v==='Him'||(v==='Myself'&&isMale($('#n-person').value))};
  const fit=()=>{const m=him();const hide=m?['Engagement ring','Ring set']:[];if(hide.includes(piece))piece='Wedding band';
   L.querySelectorAll('[data-p]').forEach(b=>{b.hidden=hide.includes(b.dataset.p);const on=b.dataset.p===piece;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
   $('#n-setw').hidden=piece!=='Ring set';const tw=piece==='Wedding band'||piece==='Other ring';$('#n-typew').hidden=!tw;
@@ -434,7 +449,7 @@ function newModal(pre){if(!S.people.length){toast('Add who it is for under Peopl
   const tp=piece==='Engagement ring'||piece==='Ring set'?Object.keys(TEMPLATES).filter(k=>k!=='Simple band'):RING_PIECES.includes(piece)?BAND_TPL:Object.keys(PIECE_TPL[piece]);
   set($('#n-tpl'),tp);$('#n-tplw').hidden=tp.length<2;$('#n-err').hidden=true};
  L.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{piece=b.dataset.p;fit()});
- const who=()=>{const sx=sexOf($('#n-person').value);$('#n-who').value=pre.forWho||(sx==='Male'?'Him':'Her');$('#n-who').dispatchEvent(new Event('dd-sync'));fit()};
+ const who=()=>{const sx=sexOf($('#n-person').value);$('#n-who').value=pre.forWho||(sx==='Him'?'Him':'Her');$('#n-who').dispatchEvent(new Event('dd-sync'));fit()};
  $('#n-person').onchange=()=>{pre.forWho='';who()};$('#n-who').onchange=fit;who();
  $('#n-cancel').onclick=()=>L.innerHTML='';$('#n-guide').onclick=()=>{const st={piece,person:$('#n-person').value,forWho:$('#n-who').value};guideModal(false,piece,()=>newModal(st))};$('#scrim').onclick=e=>{if(e.target.id==='scrim')L.innerHTML=''};
  $('#nf').onsubmit=e=>{e.preventDefault();const pid=$('#n-person').value;const p=person(pid);const ring=RING_PIECES.includes(piece);const m=him();
@@ -477,12 +492,12 @@ function vDesigner(el){const id=location.hash.slice(8);const d=design(id);if(!d)
  S.ui.design=d.id;if(S.ui.ring>=d.rings.length)S.ui.ring=0;const i=S.ui.ring;const r=d.rings[i];const f=resolve(d,i);const p=person(d.recipient);
  const isSet=d.kind==='set';
  el.innerHTML=`<div><a href="#designs" class="btn ghost sm" style="padding-left:0">← All designs</a></div>
- <div class="dhead"><div style="flex:1;min-width:240px"><div class="eyebrow">${esc(isSet?'Ring set':kindLabel(d))} · for ${d.forWho?(d.forWho==='Him'?'him':'her')+' · ':''}${esc(forNames(d))}</div><input class="title-input" id="d-name" value="${esc(d.name)}" aria-label="Design name"></div>
+ <div class="dhead"><div style="flex:1;min-width:240px"><div class="eyebrow">${esc(isSet?'Ring set':kindLabel(d))} · ${FORWHO[d.forWho]?FORWHO[d.forWho]+' · ':'for '}${esc(forNames(d))}</div><input class="title-input" id="d-name" value="${esc(d.name)}" aria-label="Design name"></div>
   <div class="row"><select id="d-status" class="filled" style="width:auto">${O.status.map(s=>`<option ${s===d.status?'selected':''}>${s}</option>`).join('')}</select>
   <span class="stars" id="d-stars" aria-label="Rating">${[1,2,3,4,5].map(n=>`<button data-r="${n}" class="${n<=d.rating?'on':''}" aria-label="${n} stars">★</button>`).join('')}</span>
   <button class="btn sm gold" id="d-search">Search design</button><button class="btn sm" id="d-brief">Brief</button><select id="d-more" style="width:auto" aria-label="More"><option value="">More</option><option value="guide">Guide</option><option value="share">Share link</option><option value="dup">Duplicate design</option><option value="del">Delete design</option></select></div></div>
  ${isSet?`<div class="tabs" role="tablist">${d.rings.map((rr,j)=>{return `<button class="tab ${j===i?'on':''}" data-ring="${j}" role="tab">${esc(rr.role)}${rr.recipient&&rr.recipient!==d.recipient?` <span class="muted" style="font-weight:500">· ${esc(person(rr.recipient)?.name)}</span>`:''}</button>`}).join('')}</div>
- <div class="setnote"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22376b" stroke-width="1.8" style="flex:none;margin-top:1px"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><div><b>Shared across the set:</b> ${d.sharedKeys.map(k=>LABEL[k]).join(', ')||'nothing yet'}. Tap <b>This ring</b> or <b>⛓ All rings</b> on any field to change what's shared. Size stays separate for a band sized to someone else.</div></div>`:''}
+ <div class="setnote"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b4f86" stroke-width="1.8" style="flex:none;margin-top:1px"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><div><b>Shared across the set:</b> ${d.sharedKeys.map(k=>LABEL[k]).join(', ')||'nothing yet'}. Tap <b>This ring</b> or <b>⛓ All rings</b> on any field to change what's shared. Size stays separate for a band sized to someone else.</div></div>`:''}
  <div class="designer">
   <div class="stage">
    <div class="panel preview">${coverOf(d)?ph(coverOf(d),'hero'):''}<h3>${esc(r.role)} at a glance</h3>
@@ -584,7 +599,7 @@ function vPeople(el){let p=person(S.ui.person)||S.people[0];
  <section class="panel block"><header><h2>Other sizes</h2><span class="muted" style="font-size:13px">for necklaces, bracelets and anklets</span></header>
   <div class="form2">${sel('chainLength','Favorite necklace length')}${sel('wristSize','Wrist size')}${sel('ankleSize','Ankle size')}</div></section>
  <section class="panel block"><header><h2>About</h2></header>
-  <div class="form2"><div class="f"><label for="p-name">Name</label><input type="text" id="p-name" value="${esc(p.name)}"></div>${sel('sex','Male or female')}${sel('relation','Relationship')}${sel('birthMonth','Birthstone')}${sel('budget','Budget')}</div></section>
+  <div class="form2"><div class="f"><label for="p-name">Name</label><input type="text" id="p-name" value="${esc(p.name)}"></div>${sel('sex','Him or her')}${sel('birthMonth','Birthstone')}${sel('budget','Budget')}</div></section>
  <section class="panel block"><header><h2>Taste</h2></header>
   <div class="form2">${pick('metals',0,'Favorite metal')}${pick('metals',1,'Second choice metal')}${pick('stonePref',0,'Favorite stone')}${pick('stonePref',1,'Second choice stone')}${pick('stylePref',0,'Style')}${pick('stylePref',1,'Second style')}
   <div class="f wide"><label for="p-notes">Notes about their taste</label><textarea id="p-notes" rows="3">${esc(p.notes)}</textarea></div></div></section>
@@ -609,8 +624,7 @@ function vPeople(el){let p=person(S.ui.person)||S.people[0];
 function personModal(){const L=$('#layer');
  L.innerHTML=`<div class="scrim" id="scrim"><form class="panel modal" id="pf" style="width:min(460px,100%)"><div><div class="eyebrow">New person</div><h2 style="font-size:30px;margin-top:6px">Who is it for?</h2><p class="sub" style="margin-top:6px">Start with their name. You can fill in the rest of their details on their page.</p></div>
   <div class="f"><label for="np-name"><span>Name</span><span class="hint">required</span></label><input type="text" id="np-name" maxlength="60" autocomplete="off" required></div>
-  <div class="f"><label for="np-sex"><span>Male or female</span><span class="hint">sets which pieces are offered</span></label><select id="np-sex"><option value="">Choose…</option>${O.sex.map(o=>`<option>${o}</option>`).join('')}</select></div>
-  <div class="f"><label for="np-rel">Relationship</label><select id="np-rel"><option value="">Choose…</option>${O.relation.map(o=>`<option>${esc(o)}</option>`).join('')}</select></div>
+  <div class="f"><label for="np-sex"><span>Him or her</span><span class="hint">sets which pieces are offered</span></label><select id="np-sex"><option value="">Choose…</option>${O.sex.map(o=>`<option>${o}</option>`).join('')}</select></div>
   <div class="f"><label for="np-size"><span>Ring size</span><span class="hint">add later if you don't know it</span></label><select id="np-size"><option value="">Not sure yet</option>${O.size.map(o=>`<option value="${o}">${esc(sizeLabel(o))}</option>`).join('')}</select></div>
   <p class="err" id="np-err" hidden></p>
   <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="np-cancel">Cancel</button><button class="btn gold">Add person</button></div></form></div>`;
@@ -618,7 +632,7 @@ function personModal(){const L=$('#layer');
  $('#pf').onsubmit=e=>{e.preventDefault();const name=$('#np-name').value.trim();const er=$('#np-err');
   if(!name){er.textContent='Enter a name to add this person.';er.hidden=false;$('#np-name').focus();return}
   if(S.people.some(x=>x.name.trim().toLowerCase()===name.toLowerCase())){er.textContent=name+' is already in People.';er.hidden=false;return}
-  const n={id:'p'+uid(),name,sex:$('#np-sex').value,relation:$('#np-rel').value,size:$('#np-size').value?+$('#np-size').value:'',metals:[],stonePref:[],stylePref:[],notes:''};
+  const n={id:'p'+uid(),name,sex:$('#np-sex').value,size:$('#np-size').value?+$('#np-size').value:'',metals:[],stonePref:[],stylePref:[],notes:''};
   S.people.push(n);S.ui.person=n.id;save();L.innerHTML='';render();window.scrollTo(0,0);toast(name+' added')};
  $('#np-name').focus()}
 
@@ -687,7 +701,7 @@ function vMeanings(el){const CATS={stone:'Stones',metal:'Metals',color:'Colors',
 }
 
 /* ================= Ring brief ================= */
-function aiPrompt(d){const p=person(d.recipient);if(!isRing(d)){const f=resolve(d,0);return `Photorealistic studio jewelry photograph of ${/s$/.test(noun(d))?'a pair of':/^a/.test(noun(d))?'an':'a'} ${noun(d)}${d.forWho==='Him'?' for a man':''}.\n\n${describe(f)}\n\nStyle: ${(p?.stylePref||[]).join(', ').toLowerCase()||'classic'}. Shot on a dark brown leather surface with soft warm key light, shallow depth of field, crisp detail and true metal color. No people, no text, no watermark.`}const parts=d.rings.map((r,i)=>{const f=resolve(d,i);const a=[];
+function aiPrompt(d){const p=person(d.recipient);if(!isRing(d)){const f=resolve(d,0);return `Photorealistic studio jewelry photograph of ${/s$/.test(noun(d))?'a pair of':/^a/.test(noun(d))?'an':'a'} ${noun(d)}${designMale(d,0)?' for a man':''}.\n\n${describe(f)}\n\nStyle: ${(p?.stylePref||[]).join(', ').toLowerCase()||'classic'}. Shot on a dark brown leather surface with soft warm key light, shallow depth of field, crisp detail and true metal color. No people, no text, no watermark.`}const parts=d.rings.map((r,i)=>{const f=resolve(d,i);const a=[];
   a.push(`${r.role}: ${f.metal||f.karat?metalLabel(f):'gold'}${f.finish?' with a '+f.finish.toLowerCase()+' finish':''}`);
   if(f.bandWidth)a.push(`${f.bandWidth} ${f.profile?f.profile.toLowerCase()+' ':''}band`);
   if(hasStone(f))a.push(`${f.carat||''} ${f.stoneColor&&f.stoneColor!=='Colorless'?f.stoneColor.toLowerCase()+' ':''}${(f.shape||'').toLowerCase()} ${f.stoneType.toLowerCase()} center stone, ${f.orientation?f.orientation.toLowerCase()+', ':''}${f.settingType?f.settingType.toLowerCase()+' setting':''}${f.prongCount&&!/Not/.test(f.prongCount)?' with '+f.prongCount+(f.prongStyle?' ('+f.prongStyle.toLowerCase()+')':''):''}${f.headHeight?', '+f.headHeight.toLowerCase()+' head':''}`.replace(/\s+/g,' ').trim());
@@ -698,7 +712,7 @@ function aiPrompt(d){const p=person(d.recipient);if(!isRing(d)){const f=resolve(
   if(f.edge&&f.edge!=='Plain')a.push(f.edge.toLowerCase()+' edges');
   if(f.pairing&&r.role!=='Partner band')a.push(f.pairing.toLowerCase());
   return a.join(', ')+'.'});
- return `Photorealistic studio jewelry photograph of a ${d.kind==='set'?'bridal ring set ('+d.rings.map(r=>r.role.toLowerCase()).join(', ')+') shown stacked together and also side by side':'single '+(d.rings[0].role||'ring').toLowerCase()}.\n\n${parts.join('\n\n')}\n\nStyle: ${(p?.stylePref||[]).join(', ').toLowerCase()||'classic'}. Shot on a dark brown leather surface with soft warm key light, shallow depth of field, crisp facets and true metal color, three-quarter angle plus a side profile view. No hands, no text, no watermark.`}
+ return `Photorealistic studio jewelry photograph of a ${d.kind==='set'?'matching ring set ('+d.rings.map(r=>r.role.toLowerCase()).join(', ')+') shown stacked together and also side by side':'single '+(d.rings[0].role||'ring').toLowerCase()}.\n\n${parts.join('\n\n')}\n\nStyle: ${(p?.stylePref||[]).join(', ').toLowerCase()||'classic'}. Shot on a dark brown leather surface with soft warm key light, shallow depth of field, crisp facets and true metal color, three-quarter angle plus a side profile view. No hands, no text, no watermark.`}
 function vBrief(el){const d=design(S.ui.design)||S.designs[0];if(!d){location.hash='#designs';return}const p=person(d.recipient);const today=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
  const tbl=(d,i)=>{const f=resolve(d,i);return groupsOf(d).map(g=>{const rows=visible(g,f).filter(([k])=>f[k]!==''&&f[k]!=null).map(([k,l])=>`<tr><td>${l}</td><td>${esc(k==='size'?sizeLabel(f[k]):f[k])}${d.kind==='set'&&d.sharedKeys.includes(k)?'<span class="tag sh">whole set</span>':''}</td></tr>`).join('');return rows?`<h3>${g.t}</h3><table>${rows}</table>`:''}).join('')};
  const prompt=aiPrompt(d);
@@ -706,14 +720,14 @@ function vBrief(el){const d=design(S.ui.design)||S.designs[0];if(!d){location.ha
   <div class="brief-tools"><select id="b-d" class="filled" style="width:auto" aria-label="Design">${S.designs.map(x=>`<option value="${x.id}" ${x.id===d.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="btn" id="b-copy">Copy image prompt</button><button class="btn gold" id="b-pdf">Save as PDF</button></div></div>
  <article class="paper" id="paper">
   <div class="row" style="justify-content:space-between"><div class="eyebrow">${APP} · ${esc(pieceOf(d))} brief</div><div class="eyebrow">${today}</div></div>
-  <div class="hero"><div><h1>${esc(d.name)}</h1><p class="lede">${d.kind==='set'?`A matched set of ${d.rings.length}: ${esc(d.rings.map(r=>r.role.toLowerCase()).join(', '))}.`:`${esc(kindLabel(d))}.`} Designed for ${d.forWho?(d.forWho==='Him'?'him, ':'her, '):''}${esc(forNames(d))}. Status: ${esc(d.status)}.</p>
+  <div class="hero"><div><h1>${esc(d.name)}</h1><p class="lede">${d.kind==='set'?`A matched set of ${d.rings.length}: ${esc(d.rings.map(r=>r.role.toLowerCase()).join(', '))}.`:`${esc(kindLabel(d))}.`} Designed ${FORWHO[d.forWho]?FORWHO[d.forWho]+', ':'for '}${esc(forNames(d))}. Status: ${esc(d.status)}.</p>
    <table><tr><td>Jewelry type</td><td>${esc(pieceOf(d)==='Other ring'?kindLabel(d):pieceOf(d))}</td></tr><tr><td>Total estimate</td><td>${money(designCost(d))}</td></tr><tr><td>Budget</td><td>${esc(p?.budget||'—')}</td></tr><tr><td>Must keep</td><td>${(d.sharedKeys.length&&d.kind==='set'?d.sharedKeys.map(k=>LABEL[k]).join(', ')+' matched across the set':'—')}</td></tr>${takesText(d)?`<tr><td>What we think</td><td>${esc(takesText(d))}</td></tr>`:''}</table></div>
    <div class="spec">${(()=>{const f=resolve(d,0);const h=headline(f);return `<div class="carat">${esc(h.big)}</div><div class="cut">${esc(h.small)}</div><div>${swatch(f.metal)} ${esc(metalLabel(f))}</div>`})()}</div></div>
 
   ${photosOf(d.id).length?`<h2>Photos</h2><div class="pgrid">${photosOf(d.id).slice(0,9).map(x=>`<figure>${ph(x)}<figcaption>${esc([x.note,x.text,x.src==='web'?host(x.page||x.url):''].filter(Boolean).join(' · '))}</figcaption></figure>`).join('')}</div>`:''}
 
   <h2>Who it's for</h2>
-  ${[...new Set(d.rings.map((r,i)=>wearer(d,i)))].map(person).filter(Boolean).map(p=>`${d.rings.some(r=>r.recipient)?`<h3>${esc(p.name)}</h3>`:''}<div class="cols"><table>${(isRing(d)?[['Name',p.name],['Relationship',p.relation],['Worn on',p.finger],['Ring size',p.size?sizeLabel(p.size):''],['How size was found',p.sizeSource],['Knuckle / fit',p.knuckle]]:[['Name',p.name],['Relationship',p.relation],['Necklace length',pieceOf(d)==='Necklace'?p.chainLength:''],['Wrist size',pieceOf(d)==='Bracelet'?p.wristSize:''],['Ankle size',pieceOf(d)==='Anklet'?p.ankleSize:'']]).filter(x=>x[1]).map(([a,b])=>`<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('')}</table>
+  ${[...new Set(d.rings.map((r,i)=>wearer(d,i)))].map(person).filter(Boolean).map(p=>`${d.rings.some(r=>r.recipient)?`<h3>${esc(p.name)}</h3>`:''}<div class="cols"><table>${(isRing(d)?[['Name',p.name],['Worn on',p.finger],['Ring size',p.size?sizeLabel(p.size):''],['How size was found',p.sizeSource],['Knuckle / fit',p.knuckle]]:[['Name',p.name],['Necklace length',pieceOf(d)==='Necklace'?p.chainLength:''],['Wrist size',pieceOf(d)==='Bracelet'?p.wristSize:''],['Ankle size',pieceOf(d)==='Anklet'?p.ankleSize:'']]).filter(x=>x[1]).map(([a,b])=>`<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('')}</table>
   <table>${[['Likes metals',(p.metals||[]).join(', ')],['Likes stones',(p.stonePref||[]).join(', ')],['Style',(p.stylePref||[]).join(', ')],['Undertone',p.undertone],['Lifestyle',p.lifestyle],['Sensitivities',p.allergy],['Birthstone',p.birthMonth]].filter(x=>x[1]).map(([a,b])=>`<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('')}</table></div>
   ${p.notes?`<p class="lede" style="margin-top:10px">“${esc(p.notes)}”</p>`:''}`).join('')}
 
@@ -737,7 +751,7 @@ function vBrief(el){const d=design(S.ui.design)||S.designs[0];if(!d){location.ha
 
 /* ================= Search design ================= */
 function searchTerms(d){const f=resolve(d,0);const t=[];const on=k=>f[k]&&!/^(None|Not applicable|Same as band|Not sure)/.test(f[k]);const lc=x=>String(x).toLowerCase();
- if(!isRing(d)){const P=pieceOf(d);if(d.forWho==='Him')t.push('mens');
+ if(!isRing(d)){const P=pieceOf(d);if(designMale(d,0))t.push('mens');
   if(hasStone(f)){const a=f.carat||f.caratTotal;if(a)t.push(a.replace(/ ct.*/,'').replace(/\.00$/,'')+' carat'+(f.caratTotal?' total':''));if(on('gemSize'))t.push(f.gemSize.replace(' mm','mm'));if(on('stoneColor')&&!/Colorless|Near/.test(f.stoneColor))t.push(lc(f.stoneColor));if(f.shape)t.push(lc(f.shape));t.push(lc(f.stoneType.replace('Natural ','')));if(on('halo'))t.push('halo');if(on('pSetting')&&!/^Prong$/.test(f.pSetting))t.push(lc(short(f.pSetting)))}
   const st=lc(short(sty(f)).split(' /')[0]);if(st&&!/^(chain|pendant)$/.test(st))t.push(st);
   if(on('chainStyle')&&(!WHEN.chainStyle||WHEN.chainStyle(f)))t.push(lc(f.chainStyle.split(' /')[0])+' chain');
@@ -892,8 +906,8 @@ function importShared(j){const map={};
 
  (Array.isArray(j.people)?j.people:[]).slice(0,6).forEach(p=>{if(!p||!p.name||typeof p.name!=='string')return;const ex=S.people.find(x=>x.name.trim().toLowerCase()===p.name.trim().toLowerCase());
   if(ex){map[p.id]=ex.id;if(!ex.size&&+p.size)ex.size=+p.size;return}
-  const n={relation:'',notes:'',...flat(p),id:'p'+uid(),size:+p.size||''};['metals','stonePref','stylePref'].forEach(k=>{n[k]=Array.isArray(p[k])?p[k].filter(x=>typeof x==='string').slice(0,2):[]});map[p.id]=n.id;S.people.push(n)});
- if(!S.people.length)S.people=[{id:'p'+uid(),name:'Partner',relation:'',size:'',metals:[],stonePref:[],stylePref:[],notes:''}];if(!person(S.ui.person))S.ui.person=S.people[0].id;
+  const n={notes:'',...flat(p),id:'p'+uid(),size:+p.size||''};['metals','stonePref','stylePref'].forEach(k=>{n[k]=Array.isArray(p[k])?p[k].filter(x=>typeof x==='string').slice(0,2):[]});map[p.id]=n.id;S.people.push(n)});
+ if(!S.people.length)S.people=[{id:'p'+uid(),name:'Partner',size:'',metals:[],stonePref:[],stylePref:[],notes:''}];if(!person(S.ui.person))S.ui.person=S.people[0].id;
  const src=j.design;const main=map[src.recipient]||S.people[0].id;
  const d={id:'d'+uid(),piece:PIECES.includes(src.piece)?src.piece:undefined,forWho:O.forWho.includes(src.forWho)?src.forWho:'',name:String(src.name||'Shared design').slice(0,80),kind:src.kind==='set'?'set':'single',recipient:main,status:O.status.includes(src.status)?src.status:'Idea',rating:Math.max(0,Math.min(5,Math.round(+src.rating)||0)),notes:String(src.notes||''),
   sharedKeys:(Array.isArray(src.sharedKeys)?src.sharedKeys:[]).filter(k=>LABEL[k]),shared:flat(src.shared),takes:{},
@@ -920,9 +934,7 @@ function setSync(t){const el=$('#sync');if(!el)return;el.hidden=!t;el.textConten
 const THEMES=[['blush','Blush & navy']];
 function applyTheme(){const t=THEMES.some(x=>x[0]===S.ui.theme)?S.ui.theme:'blush';if(t==='blush')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--top-solid').trim()||'#ffffff';return t}
-function dataMenu(){const el=$('#data');if(!el)return;const who=cloud.user&&(cloud.user.user_metadata&&cloud.user.user_metadata.name||cloud.user.email);const cur=applyTheme();
- el.innerHTML=`<option value="" hidden>Settings</option><option value="guide">Jewelry guide</option>${CLOUD_ON?`<optgroup label="${cloud.ready?esc('Signed in as '+who):'Account'}">${cloud.ready?'<option value="ask">Partner questionnaire</option><option value="partner">Invite someone</option><option value="switch">Switch account</option><option value="signout">Sign out</option>':'<option value="signin">Sign in</option><option value="signup">Create account</option>'}</optgroup>`:''}<optgroup label="Data"><option value="sample">Load sample data</option><option value="fresh">Start fresh</option><option value="backup">Download backup</option><option value="restore">Restore from backup</option></optgroup>`;
- el.value='';el.dispatchEvent(new Event('dd-sync'))}
+function dataMenu(){applyTheme();const g=$('#gear');if(g)g.classList.toggle('on',view()==='settings');if(view()==='settings')render()}
 function loadSB(){return new Promise((res,rej)=>{if(window.supabase)return res();const el=document.createElement('script');el.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';el.onload=()=>res();el.onerror=()=>rej(new Error('offline'));document.head.appendChild(el)})}
 function eye(p){const b=$('#'+p+'-eye'),i=$('#'+p+'-pass');if(!b||!i)return;b.onclick=()=>{const on=i.type==='password';i.type=on?'text':'password';b.textContent=on?'Hide':'Show';b.setAttribute('aria-pressed',on);b.classList.toggle('on',on);i.focus()}}
 function gateOff(){const g=$('#gate');if(g)g.remove()}
@@ -1072,7 +1084,7 @@ function askReview(r){if(!r)return;const L=$('#layer');const a=qClean(r.piece,r.
  $('#ar-no').onclick=async()=>{await drop();L.innerHTML='';render();toast('Answers ignored')};
  $('#ar-yes').onclick=async()=>{const d=askApply(r,a);await drop();L.innerHTML='';location.hash='#design-'+d.id;render();window.scrollTo(0,0);toast('Design created from '+r.about+'\'s answers')}}
 function askApply(r,a){let p=S.people.find(x=>x.name.trim().toLowerCase()===String(r.about).trim().toLowerCase());
- if(!p){p={id:'p'+uid(),name:tidy(String(r.about)).slice(0,60)||'Partner',sex:'',relation:'',size:'',metals:[],stonePref:[],stylePref:[],notes:''};S.people.push(p)}
+ if(!p){p={id:'p'+uid(),name:tidy(String(r.about)).slice(0,60)||'Partner',sex:'',size:'',metals:[],stonePref:[],stylePref:[],notes:''};S.people.push(p)}
  if(a.size)p.size=+a.size;['sizeSource','allergy','chainLength','wristSize','ankleSize'].forEach(k=>{if(a[k])p[k]=a[k]});
  [['metal','metals'],['stonePref','stonePref'],['stylePref','stylePref']].forEach(([k,pk])=>{if(a[k]&&O[pk].includes(a[k]))p[pk]=[a[k],...(p[pk]||[]).filter(x=>x!==a[k])].slice(0,2)});
  const piece=r.piece;const ring=RING_PIECES.includes(piece);const f={};
@@ -1085,7 +1097,7 @@ function askApply(r,a){let p=S.people.find(x=>x.name.trim().toLowerCase()===Stri
   else{role=piece==='Other ring'?'Stacking ring':piece;f.ringType=role;if(piece==='Wedding band'&&!f.stoneType)f.stoneType='None (plain band)';rings.push({role,f,eng:[],cost:blankCost()})}}
  else rings.push({role,f,eng:[],cost:blankCost()});
  const said=[a.bold?'Wants it '+a.bold.toLowerCase()+'.':'',a.stonePref==='Colored gemstone'?'Likes colored gemstones.':'',a.notes?'In their words: “'+a.notes+'”':''].filter(Boolean).join(' ');
- const d={id:'d'+uid(),piece,forWho:sexOf(p.id)==='Male'?'Him':sexOf(p.id)==='Female'?'Her':'',name:`${p.name}'s ${kind==='set'?'ring set':piece.toLowerCase()}`,kind,recipient:p.id,status:'Idea',rating:0,notes:('From '+p.name+'\'s questionnaire. '+said).trim(),sharedKeys:[],shared:{},rings};
+ const d={id:'d'+uid(),piece,forWho:sexOf(p.id)==='Him'?'Him':sexOf(p.id)==='Her'?'Her':'',name:`${p.name}'s ${kind==='set'?'ring set':piece.toLowerCase()}`,kind,recipient:p.id,status:'Idea',rating:0,notes:('From '+p.name+'\'s questionnaire. '+said).trim(),sharedKeys:[],shared:{},rings};
  if(kind==='set'){d.sharedKeys=['metal','karat','finish','size'];d.shared={metal:f.metal||'',karat:'',finish:'',size:p.size||''};rings.forEach(x=>{delete x.f.metal;delete x.f.size})}
  S.designs.push(d);S.ui.ring=0;S.ui.person=p.id;save();return d}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-ask-open]')){const r=(cloud.asks||[])[0];if((cloud.asks||[]).length===1)askReview(r);else askModal()}});

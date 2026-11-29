@@ -31,7 +31,7 @@ const schema={
  },
  $defs:{
   person:{type:'object',description:'Someone a piece is designed for. Their sizes prefill every piece they wear.',required:['id','name'],properties:{
-   id:{type:'string'},name:{type:'string'},sex:en('sex','Male or female. Sets the default for design.forWho'),relation:en('relation','Relationship'),
+   id:{type:'string'},name:{type:'string'},sex:en('sex','Her or Him. Sets the default for design.forWho'),
    size:{type:['number','string'],minimum:3,maximum:13,description:'US ring size, quarter steps'},
    sizeSource:en('sizeSource','How the ring size is known'),knuckle:en('knuckle','Knuckle and fit'),finger:en('finger','Ring worn on'),
    chainLength:en('chainLength','Favorite necklace length. Prefills new necklaces'),wristSize:en('wristSize','Wrist size. Prefills new bracelets'),ankleSize:en('ankleSize','Ankle size. Prefills new anklets'),
@@ -42,7 +42,7 @@ const schema={
   design:{type:'object',description:'One piece of jewelry, or a matched set of rings.',required:['id','name','kind','recipient','rings'],properties:{
    id:{type:'string'},name:{type:'string'},
    piece:{enum:PIECES,description:'The jewelry type. It decides which sections and fields the design shows. Designs saved before jewelry types existed have no piece; the app reads them as a ring.'},
-   forWho:{enum:['',...O.forWho],description:'Designed for her or for him. Limits the choices offered (for him: no engagement ring or ring set).'},
+   forWho:{enum:['',...O.forWho],description:'Designed for myself, for her or for him. Limits the choices offered (for him: no engagement ring or ring set). Myself follows the wearer\'s own Her or Him.'},
    kind:{enum:['single','set'],description:'"set" only when piece is "Ring set".'},
    recipient:{type:'string',description:'person.id of the main wearer'},
    status:{enum:O.status},rating:{type:'integer',minimum:0,maximum:5},notes:{type:'string'},
@@ -92,7 +92,7 @@ data
 ├─ people[]      who the jewelry is for: sizes, taste, budget
 ├─ designs[]     one piece of jewelry, or a matched set of rings
 │  ├─ piece      the jewelry type: ${PIECES.join(', ')}
-│  ├─ forWho     Her or Him
+│  ├─ forWho     Myself, Her or Him
 │  ├─ rings[]    the items in the design (one, or one per ring in a set)
 │  │  ├─ f       field values; which keys apply depends on piece
 │  │  ├─ eng[]   engravings
@@ -138,7 +138,7 @@ A hidden field keeps whatever value it had.
 
 | Key | Meaning |
 |---|---|
-| \`name\`, \`sex\`, \`relation\` | Who they are. \`sex\` sets the default for a new design's \`forWho\` |
+| \`name\`, \`sex\` | Who they are. \`sex\` is Her or Him and sets the default for a new design's \`forWho\` |
 | \`size\`, \`sizeSource\`, \`knuckle\`, \`finger\` | Ring size and how it was found. A ring cannot be created without a size |
 | \`chainLength\`, \`wristSize\`, \`ankleSize\` | Other sizes. They prefill new necklaces, bracelets and anklets |
 | \`metals\`, \`stonePref\`, \`stylePref\` | Taste, first and second choice |
