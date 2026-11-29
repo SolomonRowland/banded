@@ -1,0 +1,1948 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "banded.schema.json",
+  "title": "Banded data",
+  "description": "Everything Banded stores. Saved in the browser under localStorage key \"banded-v1\"; a backup file wraps the same data as { app, version, exported, data }. In every dropdown field an empty string means \"not chosen yet\".",
+  "type": "object",
+  "required": [
+    "people",
+    "designs",
+    "finds",
+    "stores"
+  ],
+  "properties": {
+    "sample": {
+      "type": "boolean",
+      "description": "True while the built-in example data is loaded."
+    },
+    "people": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/person"
+      }
+    },
+    "designs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/design"
+      }
+    },
+    "finds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/find"
+      }
+    },
+    "stores": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/store"
+      }
+    },
+    "photos": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/photo"
+      },
+      "description": "Real photos attached to a design or a find. Image data for uploads is not in here: see the photo definition."
+    },
+    "ui": {
+      "type": "object",
+      "description": "View state only (open tab, filters, compare slots). Safe to discard."
+    }
+  },
+  "$defs": {
+    "person": {
+      "type": "object",
+      "description": "Someone a ring is for. Their size prefills every ring they wear.",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "relation": {
+          "description": "Relationship",
+          "enum": [
+            "",
+            "Wife",
+            "Husband",
+            "Bride",
+            "Groom",
+            "Fiancée",
+            "Fiancé",
+            "Partner",
+            "Myself",
+            "Other"
+          ]
+        },
+        "size": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "minimum": 3,
+          "maximum": 13,
+          "description": "US ring size, quarter steps"
+        },
+        "sizeSource": {
+          "description": "How the size is known",
+          "enum": [
+            "",
+            "Professionally sized",
+            "Borrowed one of their rings",
+            "Ring sizer tool",
+            "Educated guess"
+          ]
+        },
+        "knuckle": {
+          "description": "Knuckle and fit",
+          "enum": [
+            "",
+            "Normal",
+            "Larger knuckle (size up slightly)",
+            "Fingers swell in heat"
+          ]
+        },
+        "finger": {
+          "description": "Worn on",
+          "enum": [
+            "",
+            "Left ring finger",
+            "Right ring finger",
+            "Left middle finger",
+            "Right hand, any",
+            "Thumb ring"
+          ]
+        },
+        "metals": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "enum": [
+              "Yellow gold",
+              "White gold",
+              "Rose gold",
+              "Platinum",
+              "Mixed metals"
+            ]
+          },
+          "description": "Favorite metal, then second choice"
+        },
+        "stonePref": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "enum": [
+              "Diamond",
+              "Lab diamond",
+              "Moissanite",
+              "Colored gemstone",
+              "Pearl",
+              "No stone"
+            ]
+          }
+        },
+        "stylePref": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "enum": [
+              "Classic",
+              "Modern",
+              "Vintage",
+              "Minimal",
+              "Bold",
+              "Nature",
+              "Art Deco",
+              "Boho",
+              "Glamorous"
+            ]
+          }
+        },
+        "undertone": {
+          "description": "Skin undertone",
+          "enum": [
+            "",
+            "Warm (gold flatters)",
+            "Cool (silver flatters)",
+            "Neutral (both work)",
+            "Not sure"
+          ]
+        },
+        "lifestyle": {
+          "description": "Hands and lifestyle",
+          "enum": [
+            "",
+            "Very hands-on (sports, gardening)",
+            "Moderately active",
+            "Office / light use",
+            "Wears jewelry daily",
+            "Takes rings off often"
+          ]
+        },
+        "budget": {
+          "description": "Budget",
+          "enum": [
+            "",
+            "Under $1,500",
+            "$1,500–3,000",
+            "$3,000–5,000",
+            "$5,000–8,000",
+            "$8,000–12,000",
+            "$12,000–20,000",
+            "$20,000+"
+          ]
+        },
+        "allergy": {
+          "description": "Metal sensitivities",
+          "enum": [
+            "",
+            "None known",
+            "Nickel sensitive",
+            "Sensitive to white gold",
+            "Needs platinum or titanium"
+          ]
+        },
+        "birthMonth": {
+          "description": "Birthstone",
+          "enum": [
+            "",
+            "January · Garnet",
+            "February · Amethyst",
+            "March · Aquamarine",
+            "April · Diamond",
+            "May · Emerald",
+            "June · Pearl / Alexandrite",
+            "July · Ruby",
+            "August · Peridot",
+            "September · Sapphire",
+            "October · Opal / Tourmaline",
+            "November · Topaz / Citrine",
+            "December · Tanzanite / Turquoise"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "design": {
+      "type": "object",
+      "description": "One ring or a matched set.",
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "recipient",
+        "rings"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "single",
+            "set"
+          ]
+        },
+        "recipient": {
+          "type": "string",
+          "description": "person.id of the main wearer"
+        },
+        "status": {
+          "enum": [
+            "Idea",
+            "Considering",
+            "Shortlist",
+            "Finalist",
+            "Ordered",
+            "Archived"
+          ]
+        },
+        "rating": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "notes": {
+          "type": "string"
+        },
+        "sharedKeys": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "ringType",
+              "size",
+              "fit",
+              "bandWidth",
+              "profile",
+              "style",
+              "pairing",
+              "metal",
+              "karat",
+              "finish",
+              "accentMetal",
+              "edge",
+              "stoneType",
+              "stoneColor",
+              "shape",
+              "carat",
+              "colorGrade",
+              "clarity",
+              "cut",
+              "ratio",
+              "fluorescence",
+              "origin",
+              "cert",
+              "orientation",
+              "settingType",
+              "prongCount",
+              "prongStyle",
+              "headHeight",
+              "gallery",
+              "halo",
+              "sideStones",
+              "accentCoverage",
+              "accentStone",
+              "accentSetting",
+              "accentCount",
+              "accentSize",
+              "insideStones",
+              "insideStoneType",
+              "insideStonePos",
+              "surprise"
+            ]
+          },
+          "description": "Sets only: ring fields that apply to every ring. Their values live in \"shared\", not on each ring."
+        },
+        "shared": {
+          "type": "object",
+          "description": "Values for the keys listed in sharedKeys.",
+          "properties": {
+            "ringType": {
+              "description": "Fit & band: Ring type",
+              "enum": [
+                "",
+                "Engagement ring",
+                "Wedding band",
+                "Eternity band",
+                "Anniversary band",
+                "Promise ring",
+                "Enhancer / ring guard",
+                "Men's wedding band"
+              ]
+            },
+            "size": {
+              "description": "Ring size (US size, quarter steps)",
+              "type": [
+                "number",
+                "string"
+              ],
+              "minimum": 3,
+              "maximum": 13
+            },
+            "fit": {
+              "description": "Fit & band: Fit",
+              "enum": [
+                "",
+                "Standard fit",
+                "Comfort fit",
+                "Euro shank (squared base)",
+                "Low dome",
+                "Sizing beads",
+                "Adjustable shank"
+              ]
+            },
+            "bandWidth": {
+              "description": "Fit & band: Band width",
+              "enum": [
+                "",
+                "1.3 mm",
+                "1.5 mm",
+                "1.8 mm",
+                "2.0 mm",
+                "2.3 mm",
+                "2.5 mm",
+                "3.0 mm",
+                "4.0 mm",
+                "5.0 mm",
+                "6.0 mm",
+                "7.0 mm",
+                "8.0 mm"
+              ]
+            },
+            "profile": {
+              "description": "Fit & band: Band profile",
+              "enum": [
+                "",
+                "Flat",
+                "Half-round",
+                "Domed",
+                "Knife-edge",
+                "Square",
+                "Tapered",
+                "Cathedral shoulders",
+                "Split shank",
+                "Twisted",
+                "Bypass"
+              ]
+            },
+            "style": {
+              "description": "Fit & band: Overall style",
+              "enum": [
+                "",
+                "Solitaire",
+                "Halo",
+                "Hidden halo",
+                "Three-stone",
+                "Toi et moi (two stones)",
+                "Vintage / estate",
+                "Art Deco",
+                "Pavé",
+                "Bezel",
+                "Cluster",
+                "Nature-inspired",
+                "Minimal",
+                "Stacked band",
+                "Plain band"
+              ]
+            },
+            "pairing": {
+              "description": "Fit & band: Fit with partner ring",
+              "enum": [
+                "",
+                "Flush fit with partner ring",
+                "Curved / contour band",
+                "Notched band",
+                "Small gap is fine",
+                "Worn alone"
+              ]
+            },
+            "metal": {
+              "description": "Metal: Metal",
+              "enum": [
+                "",
+                "Yellow gold",
+                "White gold",
+                "Rose gold",
+                "Platinum",
+                "Palladium",
+                "Two-tone (yellow + white)",
+                "Two-tone (rose + white)",
+                "Tri-color gold",
+                "Titanium",
+                "Tungsten",
+                "Sterling silver"
+              ]
+            },
+            "karat": {
+              "description": "Metal: Purity",
+              "enum": [
+                "",
+                "10k",
+                "14k",
+                "18k",
+                "22k",
+                "Platinum 950",
+                "Platinum 900",
+                "Palladium 950",
+                "Not applicable"
+              ]
+            },
+            "finish": {
+              "description": "Metal: Finish",
+              "enum": [
+                "",
+                "High polish",
+                "Satin / brushed",
+                "Hammered",
+                "Matte",
+                "Sandblasted",
+                "Florentine",
+                "Polished + brushed mix"
+              ]
+            },
+            "accentMetal": {
+              "description": "Metal: Prong metal",
+              "enum": [
+                "",
+                "Same as band",
+                "Yellow gold prongs",
+                "White gold prongs",
+                "Rose gold prongs",
+                "Platinum prongs"
+              ]
+            },
+            "edge": {
+              "description": "Metal: Edge detail",
+              "enum": [
+                "",
+                "Plain",
+                "Milgrain",
+                "Beveled",
+                "Rope / braided",
+                "Knife edge"
+              ]
+            },
+            "stoneType": {
+              "description": "Center stone: Stone",
+              "enum": [
+                "",
+                "None (plain band)",
+                "Natural diamond",
+                "Lab diamond",
+                "Moissanite",
+                "Sapphire",
+                "Ruby",
+                "Emerald",
+                "Morganite",
+                "Aquamarine",
+                "Alexandrite",
+                "Spinel",
+                "Tourmaline",
+                "Opal",
+                "Pearl",
+                "Salt & pepper diamond",
+                "Garnet",
+                "Amethyst",
+                "Black diamond"
+              ]
+            },
+            "stoneColor": {
+              "description": "Center stone: Stone color",
+              "enum": [
+                "",
+                "Colorless",
+                "Near colorless",
+                "Champagne",
+                "Yellow",
+                "Pink",
+                "Peach",
+                "Blue",
+                "Teal",
+                "Green",
+                "Red",
+                "Purple",
+                "Grey",
+                "Black"
+              ]
+            },
+            "shape": {
+              "description": "Center stone: Shape",
+              "enum": [
+                "",
+                "Round",
+                "Oval",
+                "Emerald",
+                "Princess",
+                "Cushion",
+                "Elongated cushion",
+                "Pear",
+                "Marquise",
+                "Radiant",
+                "Asscher",
+                "Heart",
+                "Old mine",
+                "Rose cut",
+                "Kite",
+                "Hexagon"
+              ]
+            },
+            "carat": {
+              "description": "Center stone: Carat weight",
+              "enum": [
+                "",
+                "0.25 ct",
+                "0.50 ct",
+                "0.75 ct",
+                "1.00 ct",
+                "1.25 ct",
+                "1.50 ct",
+                "1.75 ct",
+                "2.00 ct",
+                "2.50 ct",
+                "3.00 ct",
+                "3.50 ct",
+                "4.00 ct",
+                "5.00 ct"
+              ]
+            },
+            "colorGrade": {
+              "description": "Center stone: Color grade",
+              "enum": [
+                "",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J",
+                "K",
+                "Fancy color",
+                "Not graded"
+              ]
+            },
+            "clarity": {
+              "description": "Center stone: Clarity",
+              "enum": [
+                "",
+                "FL",
+                "IF",
+                "VVS1",
+                "VVS2",
+                "VS1",
+                "VS2",
+                "SI1",
+                "SI2",
+                "I1",
+                "Eye clean (not graded)"
+              ]
+            },
+            "cut": {
+              "description": "Center stone: Cut grade",
+              "enum": [
+                "",
+                "Ideal",
+                "Excellent",
+                "Very good",
+                "Good",
+                "Not graded (fancy shape)"
+              ]
+            },
+            "ratio": {
+              "description": "Center stone: Length to width",
+              "enum": [
+                "",
+                "1.00 (square or round)",
+                "1.10",
+                "1.20",
+                "1.30",
+                "1.40",
+                "1.50",
+                "1.60",
+                "1.75",
+                "2.00"
+              ]
+            },
+            "fluorescence": {
+              "description": "Center stone: Fluorescence",
+              "enum": [
+                "",
+                "None",
+                "Faint",
+                "Medium",
+                "Strong",
+                "Very strong"
+              ]
+            },
+            "origin": {
+              "description": "Center stone: Origin",
+              "enum": [
+                "",
+                "Natural, mined",
+                "Lab-grown",
+                "Recycled / vintage",
+                "Family heirloom",
+                "Ethically traced"
+              ]
+            },
+            "cert": {
+              "description": "Center stone: Certificate",
+              "enum": [
+                "",
+                "GIA",
+                "IGI",
+                "AGS",
+                "GCAL",
+                "HRD",
+                "None"
+              ]
+            },
+            "orientation": {
+              "description": "Center stone: Orientation",
+              "enum": [
+                "",
+                "North-south",
+                "East-west",
+                "Diagonal"
+              ]
+            },
+            "settingType": {
+              "description": "Setting & head: Setting",
+              "enum": [
+                "",
+                "Prong",
+                "Bezel",
+                "Half-bezel",
+                "Tension",
+                "Cathedral",
+                "Basket",
+                "Trellis",
+                "Flush / gypsy",
+                "Channel"
+              ]
+            },
+            "prongCount": {
+              "description": "Setting & head: Prongs",
+              "enum": [
+                "",
+                "3 prongs",
+                "4 prongs",
+                "6 prongs",
+                "8 prongs",
+                "4 double-claw",
+                "Not applicable"
+              ]
+            },
+            "prongStyle": {
+              "description": "Setting & head: Prong style",
+              "enum": [
+                "",
+                "Round",
+                "Claw",
+                "Tab",
+                "Petal",
+                "V-tip",
+                "Eagle claw",
+                "Compass (rotated)"
+              ]
+            },
+            "headHeight": {
+              "description": "Setting & head: Head height",
+              "enum": [
+                "",
+                "Low profile",
+                "Medium",
+                "High set"
+              ]
+            },
+            "gallery": {
+              "description": "Setting & head: Gallery (side view)",
+              "enum": [
+                "",
+                "Plain",
+                "Hidden halo",
+                "Peekaboo side stones",
+                "Filigree",
+                "Bridge detail",
+                "Floral basket",
+                "Open cathedral arches"
+              ]
+            },
+            "halo": {
+              "description": "Accent stones: Halo",
+              "enum": [
+                "",
+                "None",
+                "Single halo",
+                "Double halo",
+                "Hidden halo",
+                "Colored halo"
+              ]
+            },
+            "sideStones": {
+              "description": "Accent stones: Side stones",
+              "enum": [
+                "",
+                "None",
+                "Two rounds",
+                "Two pears",
+                "Two trillions",
+                "Two tapered baguettes",
+                "Two half-moons",
+                "Two marquise"
+              ]
+            },
+            "accentCoverage": {
+              "description": "Accent stones: Stones along the band",
+              "enum": [
+                "",
+                "None",
+                "Quarter way",
+                "Half way",
+                "Three-quarter",
+                "Full eternity"
+              ]
+            },
+            "accentStone": {
+              "description": "Accent stones: Accent stone",
+              "enum": [
+                "",
+                "Natural diamond",
+                "Lab diamond",
+                "Moissanite",
+                "Sapphire",
+                "Ruby",
+                "Emerald",
+                "Morganite",
+                "Aquamarine",
+                "Alexandrite",
+                "Spinel",
+                "Tourmaline",
+                "Opal",
+                "Pearl",
+                "Salt & pepper diamond",
+                "Garnet",
+                "Amethyst",
+                "Black diamond"
+              ]
+            },
+            "accentSetting": {
+              "description": "Accent stones: Accent setting",
+              "enum": [
+                "",
+                "Micro-pavé",
+                "Pavé",
+                "French pavé",
+                "Channel",
+                "Shared prong",
+                "Bar",
+                "Bezel dots",
+                "Scalloped"
+              ]
+            },
+            "accentCount": {
+              "description": "Accent stones: Number of stones",
+              "enum": [
+                "",
+                "0",
+                "6",
+                "10",
+                "14",
+                "18",
+                "24",
+                "30",
+                "36",
+                "44",
+                "60",
+                "80"
+              ]
+            },
+            "accentSize": {
+              "description": "Accent stones: Accent stone size",
+              "enum": [
+                "",
+                "0.8 mm",
+                "1.0 mm",
+                "1.2 mm",
+                "1.5 mm",
+                "1.8 mm",
+                "2.0 mm",
+                "2.5 mm",
+                "3.0 mm"
+              ]
+            },
+            "insideStones": {
+              "description": "Hidden details: Stones inside the band",
+              "enum": [
+                "",
+                "None",
+                "1 hidden stone",
+                "2 hidden stones",
+                "3 hidden stones (past, present, future)",
+                "Birthstone for each child"
+              ]
+            },
+            "insideStoneType": {
+              "description": "Hidden details: Hidden stone type",
+              "enum": [
+                "",
+                "Natural diamond",
+                "Lab diamond",
+                "Moissanite",
+                "Sapphire",
+                "Ruby",
+                "Emerald",
+                "Morganite",
+                "Aquamarine",
+                "Alexandrite",
+                "Spinel",
+                "Tourmaline",
+                "Opal",
+                "Pearl",
+                "Salt & pepper diamond",
+                "Garnet",
+                "Amethyst",
+                "Black diamond",
+                "Peridot",
+                "Topaz",
+                "Citrine",
+                "Tanzanite",
+                "Turquoise"
+              ]
+            },
+            "insideStonePos": {
+              "description": "Hidden details: Hidden stone placement",
+              "enum": [
+                "",
+                "Inside of band, palm side",
+                "Inside of band, top",
+                "Under the center stone",
+                "In the gallery (side view)",
+                "Bezel-set flush inside"
+              ]
+            },
+            "surprise": {
+              "description": "Hidden details: Hidden surprise",
+              "enum": [
+                "",
+                "None",
+                "Hidden heart in gallery",
+                "Initials cut into gallery",
+                "Cross in the profile",
+                "Birthstone peek",
+                "Engraved scroll on shank sides"
+              ]
+            },
+            "source": {
+              "description": "Sourcing: Price from",
+              "enum": [
+                "",
+                "In-store quote",
+                "Online listing",
+                "Custom designer quote",
+                "My estimate",
+                "Appraisal"
+              ]
+            },
+            "jeweler": {
+              "description": "Sourcing: Where to buy",
+              "enum": [
+                "",
+                "Local jeweler",
+                "Online retailer",
+                "Custom designer",
+                "Estate / vintage dealer",
+                "Family heirloom remount"
+              ]
+            },
+            "leadTime": {
+              "description": "Sourcing: Lead time",
+              "enum": [
+                "",
+                "In stock",
+                "1–2 weeks",
+                "3–4 weeks",
+                "5–8 weeks",
+                "2–3 months",
+                "3+ months"
+              ]
+            },
+            "returns": {
+              "description": "Sourcing: Returns",
+              "enum": [
+                "",
+                "Not asked yet",
+                "No returns",
+                "Exchange only",
+                "14 days",
+                "30 days",
+                "60 days or more"
+              ]
+            },
+            "resizing": {
+              "description": "Sourcing: Resizing",
+              "enum": [
+                "",
+                "Not asked yet",
+                "First resize free",
+                "Free for life",
+                "Paid",
+                "Cannot be resized"
+              ]
+            },
+            "warranty": {
+              "description": "Sourcing: Warranty",
+              "enum": [
+                "",
+                "None",
+                "1 year",
+                "Lifetime",
+                "Lifetime + free resizing"
+              ]
+            },
+            "appraisal": {
+              "description": "Sourcing: Appraisal",
+              "enum": [
+                "",
+                "Not asked yet",
+                "Included",
+                "Extra cost",
+                "Not offered"
+              ]
+            },
+            "insurance": {
+              "description": "Sourcing: Insurance",
+              "enum": [
+                "",
+                "Not yet",
+                "Quote requested",
+                "Insured"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "cover": {
+          "type": "string",
+          "description": "photo.id shown on the design card. Falls back to the first photo."
+        },
+        "takes": {
+          "type": "object",
+          "description": "What each person thinks, keyed by person.id",
+          "additionalProperties": {
+            "enum": [
+              "Love it",
+              "Like it",
+              "Not sure",
+              "Not for me"
+            ]
+          }
+        },
+        "rings": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/ring"
+          }
+        }
+      }
+    },
+    "ring": {
+      "type": "object",
+      "required": [
+        "role",
+        "f",
+        "eng",
+        "cost"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "description": "Label for the tab, e.g. Engagement ring, Wedding band, Partner band"
+        },
+        "recipient": {
+          "type": "string",
+          "description": "person.id when this ring is worn by someone other than design.recipient. Such a ring always keeps its own size."
+        },
+        "f": {
+          "type": "object",
+          "description": "The ring's own field values. A key listed in design.sharedKeys is read from design.shared instead.",
+          "properties": {
+            "ringType": {
+              "description": "Fit & band: Ring type",
+              "enum": [
+                "",
+                "Engagement ring",
+                "Wedding band",
+                "Eternity band",
+                "Anniversary band",
+                "Promise ring",
+                "Enhancer / ring guard",
+                "Men's wedding band"
+              ]
+            },
+            "size": {
+              "description": "Ring size (US size, quarter steps)",
+              "type": [
+                "number",
+                "string"
+              ],
+              "minimum": 3,
+              "maximum": 13
+            },
+            "fit": {
+              "description": "Fit & band: Fit",
+              "enum": [
+                "",
+                "Standard fit",
+                "Comfort fit",
+                "Euro shank (squared base)",
+                "Low dome",
+                "Sizing beads",
+                "Adjustable shank"
+              ]
+            },
+            "bandWidth": {
+              "description": "Fit & band: Band width",
+              "enum": [
+                "",
+                "1.3 mm",
+                "1.5 mm",
+                "1.8 mm",
+                "2.0 mm",
+                "2.3 mm",
+                "2.5 mm",
+                "3.0 mm",
+                "4.0 mm",
+                "5.0 mm",
+                "6.0 mm",
+                "7.0 mm",
+                "8.0 mm"
+              ]
+            },
+            "profile": {
+              "description": "Fit & band: Band profile",
+              "enum": [
+                "",
+                "Flat",
+                "Half-round",
+                "Domed",
+                "Knife-edge",
+                "Square",
+                "Tapered",
+                "Cathedral shoulders",
+                "Split shank",
+                "Twisted",
+                "Bypass"
+              ]
+            },
+            "style": {
+              "description": "Fit & band: Overall style",
+              "enum": [
+                "",
+                "Solitaire",
+                "Halo",
+                "Hidden halo",
+                "Three-stone",
+                "Toi et moi (two stones)",
+                "Vintage / estate",
+                "Art Deco",
+                "Pavé",
+                "Bezel",
+                "Cluster",
+                "Nature-inspired",
+                "Minimal",
+                "Stacked band",
+                "Plain band"
+              ]
+            },
+            "pairing": {
+              "description": "Fit & band: Fit with partner ring",
+              "enum": [
+                "",
+                "Flush fit with partner ring",
+                "Curved / contour band",
+                "Notched band",
+                "Small gap is fine",
+                "Worn alone"
+              ]
+            },
+            "metal": {
+              "description": "Metal: Metal",
+              "enum": [
+                "",
+                "Yellow gold",
+                "White gold",
+                "Rose gold",
+                "Platinum",
+                "Palladium",
+                "Two-tone (yellow + white)",
+                "Two-tone (rose + white)",
+                "Tri-color gold",
+                "Titanium",
+                "Tungsten",
+                "Sterling silver"
+              ]
+            },
+            "karat": {
+              "description": "Metal: Purity",
+              "enum": [
+                "",
+                "10k",
+                "14k",
+                "18k",
+                "22k",
+                "Platinum 950",
+                "Platinum 900",
+                "Palladium 950",
+                "Not applicable"
+              ]
+            },
+            "finish": {
+              "description": "Metal: Finish",
+              "enum": [
+                "",
+                "High polish",
+                "Satin / brushed",
+                "Hammered",
+                "Matte",
+                "Sandblasted",
+                "Florentine",
+                "Polished + brushed mix"
+              ]
+            },
+            "accentMetal": {
+              "description": "Metal: Prong metal",
+              "enum": [
+                "",
+                "Same as band",
+                "Yellow gold prongs",
+                "White gold prongs",
+                "Rose gold prongs",
+                "Platinum prongs"
+              ]
+            },
+            "edge": {
+              "description": "Metal: Edge detail",
+              "enum": [
+                "",
+                "Plain",
+                "Milgrain",
+                "Beveled",
+                "Rope / braided",
+                "Knife edge"
+              ]
+            },
+            "stoneType": {
+              "description": "Center stone: Stone",
+              "enum": [
+                "",
+                "None (plain band)",
+                "Natural diamond",
+                "Lab diamond",
+                "Moissanite",
+                "Sapphire",
+                "Ruby",
+                "Emerald",
+                "Morganite",
+                "Aquamarine",
+                "Alexandrite",
+                "Spinel",
+                "Tourmaline",
+                "Opal",
+                "Pearl",
+                "Salt & pepper diamond",
+                "Garnet",
+                "Amethyst",
+                "Black diamond"
+              ]
+            },
+            "stoneColor": {
+              "description": "Center stone: Stone color",
+              "enum": [
+                "",
+                "Colorless",
+                "Near colorless",
+                "Champagne",
+                "Yellow",
+                "Pink",
+                "Peach",
+                "Blue",
+                "Teal",
+                "Green",
+                "Red",
+                "Purple",
+                "Grey",
+                "Black"
+              ]
+            },
+            "shape": {
+              "description": "Center stone: Shape",
+              "enum": [
+                "",
+                "Round",
+                "Oval",
+                "Emerald",
+                "Princess",
+                "Cushion",
+                "Elongated cushion",
+                "Pear",
+                "Marquise",
+                "Radiant",
+                "Asscher",
+                "Heart",
+                "Old mine",
+                "Rose cut",
+                "Kite",
+                "Hexagon"
+              ]
+            },
+            "carat": {
+              "description": "Center stone: Carat weight",
+              "enum": [
+                "",
+                "0.25 ct",
+                "0.50 ct",
+                "0.75 ct",
+                "1.00 ct",
+                "1.25 ct",
+                "1.50 ct",
+                "1.75 ct",
+                "2.00 ct",
+                "2.50 ct",
+                "3.00 ct",
+                "3.50 ct",
+                "4.00 ct",
+                "5.00 ct"
+              ]
+            },
+            "colorGrade": {
+              "description": "Center stone: Color grade",
+              "enum": [
+                "",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J",
+                "K",
+                "Fancy color",
+                "Not graded"
+              ]
+            },
+            "clarity": {
+              "description": "Center stone: Clarity",
+              "enum": [
+                "",
+                "FL",
+                "IF",
+                "VVS1",
+                "VVS2",
+                "VS1",
+                "VS2",
+                "SI1",
+                "SI2",
+                "I1",
+                "Eye clean (not graded)"
+              ]
+            },
+            "cut": {
+              "description": "Center stone: Cut grade",
+              "enum": [
+                "",
+                "Ideal",
+                "Excellent",
+                "Very good",
+                "Good",
+                "Not graded (fancy shape)"
+              ]
+            },
+            "ratio": {
+              "description": "Center stone: Length to width",
+              "enum": [
+                "",
+                "1.00 (square or round)",
+                "1.10",
+                "1.20",
+                "1.30",
+                "1.40",
+                "1.50",
+                "1.60",
+                "1.75",
+                "2.00"
+              ]
+            },
+            "fluorescence": {
+              "description": "Center stone: Fluorescence",
+              "enum": [
+                "",
+                "None",
+                "Faint",
+                "Medium",
+                "Strong",
+                "Very strong"
+              ]
+            },
+            "origin": {
+              "description": "Center stone: Origin",
+              "enum": [
+                "",
+                "Natural, mined",
+                "Lab-grown",
+                "Recycled / vintage",
+                "Family heirloom",
+                "Ethically traced"
+              ]
+            },
+            "cert": {
+              "description": "Center stone: Certificate",
+              "enum": [
+                "",
+                "GIA",
+                "IGI",
+                "AGS",
+                "GCAL",
+                "HRD",
+                "None"
+              ]
+            },
+            "orientation": {
+              "description": "Center stone: Orientation",
+              "enum": [
+                "",
+                "North-south",
+                "East-west",
+                "Diagonal"
+              ]
+            },
+            "settingType": {
+              "description": "Setting & head: Setting",
+              "enum": [
+                "",
+                "Prong",
+                "Bezel",
+                "Half-bezel",
+                "Tension",
+                "Cathedral",
+                "Basket",
+                "Trellis",
+                "Flush / gypsy",
+                "Channel"
+              ]
+            },
+            "prongCount": {
+              "description": "Setting & head: Prongs",
+              "enum": [
+                "",
+                "3 prongs",
+                "4 prongs",
+                "6 prongs",
+                "8 prongs",
+                "4 double-claw",
+                "Not applicable"
+              ]
+            },
+            "prongStyle": {
+              "description": "Setting & head: Prong style",
+              "enum": [
+                "",
+                "Round",
+                "Claw",
+                "Tab",
+                "Petal",
+                "V-tip",
+                "Eagle claw",
+                "Compass (rotated)"
+              ]
+            },
+            "headHeight": {
+              "description": "Setting & head: Head height",
+              "enum": [
+                "",
+                "Low profile",
+                "Medium",
+                "High set"
+              ]
+            },
+            "gallery": {
+              "description": "Setting & head: Gallery (side view)",
+              "enum": [
+                "",
+                "Plain",
+                "Hidden halo",
+                "Peekaboo side stones",
+                "Filigree",
+                "Bridge detail",
+                "Floral basket",
+                "Open cathedral arches"
+              ]
+            },
+            "halo": {
+              "description": "Accent stones: Halo",
+              "enum": [
+                "",
+                "None",
+                "Single halo",
+                "Double halo",
+                "Hidden halo",
+                "Colored halo"
+              ]
+            },
+            "sideStones": {
+              "description": "Accent stones: Side stones",
+              "enum": [
+                "",
+                "None",
+                "Two rounds",
+                "Two pears",
+                "Two trillions",
+                "Two tapered baguettes",
+                "Two half-moons",
+                "Two marquise"
+              ]
+            },
+            "accentCoverage": {
+              "description": "Accent stones: Stones along the band",
+              "enum": [
+                "",
+                "None",
+                "Quarter way",
+                "Half way",
+                "Three-quarter",
+                "Full eternity"
+              ]
+            },
+            "accentStone": {
+              "description": "Accent stones: Accent stone",
+              "enum": [
+                "",
+                "Natural diamond",
+                "Lab diamond",
+                "Moissanite",
+                "Sapphire",
+                "Ruby",
+                "Emerald",
+                "Morganite",
+                "Aquamarine",
+                "Alexandrite",
+                "Spinel",
+                "Tourmaline",
+                "Opal",
+                "Pearl",
+                "Salt & pepper diamond",
+                "Garnet",
+                "Amethyst",
+                "Black diamond"
+              ]
+            },
+            "accentSetting": {
+              "description": "Accent stones: Accent setting",
+              "enum": [
+                "",
+                "Micro-pavé",
+                "Pavé",
+                "French pavé",
+                "Channel",
+                "Shared prong",
+                "Bar",
+                "Bezel dots",
+                "Scalloped"
+              ]
+            },
+            "accentCount": {
+              "description": "Accent stones: Number of stones",
+              "enum": [
+                "",
+                "0",
+                "6",
+                "10",
+                "14",
+                "18",
+                "24",
+                "30",
+                "36",
+                "44",
+                "60",
+                "80"
+              ]
+            },
+            "accentSize": {
+              "description": "Accent stones: Accent stone size",
+              "enum": [
+                "",
+                "0.8 mm",
+                "1.0 mm",
+                "1.2 mm",
+                "1.5 mm",
+                "1.8 mm",
+                "2.0 mm",
+                "2.5 mm",
+                "3.0 mm"
+              ]
+            },
+            "insideStones": {
+              "description": "Hidden details: Stones inside the band",
+              "enum": [
+                "",
+                "None",
+                "1 hidden stone",
+                "2 hidden stones",
+                "3 hidden stones (past, present, future)",
+                "Birthstone for each child"
+              ]
+            },
+            "insideStoneType": {
+              "description": "Hidden details: Hidden stone type",
+              "enum": [
+                "",
+                "Natural diamond",
+                "Lab diamond",
+                "Moissanite",
+                "Sapphire",
+                "Ruby",
+                "Emerald",
+                "Morganite",
+                "Aquamarine",
+                "Alexandrite",
+                "Spinel",
+                "Tourmaline",
+                "Opal",
+                "Pearl",
+                "Salt & pepper diamond",
+                "Garnet",
+                "Amethyst",
+                "Black diamond",
+                "Peridot",
+                "Topaz",
+                "Citrine",
+                "Tanzanite",
+                "Turquoise"
+              ]
+            },
+            "insideStonePos": {
+              "description": "Hidden details: Hidden stone placement",
+              "enum": [
+                "",
+                "Inside of band, palm side",
+                "Inside of band, top",
+                "Under the center stone",
+                "In the gallery (side view)",
+                "Bezel-set flush inside"
+              ]
+            },
+            "surprise": {
+              "description": "Hidden details: Hidden surprise",
+              "enum": [
+                "",
+                "None",
+                "Hidden heart in gallery",
+                "Initials cut into gallery",
+                "Cross in the profile",
+                "Birthstone peek",
+                "Engraved scroll on shank sides"
+              ]
+            },
+            "source": {
+              "description": "Sourcing: Price from",
+              "enum": [
+                "",
+                "In-store quote",
+                "Online listing",
+                "Custom designer quote",
+                "My estimate",
+                "Appraisal"
+              ]
+            },
+            "jeweler": {
+              "description": "Sourcing: Where to buy",
+              "enum": [
+                "",
+                "Local jeweler",
+                "Online retailer",
+                "Custom designer",
+                "Estate / vintage dealer",
+                "Family heirloom remount"
+              ]
+            },
+            "leadTime": {
+              "description": "Sourcing: Lead time",
+              "enum": [
+                "",
+                "In stock",
+                "1–2 weeks",
+                "3–4 weeks",
+                "5–8 weeks",
+                "2–3 months",
+                "3+ months"
+              ]
+            },
+            "returns": {
+              "description": "Sourcing: Returns",
+              "enum": [
+                "",
+                "Not asked yet",
+                "No returns",
+                "Exchange only",
+                "14 days",
+                "30 days",
+                "60 days or more"
+              ]
+            },
+            "resizing": {
+              "description": "Sourcing: Resizing",
+              "enum": [
+                "",
+                "Not asked yet",
+                "First resize free",
+                "Free for life",
+                "Paid",
+                "Cannot be resized"
+              ]
+            },
+            "warranty": {
+              "description": "Sourcing: Warranty",
+              "enum": [
+                "",
+                "None",
+                "1 year",
+                "Lifetime",
+                "Lifetime + free resizing"
+              ]
+            },
+            "appraisal": {
+              "description": "Sourcing: Appraisal",
+              "enum": [
+                "",
+                "Not asked yet",
+                "Included",
+                "Extra cost",
+                "Not offered"
+              ]
+            },
+            "insurance": {
+              "description": "Sourcing: Insurance",
+              "enum": [
+                "",
+                "Not yet",
+                "Quote requested",
+                "Insured"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "eng": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/engraving"
+          }
+        },
+        "cost": {
+          "type": "object",
+          "properties": {
+            "center": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "description": "Center stone (US dollars, or \"\")"
+            },
+            "setting": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "description": "Setting / mounting (US dollars, or \"\")"
+            },
+            "accents": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "description": "Accent stones (US dollars, or \"\")"
+            },
+            "band": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "description": "Band (US dollars, or \"\")"
+            },
+            "engraving": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "description": "Engraving (US dollars, or \"\")"
+            },
+            "other": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "description": "Sizing, tax, other (US dollars, or \"\")"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "engraving": {
+      "type": "object",
+      "required": [
+        "loc",
+        "kind"
+      ],
+      "properties": {
+        "loc": {
+          "enum": [
+            "Inside band",
+            "Outside band",
+            "Back of head / gallery",
+            "Side of shank",
+            "Under the stone"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "Words",
+            "Date",
+            "Initials",
+            "Coordinates",
+            "Icon",
+            "Fingerprint",
+            "Handwriting",
+            "Bible verse reference"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Words, date, initials, coordinates or verse reference"
+        },
+        "font": {
+          "enum": [
+            "Script",
+            "Roman serif",
+            "Block sans",
+            "Typewriter",
+            "Handwritten"
+          ]
+        },
+        "icon": {
+          "enum": [
+            "",
+            "Heart",
+            "Infinity",
+            "Cross",
+            "Star",
+            "Moon",
+            "Wave",
+            "Mountain",
+            "Anchor",
+            "Leaf",
+            "Music",
+            "Dove",
+            "Sun",
+            "Compass"
+          ],
+          "description": "Used when kind is Icon"
+        }
+      }
+    },
+    "find": {
+      "type": "object",
+      "description": "A saved link to a ring seen elsewhere.",
+      "required": [
+        "id",
+        "url"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "store": {
+          "type": "string"
+        },
+        "desc": {
+          "type": "string"
+        },
+        "tag": {
+          "type": "string",
+          "description": "What you like about it"
+        },
+        "liked": {
+          "type": "boolean"
+        },
+        "design": {
+          "type": "string",
+          "description": "design.id it is pinned to, or \"\""
+        },
+        "photo": {
+          "type": "string",
+          "description": "photo.id of this find's picture"
+        },
+        "price": {
+          "type": "string",
+          "description": "Price text as the store showed it, when saved from in-app search"
+        }
+      }
+    },
+    "photo": {
+      "type": "object",
+      "description": "One real photo. Uploads are shrunk to 1400px JPEG; their image data is kept in IndexedDB (database \"banded\", store \"photos\", keyed by id) or, when signed in, in Supabase Storage with the link in url.",
+      "required": [
+        "id",
+        "owner",
+        "src"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string",
+          "description": "design.id or find.id it belongs to"
+        },
+        "src": {
+          "enum": [
+            "upload",
+            "web"
+          ],
+          "description": "upload = your own picture, web = a photo that lives on another website"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Where the image loads from. Always set for web photos; set for uploads only once they are in shared storage."
+        },
+        "page": {
+          "type": "string",
+          "description": "Page the web photo came from"
+        },
+        "note": {
+          "enum": [
+            "",
+            "Overall look",
+            "Center stone",
+            "Setting",
+            "Band",
+            "Side view",
+            "On the hand",
+            "Color",
+            "Engraving idea",
+            "Stack / pairing"
+          ],
+          "description": "What the photo shows"
+        }
+      }
+    },
+    "store": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "domain"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string",
+          "description": "Host only, e.g. example.com"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fav": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
