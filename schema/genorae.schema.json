@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "banded.schema.json",
-  "title": "Banded data",
-  "description": "Everything Banded stores. Saved in the browser under localStorage key \"banded-v1\"; a backup file wraps the same data as { app, version, exported, data }. In every dropdown field an empty string means \"not chosen yet\".",
+  "$id": "genorae.schema.json",
+  "title": "Genorae data",
+  "description": "Everything Genorae stores. Saved in the browser under localStorage key \"banded-v1\" (the key keeps the app's first name so existing data carries over); a backup file wraps the same data as { app, version, exported, data }. In every dropdown field an empty string means \"not chosen yet\".",
   "type": "object",
   "required": [
     "people",
@@ -54,7 +54,7 @@
   "$defs": {
     "person": {
       "type": "object",
-      "description": "Someone a ring is for. Their size prefills every ring they wear.",
+      "description": "Someone a piece is designed for. Their sizes prefill every piece they wear.",
       "required": [
         "id",
         "name"
@@ -67,7 +67,7 @@
           "type": "string"
         },
         "sex": {
-          "description": "Male or female. Male limits new designs to band types",
+          "description": "Male or female. Sets the default for design.forWho",
           "enum": [
             "",
             "Female",
@@ -99,7 +99,7 @@
           "description": "US ring size, quarter steps"
         },
         "sizeSource": {
-          "description": "How the size is known",
+          "description": "How the ring size is known",
           "enum": [
             "",
             "Professionally sized",
@@ -118,7 +118,7 @@
           ]
         },
         "finger": {
-          "description": "Worn on",
+          "description": "Ring worn on",
           "enum": [
             "",
             "Left ring finger",
@@ -126,6 +126,56 @@
             "Left middle finger",
             "Right hand, any",
             "Thumb ring"
+          ]
+        },
+        "chainLength": {
+          "description": "Favorite necklace length. Prefills new necklaces",
+          "enum": [
+            "",
+            "14 in (collar)",
+            "16 in (choker)",
+            "18 in (princess)",
+            "20 in (matinee)",
+            "22 in",
+            "24 in",
+            "30 in (opera)",
+            "Adjustable 16–18 in",
+            "Adjustable 18–20 in"
+          ]
+        },
+        "wristSize": {
+          "description": "Wrist size. Prefills new bracelets",
+          "enum": [
+            "",
+            "5.5 in",
+            "5.75 in",
+            "6 in",
+            "6.25 in",
+            "6.5 in",
+            "6.75 in",
+            "7 in",
+            "7.25 in",
+            "7.5 in",
+            "7.75 in",
+            "8 in",
+            "8.25 in",
+            "8.5 in",
+            "8.75 in",
+            "9 in"
+          ]
+        },
+        "ankleSize": {
+          "description": "Ankle size. Prefills new anklets",
+          "enum": [
+            "",
+            "8 in",
+            "8.5 in",
+            "9 in",
+            "9.5 in",
+            "10 in",
+            "10.5 in",
+            "11 in",
+            "11.5 in"
           ]
         },
         "metals": {
@@ -242,7 +292,7 @@
     },
     "design": {
       "type": "object",
-      "description": "One ring or a matched set.",
+      "description": "One piece of jewelry, or a matched set of rings.",
       "required": [
         "id",
         "name",
@@ -257,11 +307,34 @@
         "name": {
           "type": "string"
         },
+        "piece": {
+          "enum": [
+            "Engagement ring",
+            "Wedding band",
+            "Ring set",
+            "Other ring",
+            "Necklace",
+            "Bracelet",
+            "Earrings",
+            "Nose ring",
+            "Anklet"
+          ],
+          "description": "The jewelry type. It decides which sections and fields the design shows. Designs saved before jewelry types existed have no piece; the app reads them as a ring."
+        },
+        "forWho": {
+          "enum": [
+            "",
+            "Her",
+            "Him"
+          ],
+          "description": "Designed for her or for him. Limits the choices offered (for him: no engagement ring or ring set)."
+        },
         "kind": {
           "enum": [
             "single",
             "set"
-          ]
+          ],
+          "description": "\"set\" only when piece is \"Ring set\"."
         },
         "recipient": {
           "type": "string",
@@ -331,17 +404,46 @@
               "insideStones",
               "insideStoneType",
               "insideStonePos",
-              "surprise"
+              "surprise",
+              "necklaceType",
+              "chainLength",
+              "chainStyle",
+              "chainWidth",
+              "clasp",
+              "pendantSize",
+              "bail",
+              "pSetting",
+              "braceletType",
+              "wristSize",
+              "braceletFit",
+              "safety",
+              "charms",
+              "caratTotal",
+              "earringType",
+              "earPair",
+              "piercing",
+              "earBack",
+              "hoopSize",
+              "dropLength",
+              "noseType",
+              "piercingSpot",
+              "noseSide",
+              "gauge",
+              "noseDiameter",
+              "postLength",
+              "gemSize",
+              "ankletType",
+              "ankleSize"
             ]
           },
-          "description": "Sets only: ring fields that apply to every ring. Their values live in \"shared\", not on each ring."
+          "description": "Ring sets only: fields that apply to every ring. Their values live in \"shared\", not on each ring."
         },
         "shared": {
           "type": "object",
           "description": "Values for the keys listed in sharedKeys.",
           "properties": {
             "ringType": {
-              "description": "Fit & band: Ring type",
+              "description": "Fit & band: Ring type. Used by: rings",
               "enum": [
                 "",
                 "Engagement ring",
@@ -350,11 +452,15 @@
                 "Anniversary band",
                 "Promise ring",
                 "Enhancer / ring guard",
-                "Men's wedding band"
+                "Men's wedding band",
+                "Signet ring",
+                "Cocktail / statement ring",
+                "Stacking ring",
+                "Birthstone ring"
               ]
             },
             "size": {
-              "description": "Ring size (US size, quarter steps)",
+              "description": "Ring size (US size, quarter steps). Used by: rings",
               "type": [
                 "number",
                 "string"
@@ -363,7 +469,7 @@
               "maximum": 13
             },
             "fit": {
-              "description": "Fit & band: Fit",
+              "description": "Fit & band: Fit. Used by: rings",
               "enum": [
                 "",
                 "Standard fit",
@@ -375,7 +481,7 @@
               ]
             },
             "bandWidth": {
-              "description": "Fit & band: Band width",
+              "description": "Fit & band: Band width. Used by: rings",
               "enum": [
                 "",
                 "1.3 mm",
@@ -393,7 +499,7 @@
               ]
             },
             "profile": {
-              "description": "Fit & band: Band profile",
+              "description": "Fit & band: Band profile. Used by: rings",
               "enum": [
                 "",
                 "Flat",
@@ -409,7 +515,7 @@
               ]
             },
             "style": {
-              "description": "Fit & band: Overall style",
+              "description": "Fit & band: Overall style. Used by: rings",
               "enum": [
                 "",
                 "Solitaire",
@@ -429,7 +535,7 @@
               ]
             },
             "pairing": {
-              "description": "Fit & band: Fit with partner ring",
+              "description": "Fit & band: Fit with partner ring. Used by: rings",
               "enum": [
                 "",
                 "Flush fit with partner ring",
@@ -440,7 +546,7 @@
               ]
             },
             "metal": {
-              "description": "Metal: Metal",
+              "description": "Metal: Metal. Used by: all jewelry types",
               "enum": [
                 "",
                 "Yellow gold",
@@ -453,11 +559,14 @@
                 "Tri-color gold",
                 "Titanium",
                 "Tungsten",
-                "Sterling silver"
+                "Sterling silver",
+                "Titanium (implant grade)",
+                "Niobium",
+                "Surgical steel"
               ]
             },
             "karat": {
-              "description": "Metal: Purity",
+              "description": "Metal: Purity. Used by: all jewelry types",
               "enum": [
                 "",
                 "10k",
@@ -471,7 +580,7 @@
               ]
             },
             "finish": {
-              "description": "Metal: Finish",
+              "description": "Metal: Finish. Used by: all jewelry types",
               "enum": [
                 "",
                 "High polish",
@@ -484,7 +593,7 @@
               ]
             },
             "accentMetal": {
-              "description": "Metal: Prong metal",
+              "description": "Metal: Prong metal. Used by: rings",
               "enum": [
                 "",
                 "Same as band",
@@ -495,7 +604,7 @@
               ]
             },
             "edge": {
-              "description": "Metal: Edge detail",
+              "description": "Metal: Edge detail. Used by: rings",
               "enum": [
                 "",
                 "Plain",
@@ -506,7 +615,7 @@
               ]
             },
             "stoneType": {
-              "description": "Center stone: Stone",
+              "description": "Center stone: Stone. Used by: all jewelry types",
               "enum": [
                 "",
                 "None (plain band)",
@@ -526,11 +635,12 @@
                 "Salt & pepper diamond",
                 "Garnet",
                 "Amethyst",
-                "Black diamond"
+                "Black diamond",
+                "None"
               ]
             },
             "stoneColor": {
-              "description": "Center stone: Stone color",
+              "description": "Center stone: Stone color. Used by: all jewelry types",
               "enum": [
                 "",
                 "Colorless",
@@ -549,7 +659,7 @@
               ]
             },
             "shape": {
-              "description": "Center stone: Shape",
+              "description": "Center stone: Shape. Used by: all jewelry types",
               "enum": [
                 "",
                 "Round",
@@ -570,7 +680,7 @@
               ]
             },
             "carat": {
-              "description": "Center stone: Carat weight",
+              "description": "Center stone: Carat weight. Used by: Engagement ring, Wedding band, Ring set, Other ring, Necklace, Earrings",
               "enum": [
                 "",
                 "0.25 ct",
@@ -589,7 +699,7 @@
               ]
             },
             "colorGrade": {
-              "description": "Center stone: Color grade",
+              "description": "Center stone: Color grade. Used by: Engagement ring, Wedding band, Ring set, Other ring, Necklace, Earrings",
               "enum": [
                 "",
                 "D",
@@ -605,7 +715,7 @@
               ]
             },
             "clarity": {
-              "description": "Center stone: Clarity",
+              "description": "Center stone: Clarity. Used by: Engagement ring, Wedding band, Ring set, Other ring, Necklace, Earrings",
               "enum": [
                 "",
                 "FL",
@@ -621,7 +731,7 @@
               ]
             },
             "cut": {
-              "description": "Center stone: Cut grade",
+              "description": "Center stone: Cut grade. Used by: Engagement ring, Wedding band, Ring set, Other ring, Necklace",
               "enum": [
                 "",
                 "Ideal",
@@ -632,7 +742,7 @@
               ]
             },
             "ratio": {
-              "description": "Center stone: Length to width",
+              "description": "Center stone: Length to width. Used by: rings",
               "enum": [
                 "",
                 "1.00 (square or round)",
@@ -647,7 +757,7 @@
               ]
             },
             "fluorescence": {
-              "description": "Center stone: Fluorescence",
+              "description": "Center stone: Fluorescence. Used by: rings",
               "enum": [
                 "",
                 "None",
@@ -658,7 +768,7 @@
               ]
             },
             "origin": {
-              "description": "Center stone: Origin",
+              "description": "Center stone: Origin. Used by: Engagement ring, Wedding band, Ring set, Other ring, Necklace, Bracelet, Earrings, Anklet",
               "enum": [
                 "",
                 "Natural, mined",
@@ -669,7 +779,7 @@
               ]
             },
             "cert": {
-              "description": "Center stone: Certificate",
+              "description": "Center stone: Certificate. Used by: Engagement ring, Wedding band, Ring set, Other ring, Necklace, Bracelet, Earrings",
               "enum": [
                 "",
                 "GIA",
@@ -681,7 +791,7 @@
               ]
             },
             "orientation": {
-              "description": "Center stone: Orientation",
+              "description": "Center stone: Orientation. Used by: rings",
               "enum": [
                 "",
                 "North-south",
@@ -690,7 +800,7 @@
               ]
             },
             "settingType": {
-              "description": "Setting & head: Setting",
+              "description": "Setting & head: Setting. Used by: rings",
               "enum": [
                 "",
                 "Prong",
@@ -705,7 +815,7 @@
               ]
             },
             "prongCount": {
-              "description": "Setting & head: Prongs",
+              "description": "Setting & head: Prongs. Used by: rings",
               "enum": [
                 "",
                 "3 prongs",
@@ -717,7 +827,7 @@
               ]
             },
             "prongStyle": {
-              "description": "Setting & head: Prong style",
+              "description": "Setting & head: Prong style. Used by: rings",
               "enum": [
                 "",
                 "Round",
@@ -730,7 +840,7 @@
               ]
             },
             "headHeight": {
-              "description": "Setting & head: Head height",
+              "description": "Setting & head: Head height. Used by: rings",
               "enum": [
                 "",
                 "Low profile",
@@ -739,7 +849,7 @@
               ]
             },
             "gallery": {
-              "description": "Setting & head: Gallery (side view)",
+              "description": "Setting & head: Gallery (side view). Used by: rings",
               "enum": [
                 "",
                 "Plain",
@@ -752,7 +862,7 @@
               ]
             },
             "gallery2": {
-              "description": "Setting & head: Second gallery detail",
+              "description": "Setting & head: Second gallery detail. Used by: rings",
               "enum": [
                 "",
                 "Hidden halo",
@@ -764,7 +874,7 @@
               ]
             },
             "gallery3": {
-              "description": "Setting & head: Third gallery detail",
+              "description": "Setting & head: Third gallery detail. Used by: rings",
               "enum": [
                 "",
                 "Hidden halo",
@@ -776,7 +886,7 @@
               ]
             },
             "halo": {
-              "description": "Accent stones: Halo",
+              "description": "Accent stones: Halo. Used by: Engagement ring, Wedding band, Ring set, Other ring, Necklace, Earrings",
               "enum": [
                 "",
                 "None",
@@ -787,7 +897,7 @@
               ]
             },
             "sideStones": {
-              "description": "Accent stones: Side stones",
+              "description": "Accent stones: Side stones. Used by: rings",
               "enum": [
                 "",
                 "None",
@@ -800,7 +910,7 @@
               ]
             },
             "accentCoverage": {
-              "description": "Accent stones: Stones along the band",
+              "description": "Accent stones: Stones along the band. Used by: rings",
               "enum": [
                 "",
                 "None",
@@ -811,7 +921,7 @@
               ]
             },
             "accentStone": {
-              "description": "Accent stones: Accent stone",
+              "description": "Accent stones: Accent stone. Used by: Engagement ring, Wedding band, Ring set, Other ring, Necklace, Earrings",
               "enum": [
                 "",
                 "Natural diamond",
@@ -834,7 +944,7 @@
               ]
             },
             "accentSetting": {
-              "description": "Accent stones: Accent setting",
+              "description": "Accent stones: Accent setting. Used by: Engagement ring, Wedding band, Ring set, Other ring, Necklace, Earrings",
               "enum": [
                 "",
                 "Micro-pavé",
@@ -849,7 +959,7 @@
               ]
             },
             "accentLayout": {
-              "description": "Accent stones: Band stone layout",
+              "description": "Accent stones: Band stone layout. Used by: rings",
               "enum": [
                 "",
                 "Straight row",
@@ -864,7 +974,7 @@
               ]
             },
             "accentCount": {
-              "description": "Accent stones: Number of stones",
+              "description": "Accent stones: Number of stones. Used by: Engagement ring, Wedding band, Ring set, Other ring, Necklace, Earrings",
               "enum": [
                 "",
                 "0",
@@ -881,7 +991,7 @@
               ]
             },
             "accentSize": {
-              "description": "Accent stones: Accent stone size",
+              "description": "Accent stones: Accent stone size. Used by: Engagement ring, Wedding band, Ring set, Other ring, Necklace, Earrings",
               "enum": [
                 "",
                 "0.8 mm",
@@ -895,7 +1005,7 @@
               ]
             },
             "insideStones": {
-              "description": "Hidden details: Stones inside the band",
+              "description": "Hidden details: Stones inside the band. Used by: rings",
               "enum": [
                 "",
                 "None",
@@ -906,7 +1016,7 @@
               ]
             },
             "insideStoneType": {
-              "description": "Hidden details: Hidden stone type",
+              "description": "Hidden details: Hidden stone type. Used by: rings",
               "enum": [
                 "",
                 "Natural diamond",
@@ -934,7 +1044,7 @@
               ]
             },
             "insideStonePos": {
-              "description": "Hidden details: Hidden stone placement",
+              "description": "Hidden details: Hidden stone placement. Used by: rings",
               "enum": [
                 "",
                 "Inside of band, palm side",
@@ -945,7 +1055,7 @@
               ]
             },
             "surprise": {
-              "description": "Hidden details: Hidden surprise",
+              "description": "Hidden details: Hidden surprise. Used by: rings",
               "enum": [
                 "",
                 "None",
@@ -956,8 +1066,399 @@
                 "Engraved scroll on shank sides"
               ]
             },
+            "necklaceType": {
+              "description": "Style & chain: Necklace type. Used by: Necklace",
+              "enum": [
+                "",
+                "Pendant",
+                "Solitaire pendant",
+                "Station necklace",
+                "Tennis / rivière",
+                "Choker",
+                "Lariat / Y necklace",
+                "Locket",
+                "Name or initial",
+                "Bar necklace",
+                "Cross",
+                "Plain chain",
+                "Pearl strand"
+              ]
+            },
+            "chainLength": {
+              "description": "Style & chain: Length. Used by: Necklace",
+              "enum": [
+                "",
+                "14 in (collar)",
+                "16 in (choker)",
+                "18 in (princess)",
+                "20 in (matinee)",
+                "22 in",
+                "24 in",
+                "30 in (opera)",
+                "Adjustable 16–18 in",
+                "Adjustable 18–20 in"
+              ]
+            },
+            "chainStyle": {
+              "description": "Style & chain: Chain style. Used by: Necklace, Bracelet, Anklet",
+              "enum": [
+                "",
+                "Cable",
+                "Rolo",
+                "Box",
+                "Curb",
+                "Figaro",
+                "Rope",
+                "Wheat",
+                "Snake",
+                "Paperclip",
+                "Herringbone",
+                "Singapore",
+                "Bead / ball",
+                "Mariner / anchor"
+              ]
+            },
+            "chainWidth": {
+              "description": "Style & chain: Chain thickness. Used by: Necklace, Bracelet, Anklet",
+              "enum": [
+                "",
+                "0.8 mm",
+                "1.0 mm",
+                "1.3 mm",
+                "1.5 mm",
+                "2.0 mm",
+                "2.5 mm",
+                "3.0 mm",
+                "4.0 mm",
+                "5.0 mm",
+                "6.0 mm",
+                "8.0 mm"
+              ]
+            },
+            "clasp": {
+              "description": "Style & chain: Clasp. Used by: Necklace, Bracelet, Anklet",
+              "enum": [
+                "",
+                "Lobster",
+                "Spring ring",
+                "Toggle",
+                "Box clasp",
+                "Magnetic",
+                "Slide / bolo",
+                "Hidden clasp",
+                "Hook and eye"
+              ]
+            },
+            "pendantSize": {
+              "description": "Style & chain: Pendant size. Used by: Necklace",
+              "enum": [
+                "",
+                "Dainty (under 8 mm)",
+                "Small (8–12 mm)",
+                "Medium (12–20 mm)",
+                "Large (over 20 mm)"
+              ]
+            },
+            "bail": {
+              "description": "Style & chain: How the pendant hangs. Used by: Necklace",
+              "enum": [
+                "",
+                "Standard bail (slides on the chain)",
+                "Hidden bail",
+                "Fixed to the chain",
+                "Chain joins each side",
+                "Removable / enhancer bail"
+              ]
+            },
+            "pSetting": {
+              "description": "Main stone: Setting. Used by: Necklace, Bracelet, Earrings, Nose ring, Anklet",
+              "enum": [
+                "",
+                "Prong",
+                "Bezel",
+                "Half-bezel",
+                "Halo",
+                "Basket",
+                "Flush",
+                "Channel",
+                "Bar",
+                "Illusion",
+                "Cluster",
+                "Flat disc (no stone)",
+                "Ball end"
+              ]
+            },
+            "braceletType": {
+              "description": "Style & fit: Bracelet type. Used by: Bracelet",
+              "enum": [
+                "",
+                "Tennis",
+                "Bangle",
+                "Cuff",
+                "Chain",
+                "Charm",
+                "Bolo / adjustable",
+                "Beaded",
+                "Station",
+                "Link",
+                "ID / bar"
+              ]
+            },
+            "wristSize": {
+              "description": "Style & fit: Wrist size. Used by: Bracelet",
+              "enum": [
+                "",
+                "5.5 in",
+                "5.75 in",
+                "6 in",
+                "6.25 in",
+                "6.5 in",
+                "6.75 in",
+                "7 in",
+                "7.25 in",
+                "7.5 in",
+                "7.75 in",
+                "8 in",
+                "8.25 in",
+                "8.5 in",
+                "8.75 in",
+                "9 in"
+              ]
+            },
+            "braceletFit": {
+              "description": "Style & fit: Fit. Used by: Bracelet, Anklet",
+              "enum": [
+                "",
+                "Snug",
+                "Comfortable",
+                "Loose"
+              ]
+            },
+            "safety": {
+              "description": "Style & fit: Safety catch. Used by: Bracelet",
+              "enum": [
+                "",
+                "None",
+                "Safety chain",
+                "Figure-eight safety catch",
+                "Double safety latch"
+              ]
+            },
+            "charms": {
+              "description": "Style & fit: Charms. Used by: Bracelet, Anklet",
+              "enum": [
+                "",
+                "None",
+                "1 charm",
+                "2–3 charms",
+                "4–6 charms",
+                "Full charm bracelet"
+              ]
+            },
+            "caratTotal": {
+              "description": "Stones: Total carat weight. Used by: Bracelet, Anklet",
+              "enum": [
+                "",
+                "0.25 ct total",
+                "0.50 ct total",
+                "1.00 ct total",
+                "2.00 ct total",
+                "3.00 ct total",
+                "4.00 ct total",
+                "5.00 ct total",
+                "7.00 ct total",
+                "10.00 ct total"
+              ]
+            },
+            "earringType": {
+              "description": "Style & fit: Earring type. Used by: Earrings",
+              "enum": [
+                "",
+                "Studs",
+                "Hoops",
+                "Huggies",
+                "Drops",
+                "Dangles",
+                "Chandeliers",
+                "Climbers / crawlers",
+                "Ear jackets",
+                "Threaders",
+                "Ear cuffs (no piercing)",
+                "Clip-ons"
+              ]
+            },
+            "earPair": {
+              "description": "Style & fit: Pair or single. Used by: Earrings",
+              "enum": [
+                "",
+                "Matched pair",
+                "Single earring",
+                "Mismatched pair"
+              ]
+            },
+            "piercing": {
+              "description": "Style & fit: Worn in. Used by: Earrings",
+              "enum": [
+                "",
+                "Lobe",
+                "Second lobe",
+                "Third lobe",
+                "Helix",
+                "Tragus",
+                "Conch",
+                "Not pierced"
+              ]
+            },
+            "earBack": {
+              "description": "Style & fit: Backing. Used by: Earrings",
+              "enum": [
+                "",
+                "Push back",
+                "Screw back",
+                "Locking back",
+                "Lever back",
+                "French hook",
+                "Flat back (threadless)",
+                "Latch back"
+              ]
+            },
+            "hoopSize": {
+              "description": "Style & fit: Hoop size. Used by: Earrings",
+              "enum": [
+                "",
+                "8 mm",
+                "10 mm",
+                "12 mm",
+                "15 mm",
+                "20 mm",
+                "25 mm",
+                "30 mm",
+                "40 mm",
+                "50 mm",
+                "60 mm"
+              ]
+            },
+            "dropLength": {
+              "description": "Style & fit: Drop length. Used by: Earrings",
+              "enum": [
+                "",
+                "Under 1 in",
+                "1 in",
+                "1.5 in",
+                "2 in",
+                "2.5 in",
+                "3 in or more"
+              ]
+            },
+            "noseType": {
+              "description": "Style & fit: Nose ring type. Used by: Nose ring",
+              "enum": [
+                "",
+                "Stud (nose bone)",
+                "L-shape stud",
+                "Nose screw (twist)",
+                "Flat back (threadless)",
+                "Hoop",
+                "Seamless ring",
+                "Clicker (hinged)",
+                "Captive bead ring",
+                "Septum clicker",
+                "Septum horseshoe"
+              ]
+            },
+            "piercingSpot": {
+              "description": "Style & fit: Piercing. Used by: Nose ring",
+              "enum": [
+                "",
+                "Nostril",
+                "High nostril",
+                "Septum",
+                "Bridge"
+              ]
+            },
+            "noseSide": {
+              "description": "Style & fit: Side. Used by: Nose ring",
+              "enum": [
+                "",
+                "Left",
+                "Right",
+                "Both"
+              ]
+            },
+            "gauge": {
+              "description": "Style & fit: Gauge (thickness). Used by: Nose ring",
+              "enum": [
+                "",
+                "22g (0.6 mm)",
+                "20g (0.8 mm)",
+                "18g (1.0 mm)",
+                "16g (1.2 mm)",
+                "14g (1.6 mm)"
+              ]
+            },
+            "noseDiameter": {
+              "description": "Style & fit: Hoop diameter. Used by: Nose ring",
+              "enum": [
+                "",
+                "6 mm",
+                "7 mm",
+                "8 mm",
+                "9 mm",
+                "10 mm",
+                "11 mm",
+                "12 mm"
+              ]
+            },
+            "postLength": {
+              "description": "Style & fit: Post length. Used by: Nose ring",
+              "enum": [
+                "",
+                "5 mm",
+                "6 mm",
+                "7 mm",
+                "8 mm"
+              ]
+            },
+            "gemSize": {
+              "description": "Stone: Stone size. Used by: Nose ring",
+              "enum": [
+                "",
+                "1.5 mm",
+                "2.0 mm",
+                "2.5 mm",
+                "3.0 mm",
+                "3.5 mm",
+                "4.0 mm"
+              ]
+            },
+            "ankletType": {
+              "description": "Style & fit: Anklet type. Used by: Anklet",
+              "enum": [
+                "",
+                "Chain",
+                "Charm",
+                "Beaded",
+                "Tennis",
+                "Station",
+                "Layered (two strands)"
+              ]
+            },
+            "ankleSize": {
+              "description": "Style & fit: Ankle size. Used by: Anklet",
+              "enum": [
+                "",
+                "8 in",
+                "8.5 in",
+                "9 in",
+                "9.5 in",
+                "10 in",
+                "10.5 in",
+                "11 in",
+                "11.5 in"
+              ]
+            },
             "source": {
-              "description": "Sourcing: Price from",
+              "description": "Sourcing: Price from. Used by: all jewelry types",
               "enum": [
                 "",
                 "In-store quote",
@@ -968,7 +1469,7 @@
               ]
             },
             "jeweler": {
-              "description": "Sourcing: Where to buy",
+              "description": "Sourcing: Where to buy. Used by: all jewelry types",
               "enum": [
                 "",
                 "Local jeweler",
@@ -979,7 +1480,7 @@
               ]
             },
             "leadTime": {
-              "description": "Sourcing: Lead time",
+              "description": "Sourcing: Lead time. Used by: all jewelry types",
               "enum": [
                 "",
                 "In stock",
@@ -991,7 +1492,7 @@
               ]
             },
             "returns": {
-              "description": "Sourcing: Returns",
+              "description": "Sourcing: Returns. Used by: all jewelry types",
               "enum": [
                 "",
                 "Not asked yet",
@@ -1003,7 +1504,7 @@
               ]
             },
             "resizing": {
-              "description": "Sourcing: Resizing",
+              "description": "Sourcing: Resizing. Used by: all jewelry types",
               "enum": [
                 "",
                 "Not asked yet",
@@ -1014,7 +1515,7 @@
               ]
             },
             "warranty": {
-              "description": "Sourcing: Warranty",
+              "description": "Sourcing: Warranty. Used by: all jewelry types",
               "enum": [
                 "",
                 "None",
@@ -1024,7 +1525,7 @@
               ]
             },
             "appraisal": {
-              "description": "Sourcing: Appraisal",
+              "description": "Sourcing: Appraisal. Used by: all jewelry types",
               "enum": [
                 "",
                 "Not asked yet",
@@ -1034,7 +1535,7 @@
               ]
             },
             "insurance": {
-              "description": "Sourcing: Insurance",
+              "description": "Sourcing: Insurance. Used by: all jewelry types",
               "enum": [
                 "",
                 "Not yet",
@@ -1065,12 +1566,13 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "#/$defs/ring"
-          }
+            "$ref": "#/$defs/item"
+          },
+          "description": "The items in this design: one for every jewelry type except a ring set, which has one per ring. The key is named \"rings\" because the app began with rings."
         }
       }
     },
-    "ring": {
+    "item": {
       "type": "object",
       "required": [
         "role",
@@ -1081,18 +1583,18 @@
       "properties": {
         "role": {
           "type": "string",
-          "description": "Label for the tab, e.g. Engagement ring, Wedding band, Partner band"
+          "description": "Label for the item, e.g. Engagement ring, Wedding band, Partner band, Necklace"
         },
         "recipient": {
           "type": "string",
-          "description": "person.id when this ring is worn by someone other than design.recipient. Such a ring always keeps its own size."
+          "description": "Ring sets only: person.id when this ring is worn by someone other than design.recipient. Such a ring always keeps its own size."
         },
         "f": {
           "type": "object",
-          "description": "The ring's own field values. A key listed in design.sharedKeys is read from design.shared instead.",
+          "description": "The item's field values. Which keys apply depends on design.piece (see docs/SCHEMA.md). A key listed in design.sharedKeys is read from design.shared instead.",
           "properties": {
             "ringType": {
-              "description": "Fit & band: Ring type",
+              "description": "Fit & band: Ring type. Used by: rings",
               "enum": [
                 "",
                 "Engagement ring",
@@ -1101,11 +1603,15 @@
                 "Anniversary band",
                 "Promise ring",
                 "Enhancer / ring guard",
-                "Men's wedding band"
+                "Men's wedding band",
+                "Signet ring",
+                "Cocktail / statement ring",
+                "Stacking ring",
+                "Birthstone ring"
               ]
             },
             "size": {
-              "description": "Ring size (US size, quarter steps)",
+              "description": "Ring size (US size, quarter steps). Used by: rings",
               "type": [
                 "number",
                 "string"
@@ -1114,7 +1620,7 @@
               "maximum": 13
             },
             "fit": {
-              "description": "Fit & band: Fit",
+              "description": "Fit & band: Fit. Used by: rings",
               "enum": [
                 "",
                 "Standard fit",
@@ -1126,7 +1632,7 @@
               ]
             },
             "bandWidth": {
-              "description": "Fit & band: Band width",
+              "description": "Fit & band: Band width. Used by: rings",
               "enum": [
                 "",
                 "1.3 mm",
@@ -1144,7 +1650,7 @@
               ]
             },
             "profile": {
-              "description": "Fit & band: Band profile",
+              "description": "Fit & band: Band profile. Used by: rings",
               "enum": [
                 "",
                 "Flat",
@@ -1160,7 +1666,7 @@
               ]
             },
             "style": {
-              "description": "Fit & band: Overall style",
+              "description": "Fit & band: Overall style. Used by: rings",
               "enum": [
                 "",
                 "Solitaire",
@@ -1180,7 +1686,7 @@
               ]
             },
             "pairing": {
-              "description": "Fit & band: Fit with partner ring",
+              "description": "Fit & band: Fit with partner ring. Used by: rings",
               "enum": [
                 "",
                 "Flush fit with partner ring",
@@ -1191,7 +1697,7 @@
               ]
             },
             "metal": {
-              "description": "Metal: Metal",
+              "description": "Metal: Metal. Used by: all jewelry types",
               "enum": [
                 "",
                 "Yellow gold",
@@ -1204,11 +1710,14 @@
                 "Tri-color gold",
                 "Titanium",
                 "Tungsten",
-                "Sterling silver"
+                "Sterling silver",
+                "Titanium (implant grade)",
+                "Niobium",
+                "Surgical steel"
               ]
             },
             "karat": {
-              "description": "Metal: Purity",
+              "description": "Metal: Purity. Used by: all jewelry types",
               "enum": [
                 "",
                 "10k",
@@ -1222,7 +1731,7 @@
               ]
             },
             "finish": {
-              "description": "Metal: Finish",
+              "description": "Metal: Finish. Used by: all jewelry types",
               "enum": [
                 "",
                 "High polish",
@@ -1235,7 +1744,7 @@
               ]
             },
             "accentMetal": {
-              "description": "Metal: Prong metal",
+              "description": "Metal: Prong metal. Used by: rings",
               "enum": [
                 "",
                 "Same as band",
@@ -1246,7 +1755,7 @@
               ]
             },
             "edge": {
-              "description": "Metal: Edge detail",
+              "description": "Metal: Edge detail. Used by: rings",
               "enum": [
                 "",
                 "Plain",
@@ -1257,7 +1766,7 @@
               ]
             },
             "stoneType": {
-              "description": "Center stone: Stone",
+              "description": "Center stone: Stone. Used by: all jewelry types",
               "enum": [
                 "",
                 "None (plain band)",
@@ -1277,11 +1786,12 @@
                 "Salt & pepper diamond",
                 "Garnet",
                 "Amethyst",
-                "Black diamond"
+                "Black diamond",
+                "None"
               ]
             },
             "stoneColor": {
-              "description": "Center stone: Stone color",
+              "description": "Center stone: Stone color. Used by: all jewelry types",
               "enum": [
                 "",
                 "Colorless",
@@ -1300,7 +1810,7 @@
               ]
             },
             "shape": {
-              "description": "Center stone: Shape",
+              "description": "Center stone: Shape. Used by: all jewelry types",
               "enum": [
                 "",
                 "Round",
@@ -1321,7 +1831,7 @@
               ]
             },
             "carat": {
-              "description": "Center stone: Carat weight",
+              "description": "Center stone: Carat weight. Used by: Engagement ring, Wedding band, Ring set, Other ring, Necklace, Earrings",
               "enum": [
                 "",
                 "0.25 ct",
@@ -1340,7 +1850,7 @@
               ]
             },
             "colorGrade": {
-              "description": "Center stone: Color grade",
+              "description": "Center stone: Color grade. Used by: Engagement ring, Wedding band, Ring set, Other ring, Necklace, Earrings",
               "enum": [
                 "",
                 "D",
@@ -1356,7 +1866,7 @@
               ]
             },
             "clarity": {
-              "description": "Center stone: Clarity",
+              "description": "Center stone: Clarity. Used by: Engagement ring, Wedding band, Ring set, Other ring, Necklace, Earrings",
               "enum": [
                 "",
                 "FL",
@@ -1372,7 +1882,7 @@
               ]
             },
             "cut": {
-              "description": "Center stone: Cut grade",
+              "description": "Center stone: Cut grade. Used by: Engagement ring, Wedding band, Ring set, Other ring, Necklace",
               "enum": [
                 "",
                 "Ideal",
@@ -1383,7 +1893,7 @@
               ]
             },
             "ratio": {
-              "description": "Center stone: Length to width",
+              "description": "Center stone: Length to width. Used by: rings",
               "enum": [
                 "",
                 "1.00 (square or round)",
@@ -1398,7 +1908,7 @@
               ]
             },
             "fluorescence": {
-              "description": "Center stone: Fluorescence",
+              "description": "Center stone: Fluorescence. Used by: rings",
               "enum": [
                 "",
                 "None",
@@ -1409,7 +1919,7 @@
               ]
             },
             "origin": {
-              "description": "Center stone: Origin",
+              "description": "Center stone: Origin. Used by: Engagement ring, Wedding band, Ring set, Other ring, Necklace, Bracelet, Earrings, Anklet",
               "enum": [
                 "",
                 "Natural, mined",
@@ -1420,7 +1930,7 @@
               ]
             },
             "cert": {
-              "description": "Center stone: Certificate",
+              "description": "Center stone: Certificate. Used by: Engagement ring, Wedding band, Ring set, Other ring, Necklace, Bracelet, Earrings",
               "enum": [
                 "",
                 "GIA",
@@ -1432,7 +1942,7 @@
               ]
             },
             "orientation": {
-              "description": "Center stone: Orientation",
+              "description": "Center stone: Orientation. Used by: rings",
               "enum": [
                 "",
                 "North-south",
@@ -1441,7 +1951,7 @@
               ]
             },
             "settingType": {
-              "description": "Setting & head: Setting",
+              "description": "Setting & head: Setting. Used by: rings",
               "enum": [
                 "",
                 "Prong",
@@ -1456,7 +1966,7 @@
               ]
             },
             "prongCount": {
-              "description": "Setting & head: Prongs",
+              "description": "Setting & head: Prongs. Used by: rings",
               "enum": [
                 "",
                 "3 prongs",
@@ -1468,7 +1978,7 @@
               ]
             },
             "prongStyle": {
-              "description": "Setting & head: Prong style",
+              "description": "Setting & head: Prong style. Used by: rings",
               "enum": [
                 "",
                 "Round",
@@ -1481,7 +1991,7 @@
               ]
             },
             "headHeight": {
-              "description": "Setting & head: Head height",
+              "description": "Setting & head: Head height. Used by: rings",
               "enum": [
                 "",
                 "Low profile",
@@ -1490,7 +2000,7 @@
               ]
             },
             "gallery": {
-              "description": "Setting & head: Gallery (side view)",
+              "description": "Setting & head: Gallery (side view). Used by: rings",
               "enum": [
                 "",
                 "Plain",
@@ -1503,7 +2013,7 @@
               ]
             },
             "gallery2": {
-              "description": "Setting & head: Second gallery detail",
+              "description": "Setting & head: Second gallery detail. Used by: rings",
               "enum": [
                 "",
                 "Hidden halo",
@@ -1515,7 +2025,7 @@
               ]
             },
             "gallery3": {
-              "description": "Setting & head: Third gallery detail",
+              "description": "Setting & head: Third gallery detail. Used by: rings",
               "enum": [
                 "",
                 "Hidden halo",
@@ -1527,7 +2037,7 @@
               ]
             },
             "halo": {
-              "description": "Accent stones: Halo",
+              "description": "Accent stones: Halo. Used by: Engagement ring, Wedding band, Ring set, Other ring, Necklace, Earrings",
               "enum": [
                 "",
                 "None",
@@ -1538,7 +2048,7 @@
               ]
             },
             "sideStones": {
-              "description": "Accent stones: Side stones",
+              "description": "Accent stones: Side stones. Used by: rings",
               "enum": [
                 "",
                 "None",
@@ -1551,7 +2061,7 @@
               ]
             },
             "accentCoverage": {
-              "description": "Accent stones: Stones along the band",
+              "description": "Accent stones: Stones along the band. Used by: rings",
               "enum": [
                 "",
                 "None",
@@ -1562,7 +2072,7 @@
               ]
             },
             "accentStone": {
-              "description": "Accent stones: Accent stone",
+              "description": "Accent stones: Accent stone. Used by: Engagement ring, Wedding band, Ring set, Other ring, Necklace, Earrings",
               "enum": [
                 "",
                 "Natural diamond",
@@ -1585,7 +2095,7 @@
               ]
             },
             "accentSetting": {
-              "description": "Accent stones: Accent setting",
+              "description": "Accent stones: Accent setting. Used by: Engagement ring, Wedding band, Ring set, Other ring, Necklace, Earrings",
               "enum": [
                 "",
                 "Micro-pavé",
@@ -1600,7 +2110,7 @@
               ]
             },
             "accentLayout": {
-              "description": "Accent stones: Band stone layout",
+              "description": "Accent stones: Band stone layout. Used by: rings",
               "enum": [
                 "",
                 "Straight row",
@@ -1615,7 +2125,7 @@
               ]
             },
             "accentCount": {
-              "description": "Accent stones: Number of stones",
+              "description": "Accent stones: Number of stones. Used by: Engagement ring, Wedding band, Ring set, Other ring, Necklace, Earrings",
               "enum": [
                 "",
                 "0",
@@ -1632,7 +2142,7 @@
               ]
             },
             "accentSize": {
-              "description": "Accent stones: Accent stone size",
+              "description": "Accent stones: Accent stone size. Used by: Engagement ring, Wedding band, Ring set, Other ring, Necklace, Earrings",
               "enum": [
                 "",
                 "0.8 mm",
@@ -1646,7 +2156,7 @@
               ]
             },
             "insideStones": {
-              "description": "Hidden details: Stones inside the band",
+              "description": "Hidden details: Stones inside the band. Used by: rings",
               "enum": [
                 "",
                 "None",
@@ -1657,7 +2167,7 @@
               ]
             },
             "insideStoneType": {
-              "description": "Hidden details: Hidden stone type",
+              "description": "Hidden details: Hidden stone type. Used by: rings",
               "enum": [
                 "",
                 "Natural diamond",
@@ -1685,7 +2195,7 @@
               ]
             },
             "insideStonePos": {
-              "description": "Hidden details: Hidden stone placement",
+              "description": "Hidden details: Hidden stone placement. Used by: rings",
               "enum": [
                 "",
                 "Inside of band, palm side",
@@ -1696,7 +2206,7 @@
               ]
             },
             "surprise": {
-              "description": "Hidden details: Hidden surprise",
+              "description": "Hidden details: Hidden surprise. Used by: rings",
               "enum": [
                 "",
                 "None",
@@ -1707,8 +2217,399 @@
                 "Engraved scroll on shank sides"
               ]
             },
+            "necklaceType": {
+              "description": "Style & chain: Necklace type. Used by: Necklace",
+              "enum": [
+                "",
+                "Pendant",
+                "Solitaire pendant",
+                "Station necklace",
+                "Tennis / rivière",
+                "Choker",
+                "Lariat / Y necklace",
+                "Locket",
+                "Name or initial",
+                "Bar necklace",
+                "Cross",
+                "Plain chain",
+                "Pearl strand"
+              ]
+            },
+            "chainLength": {
+              "description": "Style & chain: Length. Used by: Necklace",
+              "enum": [
+                "",
+                "14 in (collar)",
+                "16 in (choker)",
+                "18 in (princess)",
+                "20 in (matinee)",
+                "22 in",
+                "24 in",
+                "30 in (opera)",
+                "Adjustable 16–18 in",
+                "Adjustable 18–20 in"
+              ]
+            },
+            "chainStyle": {
+              "description": "Style & chain: Chain style. Used by: Necklace, Bracelet, Anklet",
+              "enum": [
+                "",
+                "Cable",
+                "Rolo",
+                "Box",
+                "Curb",
+                "Figaro",
+                "Rope",
+                "Wheat",
+                "Snake",
+                "Paperclip",
+                "Herringbone",
+                "Singapore",
+                "Bead / ball",
+                "Mariner / anchor"
+              ]
+            },
+            "chainWidth": {
+              "description": "Style & chain: Chain thickness. Used by: Necklace, Bracelet, Anklet",
+              "enum": [
+                "",
+                "0.8 mm",
+                "1.0 mm",
+                "1.3 mm",
+                "1.5 mm",
+                "2.0 mm",
+                "2.5 mm",
+                "3.0 mm",
+                "4.0 mm",
+                "5.0 mm",
+                "6.0 mm",
+                "8.0 mm"
+              ]
+            },
+            "clasp": {
+              "description": "Style & chain: Clasp. Used by: Necklace, Bracelet, Anklet",
+              "enum": [
+                "",
+                "Lobster",
+                "Spring ring",
+                "Toggle",
+                "Box clasp",
+                "Magnetic",
+                "Slide / bolo",
+                "Hidden clasp",
+                "Hook and eye"
+              ]
+            },
+            "pendantSize": {
+              "description": "Style & chain: Pendant size. Used by: Necklace",
+              "enum": [
+                "",
+                "Dainty (under 8 mm)",
+                "Small (8–12 mm)",
+                "Medium (12–20 mm)",
+                "Large (over 20 mm)"
+              ]
+            },
+            "bail": {
+              "description": "Style & chain: How the pendant hangs. Used by: Necklace",
+              "enum": [
+                "",
+                "Standard bail (slides on the chain)",
+                "Hidden bail",
+                "Fixed to the chain",
+                "Chain joins each side",
+                "Removable / enhancer bail"
+              ]
+            },
+            "pSetting": {
+              "description": "Main stone: Setting. Used by: Necklace, Bracelet, Earrings, Nose ring, Anklet",
+              "enum": [
+                "",
+                "Prong",
+                "Bezel",
+                "Half-bezel",
+                "Halo",
+                "Basket",
+                "Flush",
+                "Channel",
+                "Bar",
+                "Illusion",
+                "Cluster",
+                "Flat disc (no stone)",
+                "Ball end"
+              ]
+            },
+            "braceletType": {
+              "description": "Style & fit: Bracelet type. Used by: Bracelet",
+              "enum": [
+                "",
+                "Tennis",
+                "Bangle",
+                "Cuff",
+                "Chain",
+                "Charm",
+                "Bolo / adjustable",
+                "Beaded",
+                "Station",
+                "Link",
+                "ID / bar"
+              ]
+            },
+            "wristSize": {
+              "description": "Style & fit: Wrist size. Used by: Bracelet",
+              "enum": [
+                "",
+                "5.5 in",
+                "5.75 in",
+                "6 in",
+                "6.25 in",
+                "6.5 in",
+                "6.75 in",
+                "7 in",
+                "7.25 in",
+                "7.5 in",
+                "7.75 in",
+                "8 in",
+                "8.25 in",
+                "8.5 in",
+                "8.75 in",
+                "9 in"
+              ]
+            },
+            "braceletFit": {
+              "description": "Style & fit: Fit. Used by: Bracelet, Anklet",
+              "enum": [
+                "",
+                "Snug",
+                "Comfortable",
+                "Loose"
+              ]
+            },
+            "safety": {
+              "description": "Style & fit: Safety catch. Used by: Bracelet",
+              "enum": [
+                "",
+                "None",
+                "Safety chain",
+                "Figure-eight safety catch",
+                "Double safety latch"
+              ]
+            },
+            "charms": {
+              "description": "Style & fit: Charms. Used by: Bracelet, Anklet",
+              "enum": [
+                "",
+                "None",
+                "1 charm",
+                "2–3 charms",
+                "4–6 charms",
+                "Full charm bracelet"
+              ]
+            },
+            "caratTotal": {
+              "description": "Stones: Total carat weight. Used by: Bracelet, Anklet",
+              "enum": [
+                "",
+                "0.25 ct total",
+                "0.50 ct total",
+                "1.00 ct total",
+                "2.00 ct total",
+                "3.00 ct total",
+                "4.00 ct total",
+                "5.00 ct total",
+                "7.00 ct total",
+                "10.00 ct total"
+              ]
+            },
+            "earringType": {
+              "description": "Style & fit: Earring type. Used by: Earrings",
+              "enum": [
+                "",
+                "Studs",
+                "Hoops",
+                "Huggies",
+                "Drops",
+                "Dangles",
+                "Chandeliers",
+                "Climbers / crawlers",
+                "Ear jackets",
+                "Threaders",
+                "Ear cuffs (no piercing)",
+                "Clip-ons"
+              ]
+            },
+            "earPair": {
+              "description": "Style & fit: Pair or single. Used by: Earrings",
+              "enum": [
+                "",
+                "Matched pair",
+                "Single earring",
+                "Mismatched pair"
+              ]
+            },
+            "piercing": {
+              "description": "Style & fit: Worn in. Used by: Earrings",
+              "enum": [
+                "",
+                "Lobe",
+                "Second lobe",
+                "Third lobe",
+                "Helix",
+                "Tragus",
+                "Conch",
+                "Not pierced"
+              ]
+            },
+            "earBack": {
+              "description": "Style & fit: Backing. Used by: Earrings",
+              "enum": [
+                "",
+                "Push back",
+                "Screw back",
+                "Locking back",
+                "Lever back",
+                "French hook",
+                "Flat back (threadless)",
+                "Latch back"
+              ]
+            },
+            "hoopSize": {
+              "description": "Style & fit: Hoop size. Used by: Earrings",
+              "enum": [
+                "",
+                "8 mm",
+                "10 mm",
+                "12 mm",
+                "15 mm",
+                "20 mm",
+                "25 mm",
+                "30 mm",
+                "40 mm",
+                "50 mm",
+                "60 mm"
+              ]
+            },
+            "dropLength": {
+              "description": "Style & fit: Drop length. Used by: Earrings",
+              "enum": [
+                "",
+                "Under 1 in",
+                "1 in",
+                "1.5 in",
+                "2 in",
+                "2.5 in",
+                "3 in or more"
+              ]
+            },
+            "noseType": {
+              "description": "Style & fit: Nose ring type. Used by: Nose ring",
+              "enum": [
+                "",
+                "Stud (nose bone)",
+                "L-shape stud",
+                "Nose screw (twist)",
+                "Flat back (threadless)",
+                "Hoop",
+                "Seamless ring",
+                "Clicker (hinged)",
+                "Captive bead ring",
+                "Septum clicker",
+                "Septum horseshoe"
+              ]
+            },
+            "piercingSpot": {
+              "description": "Style & fit: Piercing. Used by: Nose ring",
+              "enum": [
+                "",
+                "Nostril",
+                "High nostril",
+                "Septum",
+                "Bridge"
+              ]
+            },
+            "noseSide": {
+              "description": "Style & fit: Side. Used by: Nose ring",
+              "enum": [
+                "",
+                "Left",
+                "Right",
+                "Both"
+              ]
+            },
+            "gauge": {
+              "description": "Style & fit: Gauge (thickness). Used by: Nose ring",
+              "enum": [
+                "",
+                "22g (0.6 mm)",
+                "20g (0.8 mm)",
+                "18g (1.0 mm)",
+                "16g (1.2 mm)",
+                "14g (1.6 mm)"
+              ]
+            },
+            "noseDiameter": {
+              "description": "Style & fit: Hoop diameter. Used by: Nose ring",
+              "enum": [
+                "",
+                "6 mm",
+                "7 mm",
+                "8 mm",
+                "9 mm",
+                "10 mm",
+                "11 mm",
+                "12 mm"
+              ]
+            },
+            "postLength": {
+              "description": "Style & fit: Post length. Used by: Nose ring",
+              "enum": [
+                "",
+                "5 mm",
+                "6 mm",
+                "7 mm",
+                "8 mm"
+              ]
+            },
+            "gemSize": {
+              "description": "Stone: Stone size. Used by: Nose ring",
+              "enum": [
+                "",
+                "1.5 mm",
+                "2.0 mm",
+                "2.5 mm",
+                "3.0 mm",
+                "3.5 mm",
+                "4.0 mm"
+              ]
+            },
+            "ankletType": {
+              "description": "Style & fit: Anklet type. Used by: Anklet",
+              "enum": [
+                "",
+                "Chain",
+                "Charm",
+                "Beaded",
+                "Tennis",
+                "Station",
+                "Layered (two strands)"
+              ]
+            },
+            "ankleSize": {
+              "description": "Style & fit: Ankle size. Used by: Anklet",
+              "enum": [
+                "",
+                "8 in",
+                "8.5 in",
+                "9 in",
+                "9.5 in",
+                "10 in",
+                "10.5 in",
+                "11 in",
+                "11.5 in"
+              ]
+            },
             "source": {
-              "description": "Sourcing: Price from",
+              "description": "Sourcing: Price from. Used by: all jewelry types",
               "enum": [
                 "",
                 "In-store quote",
@@ -1719,7 +2620,7 @@
               ]
             },
             "jeweler": {
-              "description": "Sourcing: Where to buy",
+              "description": "Sourcing: Where to buy. Used by: all jewelry types",
               "enum": [
                 "",
                 "Local jeweler",
@@ -1730,7 +2631,7 @@
               ]
             },
             "leadTime": {
-              "description": "Sourcing: Lead time",
+              "description": "Sourcing: Lead time. Used by: all jewelry types",
               "enum": [
                 "",
                 "In stock",
@@ -1742,7 +2643,7 @@
               ]
             },
             "returns": {
-              "description": "Sourcing: Returns",
+              "description": "Sourcing: Returns. Used by: all jewelry types",
               "enum": [
                 "",
                 "Not asked yet",
@@ -1754,7 +2655,7 @@
               ]
             },
             "resizing": {
-              "description": "Sourcing: Resizing",
+              "description": "Sourcing: Resizing. Used by: all jewelry types",
               "enum": [
                 "",
                 "Not asked yet",
@@ -1765,7 +2666,7 @@
               ]
             },
             "warranty": {
-              "description": "Sourcing: Warranty",
+              "description": "Sourcing: Warranty. Used by: all jewelry types",
               "enum": [
                 "",
                 "None",
@@ -1775,7 +2676,7 @@
               ]
             },
             "appraisal": {
-              "description": "Sourcing: Appraisal",
+              "description": "Sourcing: Appraisal. Used by: all jewelry types",
               "enum": [
                 "",
                 "Not asked yet",
@@ -1785,7 +2686,7 @@
               ]
             },
             "insurance": {
-              "description": "Sourcing: Insurance",
+              "description": "Sourcing: Insurance. Used by: all jewelry types",
               "enum": [
                 "",
                 "Not yet",
@@ -1865,7 +2766,15 @@
             "Outside band",
             "Back of head / gallery",
             "Side of shank",
-            "Under the stone"
+            "Under the stone",
+            "Back of pendant",
+            "Front of pendant",
+            "Inside locket",
+            "Clasp tag",
+            "Inside",
+            "Outside",
+            "On a charm",
+            "Back of earring"
           ]
         },
         "kind": {
@@ -1917,7 +2826,7 @@
     },
     "find": {
       "type": "object",
-      "description": "A saved link to a ring seen elsewhere.",
+      "description": "A saved link to a piece seen elsewhere.",
       "required": [
         "id",
         "url"
@@ -1998,6 +2907,8 @@
             "Band",
             "Side view",
             "On the hand",
+            "Being worn",
+            "Chain or clasp",
             "Color",
             "Engraving idea",
             "Stack / pairing"
@@ -2037,6 +2948,61 @@
         },
         "fav": {
           "type": "boolean"
+        }
+      }
+    },
+    "questionnaire": {
+      "type": "object",
+      "description": "Not part of the saved data set. One row of the Supabase table \"asks\": a short form sent to someone by link. See supabase/questionnaire.sql.",
+      "required": [
+        "id",
+        "space_id",
+        "about",
+        "piece"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Also the secret in the link"
+        },
+        "space_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "about": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Name of the person asked"
+        },
+        "piece": {
+          "enum": [
+            "Engagement ring",
+            "Wedding band",
+            "Ring set",
+            "Other ring",
+            "Necklace",
+            "Bracelet",
+            "Earrings",
+            "Nose ring",
+            "Anklet"
+          ]
+        },
+        "from_name": {
+          "type": "string"
+        },
+        "answers": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "null until answered. Keys are field keys (size, metal, shape, ...) plus \"notes\". The app checks every value against its option list before using it."
+        },
+        "answered_at": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
       }
     }
