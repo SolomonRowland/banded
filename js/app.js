@@ -54,7 +54,7 @@ const STORES0=[
 ];
 let S;
 try{S=JSON.parse(localStorage.getItem('banded-v1'))}catch(e){}
-if(!S||!S.designs)S=sample();
+if(!S||!S.designs)S=(window.BANDED_CONFIG&&window.BANDED_CONFIG.supabaseUrl)?blank():sample();
 if(!S.stores)S.stores=JSON.parse(JSON.stringify(STORES0));if(!S.finds)S.finds=[];if(!S.photos)S.photos=[];
 /* Optional sign-in and sync. Stays off until js/config.js holds a Supabase URL and key. */
 const CFG=window.BANDED_CONFIG||{};
@@ -241,7 +241,9 @@ const HELP={
  prongCount:'The number of claws holding the stone. Four shows more of the stone. Six is more secure and makes a round stone look rounder.',
  prongStyle:'The shape of the prong tips. A small detail, but it changes how the stone looks up close.',
  headHeight:'How high the stone sits above the finger. High settings catch more light. Low settings snag less and suit busy hands.',
- gallery:'The view from the side, under the stone. This is where quiet details like a hidden halo or filigree live.',
+ gallery:'The view from the side, under the stone. This is where quiet details like a hidden halo or filigree live. Pick one and a second field appears, so you can combine up to three.',
+ gallery2:'A second detail in the gallery, combined with the first. For example a hidden halo with filigree.',
+ gallery3:'A third detail in the gallery, if the design has one.',
  halo:'A ring of small stones around the center stone. It makes the center look larger and adds sparkle.',
  sideStones:'Larger stones set on either side of the center, as in a three stone ring.',
  accentCoverage:'How far small stones run along the band. A full eternity goes all the way around and cannot be resized.',
@@ -362,7 +364,7 @@ function field(d,i,k,label){const v=getV(d,i,k);const opts=O[k];const isSet=d.ki
  <select id="f-${k}" data-k="${k}" class="${v!==''&&v!=null?'filled':''}"><option value="">Choose…</option>${opts.map(o=>`<option value="${esc(o)}" ${String(o)===String(v)?'selected':''}>${esc(lab(o))}</option>`).join('')}</select>${HELPK===k&&HELP[k]?helpTile(k):''}</div>`}
 function visible(g,f){const on=k=>f[k]&&f[k]!=='None';
  if(g.id==='center')return hasStone(f)?g.f.filter(([k])=>k==='ratio'?!!f.shape&&!['Round','Asscher','Heart'].includes(f.shape):k==='fluorescence'?/diamond/i.test(f.stoneType):true):g.f.slice(0,1);
- if(g.id==='setting')return hasStone(f)?g.f:[];
+ if(g.id==='setting')return hasStone(f)?g.f.filter(([k])=>k==='gallery2'?on('gallery')&&f.gallery!=='Plain':k==='gallery3'?on('gallery')&&f.gallery!=='Plain'&&on('gallery2'):true):[];
  if(g.id==='accents')return on('halo')||on('sideStones')||on('accentCoverage')?g.f:g.f.slice(0,3);
  if(g.id==='hidden')return on('insideStones')?g.f:g.f.filter(([k])=>k==='insideStones'||k==='surprise');
  return g.f}
@@ -398,7 +400,7 @@ function vDesigner(el){const id=location.hash.slice(8);const d=design(id);if(!d)
   </div>
   <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
    ${photoSec(d)}
-   ${GROUPS.map(g0=>{const g={...g0,f:visible(g0,f)};if(!g.f.length)return '';const set=g.f.filter(([k])=>getV(d,i,k)!=='').length;return `<details class="panel sec" data-g="${g.id}" ${S.ui.open[g.id]?'open':''}><summary><svg class="car" width="12" height="12" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="t">${g.t}</span><span class="n">${set} of ${g.f.length} chosen</span></summary><div class="inner">${g.id==='band'?worn(d,i):''}${g.f.map(([k,l])=>field(d,i,k,l)).join('')}${(g.id==='center'?!hasStone(f):g.f.length<g0.f.length)?`<p class="fnote">${g.id==='center'?'Choose a stone to see shape, size and grading.':g.id==='accents'?'Choose a halo, side stones or stones along the band to see more options.':'Choose hidden stones to pick their type and placement.'}</p>`:''}</div></details>`}).join('')}
+   ${GROUPS.map(g0=>{const g={...g0,f:visible(g0,f)};if(!g.f.length)return '';const set=g.f.filter(([k])=>getV(d,i,k)!=='').length;return `<details class="panel sec" data-g="${g.id}" ${S.ui.open[g.id]?'open':''}><summary><svg class="car" width="12" height="12" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="t">${g.t}</span><span class="n">${set} of ${g.f.length} chosen</span></summary><div class="inner">${g.id==='band'?worn(d,i):''}${g.f.map(([k,l])=>field(d,i,k,l)).join('')}${(g.id==='center'?!hasStone(f):g.id==='setting'?false:g.f.length<g0.f.length)?`<p class="fnote">${g.id==='center'?'Choose a stone to see shape, size and grading.':g.id==='accents'?'Choose a halo, side stones or stones along the band to see more options.':'Choose hidden stones to pick their type and placement.'}</p>`:''}</div></details>`}).join('')}
    <details class="panel sec" data-g="engrave" ${S.ui.open.engrave?'open':''}><summary><svg class="car" width="12" height="12" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="t">Engravings</span><span class="n">${r.eng.length} added</span></summary>
     <div class="inner" style="grid-template-columns:1fr">${r.eng.map((e,j)=>`<div class="eng" data-e="${j}">
      <div class="f"><label for="e-loc-${j}">Where</label><select id="e-loc-${j}" data-ek="loc" class="filled">${O.engLoc.map(o=>`<option ${o===e.loc?'selected':''}>${o}</option>`).join('')}</select></div>
@@ -447,6 +449,7 @@ function vDesigner(el){const id=location.hash.slice(8);const d=design(id);if(!d)
  el.querySelectorAll('details[data-g]').forEach(x=>x.ontoggle=()=>{S.ui.open[x.dataset.g]=x.open;save()});
  el.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>{let v=s.value;if(s.dataset.k==='size'&&v!=='')v=+v;
    if(['source','jeweler','leadTime','warranty','insurance','returns','resizing','appraisal'].includes(s.dataset.k))r.f[s.dataset.k]=v;else setV(d,i,s.dataset.k,v);
+   if(s.dataset.k==='gallery'&&(!v||v==='Plain')){setV(d,i,'gallery2','');setV(d,i,'gallery3','')}if(s.dataset.k==='gallery2'&&!v)setV(d,i,'gallery3','');
    if(s.dataset.k==='stoneType'&&STONE_DEFAULT[v]&&!getV(d,i,'stoneColor'))setV(d,i,'stoneColor',STONE_DEFAULT[v]);save();keepScroll()});
  el.querySelectorAll('[data-share]').forEach(b=>b.onclick=e=>{e.preventDefault();const k=b.dataset.share;
    if(d.sharedKeys.includes(k)){const v=d.shared[k];d.sharedKeys=d.sharedKeys.filter(x=>x!==k);d.rings.forEach(rr=>{if(!(k==='size'&&rr.recipient&&rr.recipient!==d.recipient))rr.f[k]=v});delete d.shared[k];toast(`${LABEL[k]} is now set per ring`)}
@@ -587,7 +590,7 @@ function aiPrompt(d){const p=person(d.recipient);const parts=d.rings.map((r,i)=>
   if(f.halo&&f.halo!=='None')a.push(f.halo.toLowerCase());
   if(f.sideStones&&f.sideStones!=='None')a.push(f.sideStones.toLowerCase()+' as side stones');
   if(f.accentCoverage&&f.accentCoverage!=='None')a.push(`${(f.accentSetting||'pavé').toLowerCase()} ${(f.accentStone||'diamonds').toLowerCase()} ${f.accentCoverage.toLowerCase()} around the band`);
-  if(f.gallery&&f.gallery!=='Plain')a.push(f.gallery.toLowerCase()+' visible from the side');
+  if(f.gallery&&f.gallery!=='Plain')a.push([f.gallery,f.gallery2,f.gallery3].filter(Boolean).join(' and ').toLowerCase()+' visible from the side');
   if(f.edge&&f.edge!=='Plain')a.push(f.edge.toLowerCase()+' edges');
   if(f.pairing&&r.role!=='Partner band')a.push(f.pairing.toLowerCase());
   return a.join(', ')+'.'});
@@ -603,7 +606,7 @@ function vBrief(el){const d=design(S.ui.design)||S.designs[0];if(!d){location.ha
    <table><tr><td>Total estimate</td><td>${money(designCost(d))}</td></tr><tr><td>Budget</td><td>${esc(p?.budget||'—')}</td></tr><tr><td>Must keep</td><td>${(d.sharedKeys.length&&d.kind==='set'?d.sharedKeys.map(k=>LABEL[k]).join(', ')+' matched across the set':'—')}</td></tr>${takesText(d)?`<tr><td>What we think</td><td>${esc(takesText(d))}</td></tr>`:''}</table></div>
    <div class="spec">${(()=>{const f=resolve(d,0);const h=headline(f);return `<div class="carat">${esc(h.big)}</div><div class="cut">${esc(h.small)}</div><div>${swatch(f.metal)} ${esc(metalLabel(f))}</div>`})()}</div></div>
 
-  ${photosOf(d.id).length?`<h2>Photos</h2><div class="pgrid">${photosOf(d.id).slice(0,9).map(x=>`<figure>${ph(x)}<figcaption>${esc([x.note,x.src==='web'?host(x.page||x.url):''].filter(Boolean).join(' · '))}</figcaption></figure>`).join('')}</div>`:''}
+  ${photosOf(d.id).length?`<h2>Photos</h2><div class="pgrid">${photosOf(d.id).slice(0,9).map(x=>`<figure>${ph(x)}<figcaption>${esc([x.note,x.text,x.src==='web'?host(x.page||x.url):''].filter(Boolean).join(' · '))}</figcaption></figure>`).join('')}</div>`:''}
 
   <h2>Who it's for</h2>
   ${[...new Set(d.rings.map((r,i)=>wearer(d,i)))].map(person).filter(Boolean).map(p=>`${d.rings.some(r=>r.recipient)?`<h3>${esc(p.name)}</h3>`:''}<div class="cols"><table>${[['Name',p.name],['Relationship',p.relation],['Worn on',p.finger],['Ring size',p.size?sizeLabel(p.size):''],['How size was found',p.sizeSource],['Knuckle / fit',p.knuckle]].filter(x=>x[1]).map(([a,b])=>`<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('')}</table>
@@ -715,10 +718,12 @@ function photoSec(d){const ps=photosOf(d.id);const cv=coverOf(d);
 function photoModal(p,d){if(!p)return;const L=$('#layer');const isCover=d&&coverOf(d)&&coverOf(d).id===p.id;
  L.innerHTML=`<div class="scrim" id="scrim"><div class="panel modal" role="dialog" aria-label="Photo">${ph(p,'big')}
   <div class="f"><label for="pm-note">What it shows</label><select id="pm-note" class="${p.note?'filled':''}"><option value="">Choose…</option>${O.photoTag.map(o=>`<option ${o===p.note?'selected':''}>${o}</option>`).join('')}</select></div>
+  <div class="f"><label for="pm-text">Notes</label><textarea id="pm-text" rows="3" maxlength="500" placeholder="What you like or don't like about this one">${esc(p.text||'')}</textarea></div>
   ${p.src==='web'?`<p class="sub" style="margin:0">From <a href="${esc(p.page||p.url)}" target="_blank" rel="noopener">${esc(host(p.page||p.url))} ↗</a></p>`:''}
   <div class="row" style="justify-content:space-between"><button class="btn sm ghost" id="pm-del">Remove photo</button><div class="row">${d&&!isCover?'<button class="btn sm" id="pm-cover">Make cover</button>':''}<button class="btn sm gold" id="pm-close">Done</button></div></div></div></div>`;
  const close=()=>{L.innerHTML='';keepScroll()};
  $('#pm-note').onchange=e=>{p.note=e.target.value;save()};
+ $('#pm-text').oninput=e=>{p.text=e.target.value;save()};
  $('#pm-close').onclick=close;$('#scrim').onclick=e=>{if(e.target.id==='scrim')close()};
  $('#pm-del').onclick=()=>{dropPhotos(x=>x===p);if(d&&d.cover===p.id)delete d.cover;S.finds.forEach(x=>{if(x.photo===p.id)delete x.photo});save();close();toast('Photo removed')};
  const cv=$('#pm-cover');if(cv)cv.onclick=()=>{d.cover=p.id;save();close();toast('Cover photo set')}}
@@ -732,7 +737,7 @@ async function unpackLink(str){const bin=atob(str.slice(1).replace(/-/g,'+').rep
  if(str[0]==='z')bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
  return JSON.parse(new TextDecoder().decode(bytes))}
 async function shareModal(d){if(FRAMED){toast('Share links work in the installed app. This preview cannot be linked to.');return}
- const ids=[...new Set([...d.rings.map((r,i)=>wearer(d,i)),...Object.keys(d.takes||{})])];const photos=photosOf(d.id).filter(p=>p.url).map(p=>({id:p.id,url:p.url,page:p.page,note:p.note}));
+ const ids=[...new Set([...d.rings.map((r,i)=>wearer(d,i)),...Object.keys(d.takes||{})])];const photos=photosOf(d.id).filter(p=>p.url).map(p=>({id:p.id,url:p.url,page:p.page,note:p.note,text:p.text}));
  const link=location.href.split('#')[0]+'#s='+await packLink({v:1,design:d,people:S.people.filter(p=>ids.includes(p.id)),photos});
  const local=photosOf(d.id).length-photos.length;const L=$('#layer');
  L.innerHTML=`<div class="scrim" id="scrim"><div class="panel modal" role="dialog" aria-label="Share link"><div><div class="eyebrow">Share</div><h2 style="font-size:30px;margin-top:6px">Send this design</h2><p class="sub" style="margin-top:6px">Anyone who opens this link gets their own copy of “${esc(d.name)}” to look at and change. It does not stay in step with yours afterwards.${local?` ${local} uploaded photo${local>1?'s stay':' stays'} on this device; photos from websites travel with the link.`:''}</p></div>
@@ -758,7 +763,7 @@ function importShared(j){const map={};
    COSTS.forEach(([k])=>{const v=r.cost&&r.cost[k];o.cost[k]=v===''||v==null||isNaN(+v)?'':+v});if(r.recipient&&map[r.recipient]&&map[r.recipient]!==main)o.recipient=map[r.recipient];return o})};
  if(d.kind==='single'){d.sharedKeys=[];d.shared={}}
  Object.entries(src.takes||{}).forEach(([k,v])=>{if(map[k]&&O.take.includes(v))d.takes[map[k]]=v});
- (Array.isArray(j.photos)?j.photos:[]).slice(0,24).forEach(p=>{if(!p)return;const n=addWebPhoto(d.id,p.url,p.page);if(n){if(O.photoTag.includes(p.note))n.note=p.note;if(p.id===src.cover)d.cover=n.id}});
+ (Array.isArray(j.photos)?j.photos:[]).slice(0,24).forEach(p=>{if(!p)return;const n=addWebPhoto(d.id,p.url,p.page);if(n){if(O.photoTag.includes(p.note))n.note=p.note;if(typeof p.text==='string'&&p.text)n.text=p.text.slice(0,500);if(p.id===src.cover)d.cover=n.id}});
  S.designs.push(d);S.ui.ring=0;save();return d}
 async function checkShare(){if(!location.hash.startsWith('#s='))return;let j=null;try{j=tidy(await unpackLink(location.hash.slice(3)))}catch(e){}
  const home=()=>{history.replaceState(null,'','#designs');$('#layer').innerHTML='';render()};
@@ -803,7 +808,8 @@ function gate(mode){if(!CLOUD_ON)return;let g=$('#gate');if(!g){g=document.creat
    if(!data||!data.session)return fail('Account created, but it is waiting on an email confirmation. Turn off “Confirm email” in Supabase, then sign in.');
    gateOff();await cloudStart(data.session.user);dataMenu();if(cloud.ready)toast('Signed in. Your designs now stay in step.')}
   catch(x){fail('Could not reach the server. Check your connection.')}}}
-async function cloudInit(){if(!CLOUD_ON)return;gate('wait');let ses=null;try{await loadSB();cloud.sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
+function dropSample(){if(!S.sample)return;const th=S.ui.theme;S=blank();S.ui.theme=th;localSave();render()}
+async function cloudInit(){if(!CLOUD_ON)return;if(!S.ui.space)dropSample();gate('wait');let ses=null;try{await loadSB();cloud.sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
   const {data}=await cloud.sb.auth.getSession();ses=data&&data.session}catch(e){setSync('Offline')}
  if(ses){gateOff();try{await cloudStart(ses.user)}catch(e){setSync('Offline')}}else gate(cloud.sb?'in':'off');
  dataMenu()}
@@ -813,7 +819,7 @@ async function cloudStart(user){cloud.user=user;const {data:sid,error}=await clo
  cloud.space=sid;const {data:row}=await cloud.sb.from('spaces').select('data').eq('id',sid).single();
  const remote=row&&row.data&&Array.isArray(row.data.designs)?row.data:null;
  const go=async up=>{cloud.ready=true;if(up){S.ui.space=sid;await cloudPushNow(true)}setSync('Synced');cloudWatch();dataMenu();render();migratePhotos()};
- if(!remote)return go(true);
+ if(!remote){dropSample();return go(true)}
  const known=S.ui.space===sid;const real=!S.sample&&(S.designs.length||S.finds.length);
  if(known&&S.ui.dirty)return go(true);
  if(known||!real||canon(pack())===canon(remote)){applyRemote(remote);return go(false)}

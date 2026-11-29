@@ -98,6 +98,8 @@ These are the keys allowed in `ring.f` and `design.shared`. Full option lists ar
 | `prongStyle` | Prong style | 7 choices, e.g. Round, Claw, Tab |
 | `headHeight` | Head height | 3 choices, e.g. Low profile, Medium, High set |
 | `gallery` | Gallery (side view) | 7 choices, e.g. Plain, Hidden halo, Peekaboo side stones |
+| `gallery2` | Second gallery detail | 6 choices. Shown once `gallery` is set to something other than Plain |
+| `gallery3` | Third gallery detail | 6 choices. Shown once `gallery2` is set |
 
 ### Accent stones
 

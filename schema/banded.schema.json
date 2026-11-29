@@ -310,6 +310,8 @@
               "prongStyle",
               "headHeight",
               "gallery",
+              "gallery2",
+              "gallery3",
               "halo",
               "sideStones",
               "accentCoverage",
@@ -732,6 +734,30 @@
               "enum": [
                 "",
                 "Plain",
+                "Hidden halo",
+                "Peekaboo side stones",
+                "Filigree",
+                "Bridge detail",
+                "Floral basket",
+                "Open cathedral arches"
+              ]
+            },
+            "gallery2": {
+              "description": "Setting & head: Second gallery detail",
+              "enum": [
+                "",
+                "Hidden halo",
+                "Peekaboo side stones",
+                "Filigree",
+                "Bridge detail",
+                "Floral basket",
+                "Open cathedral arches"
+              ]
+            },
+            "gallery3": {
+              "description": "Setting & head: Third gallery detail",
+              "enum": [
+                "",
                 "Hidden halo",
                 "Peekaboo side stones",
                 "Filigree",
@@ -1451,6 +1477,30 @@
                 "Open cathedral arches"
               ]
             },
+            "gallery2": {
+              "description": "Setting & head: Second gallery detail",
+              "enum": [
+                "",
+                "Hidden halo",
+                "Peekaboo side stones",
+                "Filigree",
+                "Bridge detail",
+                "Floral basket",
+                "Open cathedral arches"
+              ]
+            },
+            "gallery3": {
+              "description": "Setting & head: Third gallery detail",
+              "enum": [
+                "",
+                "Hidden halo",
+                "Peekaboo side stones",
+                "Filigree",
+                "Bridge detail",
+                "Floral basket",
+                "Open cathedral arches"
+              ]
+            },
             "halo": {
               "description": "Accent stones: Halo",
               "enum": [
@@ -1912,6 +1962,11 @@
             "Stack / pairing"
           ],
           "description": "What the photo shows"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Free notes about the photo"
         }
       }
     },

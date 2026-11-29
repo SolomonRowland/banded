@@ -53,6 +53,8 @@ const O={
  prongStyle:['Round','Claw','Tab','Petal','V-tip','Eagle claw','Compass (rotated)'],
  headHeight:['Low profile','Medium','High set'],
  gallery:['Plain','Hidden halo','Peekaboo side stones','Filigree','Bridge detail','Floral basket','Open cathedral arches'],
+ gallery2:['Hidden halo','Peekaboo side stones','Filigree','Bridge detail','Floral basket','Open cathedral arches'],
+ gallery3:['Hidden halo','Peekaboo side stones','Filigree','Bridge detail','Floral basket','Open cathedral arches'],
  halo:['None','Single halo','Double halo','Hidden halo','Colored halo'],
  sideStones:['None','Two rounds','Two pears','Two trillions','Two tapered baguettes','Two half-moons','Two marquise'],
  accentStone:STONES,
@@ -98,7 +100,7 @@ const GROUPS=[
  {id:'band',t:'Fit & band',f:[['ringType','Ring type'],['size','Ring size'],['fit','Fit'],['bandWidth','Band width'],['profile','Band profile'],['style','Overall style'],['pairing','Fit with partner ring']]},
  {id:'metal',t:'Metal',f:[['metal','Metal'],['karat','Purity'],['finish','Finish'],['accentMetal','Prong metal'],['edge','Edge detail']]},
  {id:'center',t:'Center stone',f:[['stoneType','Stone'],['stoneColor','Stone color'],['shape','Shape'],['carat','Carat weight'],['colorGrade','Color grade'],['clarity','Clarity'],['cut','Cut grade'],['ratio','Length to width'],['fluorescence','Fluorescence'],['origin','Origin'],['cert','Certificate'],['orientation','Orientation']]},
- {id:'setting',t:'Setting & head',f:[['settingType','Setting'],['prongCount','Prongs'],['prongStyle','Prong style'],['headHeight','Head height'],['gallery','Gallery (side view)']]},
+ {id:'setting',t:'Setting & head',f:[['settingType','Setting'],['prongCount','Prongs'],['prongStyle','Prong style'],['headHeight','Head height'],['gallery','Gallery (side view)'],['gallery2','Second gallery detail'],['gallery3','Third gallery detail']]},
  {id:'accents',t:'Accent stones',f:[['halo','Halo'],['sideStones','Side stones'],['accentCoverage','Stones along the band'],['accentStone','Accent stone'],['accentSetting','Accent setting'],['accentCount','Number of stones'],['accentSize','Accent stone size']]},
  {id:'hidden',t:'Hidden details',f:[['insideStones','Stones inside the band'],['insideStoneType','Hidden stone type'],['insideStonePos','Hidden stone placement'],['surprise','Hidden surprise']]},
 ];
