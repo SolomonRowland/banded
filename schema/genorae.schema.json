@@ -67,26 +67,11 @@
           "type": "string"
         },
         "sex": {
-          "description": "Male or female. Sets the default for design.forWho",
+          "description": "Her or Him. Sets the default for design.forWho",
           "enum": [
             "",
-            "Female",
-            "Male"
-          ]
-        },
-        "relation": {
-          "description": "Relationship",
-          "enum": [
-            "",
-            "Wife",
-            "Husband",
-            "Bride",
-            "Groom",
-            "Fiancée",
-            "Fiancé",
-            "Partner",
-            "Myself",
-            "Other"
+            "Her",
+            "Him"
           ]
         },
         "size": {
@@ -324,10 +309,11 @@
         "forWho": {
           "enum": [
             "",
+            "Myself",
             "Her",
             "Him"
           ],
-          "description": "Designed for her or for him. Limits the choices offered (for him: no engagement ring or ring set)."
+          "description": "Designed for myself, for her or for him. Limits the choices offered (for him: no engagement ring or ring set). Myself follows the wearer's own Her or Him."
         },
         "kind": {
           "enum": [

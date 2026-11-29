@@ -12,7 +12,7 @@ data
 ├─ people[]      who the jewelry is for: sizes, taste, budget
 ├─ designs[]     one piece of jewelry, or a matched set of rings
 │  ├─ piece      the jewelry type: Engagement ring, Wedding band, Ring set, Other ring, Necklace, Bracelet, Earrings, Nose ring, Anklet
-│  ├─ forWho     Her or Him
+│  ├─ forWho     Myself, Her or Him
 │  ├─ rings[]    the items in the design (one, or one per ring in a set)
 │  │  ├─ f       field values; which keys apply depends on piece
 │  │  ├─ eng[]   engravings
@@ -336,7 +336,7 @@ A hidden field keeps whatever value it had.
 
 | Key | Meaning |
 |---|---|
-| `name`, `sex`, `relation` | Who they are. `sex` sets the default for a new design's `forWho` |
+| `name`, `sex` | Who they are. `sex` is Her or Him and sets the default for a new design's `forWho` |
 | `size`, `sizeSource`, `knuckle`, `finger` | Ring size and how it was found. A ring cannot be created without a size |
 | `chainLength`, `wristSize`, `ankleSize` | Other sizes. They prefill new necklaces, bracelets and anklets |
 | `metals`, `stonePref`, `stylePref` | Taste, first and second choice |
