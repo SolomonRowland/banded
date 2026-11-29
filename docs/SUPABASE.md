@@ -1,11 +1,12 @@
 # Sign-in, sharing and in-app search (Supabase)
 
-Banded works with no account. Connecting a Supabase project adds four things:
+Connecting a Supabase project adds five things:
 
 - **Sign in** with a name, email and password, so designs follow you across devices.
 - **Design together**: invite your partner by email and you both see and edit the same designs.
 - **Shared photos**: uploads go to Supabase Storage so the other person sees them too.
-- **Similar rings with photos**: "Search design" shows matching rings, with photo, price and link,
+- **Partner questionnaire**: send a link to a short form and get the answers back in the app.
+- **Search with photos**: "Search design" shows matching pieces, with photo, price and link,
   inside the app. A pasted store link also picks up that page's own product photo.
 
 Until `js/config.js` is filled in, none of this is visible and the app behaves exactly as before.
@@ -21,9 +22,15 @@ Until `js/config.js` is filled in, none of this is visible and the app behaves e
    `public` key into [`js/config.js`](../js/config.js). The anon key is designed to be public; the
    rules in `schema.sql` are what protect the data. Never put the `service_role` key in the app.
 5. **Allow your site.** Dashboard > Authentication > URL configuration > set Site URL to where
-   Banded is hosted (for GitHub Pages, `https://<user>.github.io/banded/`).
+   Genorae is hosted (for GitHub Pages, `https://<user>.github.io/banded/`).
 
 Sign-in, sharing and shared photos work at this point.
+
+### Partner questionnaire
+
+Dashboard > SQL editor > New query. Paste all of
+[`supabase/questionnaire.sql`](../supabase/questionnaire.sql) and press Run. It adds the table `asks`
+and two functions, and is safe to run twice. Until it is run, the questionnaire screen says a setup step is needed.
 
 ### In-app search results (optional)
 
@@ -52,10 +59,11 @@ search service, change `search()` and `shape()` in that one file; the app only e
 | Piece | Where | Notes |
 |---|---|---|
 | Accounts | Supabase Auth, email + password | The name typed at sign-up is saved to `profiles` |
-| Data | `spaces.data` (JSON) | One row per couple, same shape as `schema/banded.schema.json` without `ui` |
+| Data | `spaces.data` (JSON) | One row per couple, same shape as `schema/genorae.schema.json` without `ui` |
 | Who can see it | `space_members` + row level security | Only members of a space can read or write it |
 | Inviting | `space_invites` | An email waiting to join. `my_space()` accepts it at that person's first sign-in |
 | Photos | Storage bucket `photos` | `photos/<space id>/<photo id>.jpg`, only members can add or remove |
+| Questionnaires | `asks` + `ask_get()` / `ask_answer()` | Members create and read them. The person answering has no account, reaches one by its random id, sees only the jewelry type and who asked, and can answer once |
 | Live updates | Realtime on `spaces` | Plus a refresh whenever the app comes back to the foreground |
 
 On sign-in the app calls `my_space()`, loads that row, and from then on every change is saved on the
@@ -65,12 +73,13 @@ account does too, the app asks which copy to keep.
 ## Limits to know about
 
 - **Last save wins.** The whole data set is one document. If two people change things in the same
-  few seconds, the later save replaces the earlier one. For two people planning rings this is rare,
+  few seconds, the later save replaces the earlier one. For two people planning jewelry this is rare,
   and live updates keep both screens current. Moving to one row per design would remove the limit.
 - **Email is not verified** while confirmation is off. An invite is claimed by whoever first creates
   an account with that email, so invite an address your partner already controls and have them sign up soon.
 - **Being invited moves you.** If someone with their own designs accepts an invite, they switch to the
   shared space. Their earlier space stays in the database but the app no longer opens it.
+- **A questionnaire link is its own key.** Anyone holding the link can answer it, once. Remove a questionnaire to cancel its link.
 - **Photos are public by link.** Anyone holding a photo's exact address can view it. The address
   contains two random ids and is not listed anywhere.
 - **Website photos stay on their websites.** If a store removes or blocks a photo it shows as
@@ -83,5 +92,6 @@ account does too, the app asks which copy to keep.
   can read, change or upload nothing.
 - The app's sign-in, sync, invite, photo upload and search screens were exercised in a browser
   against a stand-in for the Supabase client.
+- `questionnaire.sql` was run against the same local Postgres: a member can create, read and remove a questionnaire, a stranger can read none, and the public functions return only the title and accept one answer.
 - Neither has been run against a live Supabase project or a live SerpApi key yet. Expect to check
   the first real sign-in and the first real search.

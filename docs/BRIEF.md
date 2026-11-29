@@ -1,17 +1,17 @@
-# Ring brief (the PDF report)
+# The brief (the PDF report)
 
-The ring brief is the document you hand to a jeweler or paste into an AI image tool. It is built by
+The brief is the document you hand to a jeweler or paste into an AI image tool. It is built by
 `vBrief()` in `js/app.js` from the selected design. Nothing is stored for it; it is always rendered
 fresh from the current data.
 
 ## What it contains, in order
 
-1. **Cover block**: design name, single ring or set, who it is for, status, total estimate, budget,
+1. **Cover block**: jewelry type (in the heading and the first row), design name, who it is for, status, total estimate, budget,
    which details must match across the set, and what each person thinks of it.
 2. **Photos**: up to nine of the design's photos with what each shows and, for web photos, the site.
-   Only real photos appear; the app never draws or generates a ring.
-3. **Who it's for**: one block per wearer with size, how the size was found, taste and practical notes.
-4. **One section per ring**: every chosen field grouped as in the designer (fields that do not apply are
+   Only real photos appear; the app never draws or generates jewelry.
+3. **Who it's for**: one block per wearer with the sizes that matter for this jewelry type, taste and practical notes.
+4. **One section per item** (one, or one per ring in a set): every chosen field grouped as in the designer (fields that do not apply are
    left out), engravings with a lettering preview, cost line items, and what the choices mean.
 5. **Listings we liked**: saved finds pinned to this design, with their photos.
 6. **Notes**.
@@ -23,12 +23,12 @@ fresh from the current data.
 app chrome and print only the brief on a white page with 16 mm margins, so the browser's
 "Save as PDF" destination produces the report. No PDF library is needed.
 
-`docs/sample-ring-brief.pdf` is the brief for the sample design "Oval halo in warm gold", produced this way.
+`docs/sample-brief.pdf` is the brief for the sample design "Oval halo in warm gold", produced this way.
 
 ## Changing the report
 
 - Order and wording of sections: the template string in `vBrief()`.
-- Which fields appear: `GROUPS` in `js/options.js` (a field added there shows up in the designer, the
+- Which fields appear: `GROUPS` and `PGROUPS` in `js/options.js` (a field added there shows up in the designer, the
   comparison table and the brief automatically).
 - Image prompt wording: `aiPrompt()`.
 - Paper styling: the `.paper` rules and the print block in `css/styles.css`.

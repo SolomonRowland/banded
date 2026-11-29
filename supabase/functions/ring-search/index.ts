@@ -1,5 +1,5 @@
 // @ts-nocheck
-// Banded "ring-search" Edge Function. Two jobs, both for signed-in users only:
+// Genorae "ring-search" Edge Function. Two jobs, both for signed-in users only:
 //   { q, store, min?, max? } -> product results with photos, for "Search design"
 //   { preview }    -> the main photo and title of one store page, for a saved link
 // The search key stays here on the server (secret SERPAPI_KEY) and never reaches the browser.

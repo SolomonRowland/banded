@@ -1,9 +1,9 @@
--- Banded: tables, access rules and photo storage for the optional sign-in.
+-- Genorae: tables, access rules and photo storage for the optional sign-in.
 -- Run this once in the Supabase SQL editor (Dashboard > SQL editor > New query > paste > Run).
 -- It is safe to run again.
 --
--- Model: one "space" per couple. A space holds the whole Banded data set as one JSON document
--- (the same shape as schema/banded.schema.json, minus "ui"). Everyone who belongs to a space
+-- Model: one "space" per couple. A space holds the whole data set as one JSON document
+-- (the same shape as schema/genorae.schema.json, minus "ui"). Everyone who belongs to a space
 -- reads and writes that one row, so both people always see the same designs.
 
 create table if not exists public.profiles (

@@ -1,5 +1,5 @@
-/* Banded — reference data.
-   Every dropdown in the app reads from this file: O holds the option lists, GROUPS the designer sections,
+/* Genorae — reference data.
+   Every dropdown in the app reads from this file: O holds the option lists, GROUPS the ring sections, PGROUPS the sections for every other jewelry type,
    M the meanings, STORES0 is defined in app.js. Edit a list here and the dropdown updates everywhere. */
 /* ================= reference data ================= */
 const SIZES=[];for(let s=3;s<=13.001;s+=.25)SIZES.push(+s.toFixed(2));
@@ -80,7 +80,7 @@ const O={
  insurance:['Not yet','Quote requested','Insured'],
  status:['Idea','Considering','Shortlist','Finalist','Ordered','Archived'],
  take:['Love it','Like it','Not sure','Not for me'],
- photoTag:['Overall look','Center stone','Setting','Band','Side view','On the hand','Color','Engraving idea','Stack / pairing'],
+ photoTag:['Overall look','Center stone','Setting','Band','Side view','On the hand','Being worn','Chain or clasp','Color','Engraving idea','Stack / pairing'],
  /* people */
  sex:['Female','Male'],
  relation:['Wife','Husband','Bride','Groom','Fiancée','Fiancé','Partner','Myself','Other'],
@@ -108,6 +108,105 @@ const GROUPS=[
 ];
 const LABEL={};GROUPS.forEach(g=>g.f.forEach(([k,l])=>LABEL[k]=l));
 const COSTS=[['center','Center stone'],['setting','Setting / mounting'],['accents','Accent stones'],['band','Band'],['engraving','Engraving'],['other','Sizing, tax, other']];
+
+/* ================= jewelry types ================= */
+/* Every design has a piece (jewelry type). The piece decides which sections and fields are shown. */
+const RING_PIECES=['Engagement ring','Wedding band','Ring set','Other ring'];
+const PIECES=[...RING_PIECES,'Necklace','Bracelet','Earrings','Nose ring','Anklet'];
+const PIECE_NOTE={'Engagement ring':'Stone, setting and band.','Wedding band':'A band on its own.','Ring set':'Rings designed to match.','Other ring':'Signet, promise, stacking and more.','Necklace':'Pendants and chains.','Bracelet':'Tennis, bangle, chain.','Earrings':'Studs, hoops, drops.','Nose ring':'Studs and hoops.','Anklet':'Chains and charms.'};
+const PICON={'Engagement ring':'<circle cx="12" cy="15" r="6.5"/><path d="M9.5 3.5h5l1.6 2.1-4.1 3.6-4.1-3.6z"/>','Wedding band':'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="6"/>','Ring set':'<circle cx="8.5" cy="12" r="6"/><circle cx="15.5" cy="12" r="6"/>','Other ring':'<circle cx="12" cy="15" r="6.5"/><rect x="8.2" y="3.6" width="7.6" height="5.4" rx="1.4"/>','Necklace':'<path d="M4.5 3.5c0 8 3 12 7.5 12s7.5-4 7.5-12"/><path d="M12 15.5l2.2 2.6-2.2 2.6-2.2-2.6z"/>','Bracelet':'<ellipse cx="12" cy="12" rx="9.5" ry="5.6"/><ellipse cx="12" cy="12" rx="6.8" ry="3.3"/>','Earrings':'<circle cx="7" cy="5.5" r="1.7"/><path d="M7 7.2v3.3"/><circle cx="7" cy="14.3" r="3.8"/><circle cx="17" cy="5.5" r="1.7"/><path d="M17 7.2v3.3"/><circle cx="17" cy="14.3" r="3.8"/>','Nose ring':'<path d="M17.2 7.2a7.2 7.2 0 1 0 1.6 6.6"/><circle cx="18.6" cy="11" r="1.7"/>','Anklet':'<path d="M3 8c3 8 15 8 18 0"/><circle cx="7.6" cy="15.6" r="1.3"/><circle cx="12" cy="16.9" r="1.3"/><circle cx="16.4" cy="15.6" r="1.3"/>'};
+const picon=(p,sz=24,col='currentColor',w=1.5)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PICON[p]||PICON['Other ring']}</svg>`;
+const inches=(a,b,st=.5)=>{const o=[];for(let x=a;x<=b+.001;x+=st)o.push((+x.toFixed(2))+' in');return o};
+Object.assign(O,{
+ forWho:['Her','Him'],
+ necklaceType:['Pendant','Solitaire pendant','Station necklace','Tennis / rivière','Choker','Lariat / Y necklace','Locket','Name or initial','Bar necklace','Cross','Plain chain','Pearl strand'],
+ chainLength:['14 in (collar)','16 in (choker)','18 in (princess)','20 in (matinee)','22 in','24 in','30 in (opera)','Adjustable 16–18 in','Adjustable 18–20 in'],
+ chainStyle:['Cable','Rolo','Box','Curb','Figaro','Rope','Wheat','Snake','Paperclip','Herringbone','Singapore','Bead / ball','Mariner / anchor'],
+ chainWidth:['0.8 mm','1.0 mm','1.3 mm','1.5 mm','2.0 mm','2.5 mm','3.0 mm','4.0 mm','5.0 mm','6.0 mm','8.0 mm'],
+ clasp:['Lobster','Spring ring','Toggle','Box clasp','Magnetic','Slide / bolo','Hidden clasp','Hook and eye'],
+ pendantSize:['Dainty (under 8 mm)','Small (8–12 mm)','Medium (12–20 mm)','Large (over 20 mm)'],
+ bail:['Standard bail (slides on the chain)','Hidden bail','Fixed to the chain','Chain joins each side','Removable / enhancer bail'],
+ pSetting:['Prong','Bezel','Half-bezel','Halo','Basket','Flush','Channel','Bar','Illusion','Cluster'],
+ braceletType:['Tennis','Bangle','Cuff','Chain','Charm','Bolo / adjustable','Beaded','Station','Link','ID / bar'],
+ wristSize:inches(5.5,9,.25),
+ braceletFit:['Snug','Comfortable','Loose'],
+ safety:['None','Safety chain','Figure-eight safety catch','Double safety latch'],
+ charms:['None','1 charm','2–3 charms','4–6 charms','Full charm bracelet'],
+ caratTotal:['0.25 ct total','0.50 ct total','1.00 ct total','2.00 ct total','3.00 ct total','4.00 ct total','5.00 ct total','7.00 ct total','10.00 ct total'],
+ earringType:['Studs','Hoops','Huggies','Drops','Dangles','Chandeliers','Climbers / crawlers','Ear jackets','Threaders','Ear cuffs (no piercing)','Clip-ons'],
+ earPair:['Matched pair','Single earring','Mismatched pair'],
+ piercing:['Lobe','Second lobe','Third lobe','Helix','Tragus','Conch','Not pierced'],
+ earBack:['Push back','Screw back','Locking back','Lever back','French hook','Flat back (threadless)','Latch back'],
+ hoopSize:['8 mm','10 mm','12 mm','15 mm','20 mm','25 mm','30 mm','40 mm','50 mm','60 mm'],
+ dropLength:['Under 1 in','1 in','1.5 in','2 in','2.5 in','3 in or more'],
+ noseType:['Stud (nose bone)','L-shape stud','Nose screw (twist)','Flat back (threadless)','Hoop','Seamless ring','Clicker (hinged)','Captive bead ring','Septum clicker','Septum horseshoe'],
+ piercingSpot:['Nostril','High nostril','Septum','Bridge'],
+ noseSide:['Left','Right','Both'],
+ gauge:['22g (0.6 mm)','20g (0.8 mm)','18g (1.0 mm)','16g (1.2 mm)','14g (1.6 mm)'],
+ noseDiameter:['6 mm','7 mm','8 mm','9 mm','10 mm','11 mm','12 mm'],
+ postLength:['5 mm','6 mm','7 mm','8 mm'],
+ gemSize:['1.5 mm','2.0 mm','2.5 mm','3.0 mm','3.5 mm','4.0 mm'],
+ ankletType:['Chain','Charm','Beaded','Tennis','Station','Layered (two strands)'],
+ ankleSize:inches(8,11.5,.5),
+});
+O.ringType.push('Signet ring','Cocktail / statement ring','Stacking ring','Birthstone ring');
+const NOSTONE=['None',...STONES];
+const POPT={
+ 'Nose ring':{metal:['Titanium (implant grade)','Yellow gold','White gold','Rose gold','Platinum','Niobium','Surgical steel','Sterling silver'],karat:['14k','18k','Not applicable'],shape:['Round','Princess','Pear','Marquise','Heart','Rose cut'],pSetting:['Prong','Bezel','Flat disc (no stone)','Ball end','Cluster'],finish:['High polish','Satin / brushed','Matte']},
+};
+const G_METAL={id:'metal',t:'Metal',p:1,f:[['metal','Metal'],['karat','Purity'],['finish','Finish']]};
+const G_ACC={id:'accents',t:'Accent stones',p:1,f:[['halo','Halo'],['accentStone','Accent stone'],['accentSetting','Accent setting'],['accentCount','Number of stones'],['accentSize','Accent stone size']]};
+const PGROUPS={
+ 'Necklace':[{id:'band',t:'Style & chain',p:1,f:[['necklaceType','Necklace type'],['chainLength','Length'],['chainStyle','Chain style'],['chainWidth','Chain thickness'],['clasp','Clasp'],['pendantSize','Pendant size'],['bail','How the pendant hangs']]},G_METAL,
+  {id:'center',t:'Main stone',p:1,f:[['stoneType','Stone'],['stoneColor','Stone color'],['shape','Shape'],['carat','Carat weight'],['colorGrade','Color grade'],['clarity','Clarity'],['cut','Cut grade'],['origin','Origin'],['cert','Certificate'],['pSetting','Setting']]},G_ACC],
+ 'Bracelet':[{id:'band',t:'Style & fit',p:1,f:[['braceletType','Bracelet type'],['wristSize','Wrist size'],['braceletFit','Fit'],['chainStyle','Link style'],['chainWidth','Width'],['clasp','Clasp'],['safety','Safety catch'],['charms','Charms']]},G_METAL,
+  {id:'center',t:'Stones',p:1,f:[['stoneType','Stone'],['stoneColor','Stone color'],['shape','Shape'],['caratTotal','Total carat weight'],['origin','Origin'],['cert','Certificate'],['pSetting','Setting']]}],
+ 'Earrings':[{id:'band',t:'Style & fit',p:1,f:[['earringType','Earring type'],['earPair','Pair or single'],['piercing','Worn in'],['earBack','Backing'],['hoopSize','Hoop size'],['dropLength','Drop length']]},G_METAL,
+  {id:'center',t:'Stones',p:1,f:[['stoneType','Stone'],['stoneColor','Stone color'],['shape','Shape'],['carat','Carat weight (each)'],['colorGrade','Color grade'],['clarity','Clarity'],['origin','Origin'],['cert','Certificate'],['pSetting','Setting']]},G_ACC],
+ 'Nose ring':[{id:'band',t:'Style & fit',p:1,f:[['noseType','Nose ring type'],['piercingSpot','Piercing'],['noseSide','Side'],['gauge','Gauge (thickness)'],['noseDiameter','Hoop diameter'],['postLength','Post length']]},G_METAL,
+  {id:'center',t:'Stone',p:1,f:[['stoneType','Stone'],['stoneColor','Stone color'],['shape','Shape'],['gemSize','Stone size'],['pSetting','Setting']]}],
+ 'Anklet':[{id:'band',t:'Style & fit',p:1,f:[['ankletType','Anklet type'],['ankleSize','Ankle size'],['braceletFit','Fit'],['chainStyle','Chain style'],['chainWidth','Chain thickness'],['clasp','Clasp'],['charms','Charms']]},G_METAL,
+  {id:'center',t:'Stones',p:1,f:[['stoneType','Stone'],['stoneColor','Stone color'],['shape','Shape'],['caratTotal','Total carat weight'],['origin','Origin'],['pSetting','Setting']]}],
+};
+const SUBKEY={'Necklace':'necklaceType','Bracelet':'braceletType','Earrings':'earringType','Nose ring':'noseType','Anklet':'ankletType'};
+const SIZEKEY={'Necklace':'chainLength','Bracelet':'wristSize','Anklet':'ankleSize'};
+const sty=f=>f.necklaceType||f.braceletType||f.earringType||f.noseType||f.ankletType||'';
+const WHEN={
+ chainStyle:f=>!/Bangle|Cuff|Tennis|Beaded|Pearl strand|rivière/.test(sty(f)),
+ chainWidth:f=>!/Beaded|Pearl strand/.test(sty(f)),
+ clasp:f=>!/Bangle|Cuff|Bolo/.test(sty(f)),
+ safety:f=>!/Cuff|Bolo|Beaded/.test(sty(f)),
+ charms:f=>/Charm|Chain|Link|^$/.test(sty(f)),
+ pendantSize:f=>!/Plain chain|Tennis|Pearl strand|Choker/.test(sty(f)),
+ bail:f=>!/Plain chain|Tennis|Pearl strand|Choker|Station|Bar|Lariat/.test(sty(f)),
+ hoopSize:f=>/Hoop|Hugg/.test(sty(f)),
+ dropLength:f=>/Drop|Dangle|Chandelier|Threader/.test(sty(f)),
+ earBack:f=>!/Hoop|Hugg|cuff|Clip|Threader/.test(sty(f)),
+ piercing:f=>!/cuff|Clip/.test(sty(f)),
+ noseDiameter:f=>/Hoop|ring|Clicker|horseshoe/i.test(sty(f)),
+ postLength:f=>/Stud|screw|Flat back/i.test(sty(f)),
+ noseSide:f=>!/Septum|Bridge/.test(f.piercingSpot||''),
+};
+const pieceOf=d=>{if(PIECES.includes(d.piece))return d.piece;if(d.kind==='set')return 'Ring set';const r=d.rings[0]||{};const t=(r.f&&r.f.ringType)||r.role||'';return /^Engagement/.test(t)?'Engagement ring':/wedding band/i.test(t)?'Wedding band':'Other ring'};
+const isRing=d=>RING_PIECES.includes(pieceOf(d));
+const groupsOf=d=>PGROUPS[pieceOf(d)]||GROUPS;
+const optsFor=(d,k)=>{const p=pieceOf(d);if(POPT[p]&&POPT[p][k])return POPT[p][k];if(k==='stoneType'&&!RING_PIECES.includes(p))return NOSTONE;return O[k]||[]};
+const kindLabel=d=>d.kind==='set'?'Set of '+d.rings.length:pieceOf(d)==='Other ring'?((d.rings[0].f||{}).ringType||'Ring').split(' /')[0]:pieceOf(d);
+const noun=d=>{const p=pieceOf(d);return p==='Ring set'?'set':RING_PIECES.includes(p)?'ring':p.toLowerCase()};
+const PCOSTS=[['center','Main stone'],['setting','Setting / making'],['accents','Other stones'],['band','Metal / chain'],['engraving','Engraving'],['other','Tax, other']];
+const costsOf=d=>isRing(d)?COSTS:PCOSTS;
+const ENGLOC={'Necklace':['Back of pendant','Front of pendant','Inside locket','Clasp tag'],'Bracelet':['Inside','Outside','Clasp tag','On a charm'],'Earrings':['Back of earring'],'Nose ring':[],'Anklet':['Clasp tag','On a charm']};
+const engLocs=d=>ENGLOC[pieceOf(d)]||O.engLoc;
+const designMale=(d,i)=>{const w=d.rings[i||0]&&d.rings[i||0].recipient;if(w&&w!==d.recipient)return isMale(w);return d.forWho?d.forWho==='Him':isMale(d.recipient)};
+const PIECE_TPL={
+ 'Necklace':{'Blank':{},'Solitaire pendant':{necklaceType:'Solitaire pendant',chainLength:'18 in (princess)',chainStyle:'Cable',chainWidth:'1.0 mm',clasp:'Lobster',stoneType:'Lab diamond',stoneColor:'Colorless',shape:'Round',carat:'0.50 ct',pSetting:'Prong',metal:'White gold',karat:'14k'},'Tennis necklace':{necklaceType:'Tennis / rivière',chainLength:'16 in (choker)',clasp:'Box clasp',stoneType:'Lab diamond',stoneColor:'Colorless',shape:'Round',pSetting:'Prong',metal:'White gold',karat:'14k'},'Plain chain':{necklaceType:'Plain chain',chainLength:'20 in (matinee)',chainStyle:'Curb',chainWidth:'3.0 mm',clasp:'Lobster',stoneType:'None',metal:'Yellow gold',karat:'14k'}},
+ 'Bracelet':{'Blank':{},'Tennis bracelet':{braceletType:'Tennis',braceletFit:'Comfortable',clasp:'Box clasp',safety:'Figure-eight safety catch',stoneType:'Lab diamond',stoneColor:'Colorless',shape:'Round',caratTotal:'3.00 ct total',pSetting:'Prong',metal:'White gold',karat:'14k'},'Plain bangle':{braceletType:'Bangle',stoneType:'None',metal:'Yellow gold',karat:'14k',finish:'High polish'},'Chain bracelet':{braceletType:'Chain',chainStyle:'Paperclip',chainWidth:'3.0 mm',clasp:'Lobster',stoneType:'None',metal:'Yellow gold',karat:'14k'}},
+ 'Earrings':{'Blank':{},'Diamond studs':{earringType:'Studs',earPair:'Matched pair',piercing:'Lobe',earBack:'Screw back',stoneType:'Lab diamond',stoneColor:'Colorless',shape:'Round',carat:'0.50 ct',pSetting:'Prong',metal:'White gold',karat:'14k'},'Gold hoops':{earringType:'Hoops',earPair:'Matched pair',piercing:'Lobe',hoopSize:'20 mm',stoneType:'None',metal:'Yellow gold',karat:'14k',finish:'High polish'}},
+ 'Nose ring':{'Blank':{},'Small stud':{noseType:'L-shape stud',piercingSpot:'Nostril',gauge:'20g (0.8 mm)',postLength:'6 mm',stoneType:'Lab diamond',stoneColor:'Colorless',shape:'Round',gemSize:'2.0 mm',pSetting:'Prong',metal:'Yellow gold',karat:'14k'},'Plain hoop':{noseType:'Seamless ring',piercingSpot:'Nostril',gauge:'20g (0.8 mm)',noseDiameter:'8 mm',stoneType:'None',metal:'Yellow gold',karat:'14k'}},
+ 'Anklet':{'Blank':{},'Dainty chain':{ankletType:'Chain',chainStyle:'Cable',chainWidth:'1.3 mm',clasp:'Lobster',braceletFit:'Comfortable',stoneType:'None',metal:'Yellow gold',karat:'14k'}},
+};
+const OTHER_RINGS=O.ringType.filter(x=>!['Engagement ring','Wedding band',"Men's wedding band"].includes(x));
+PIECES.forEach(p=>(PGROUPS[p]||[]).forEach(g=>g.f.forEach(([k,l])=>{if(!LABEL[k])LABEL[k]=l})));
 
 /* ================= meanings ================= */
 const M={

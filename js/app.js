@@ -1,9 +1,10 @@
-/* Banded — app logic: sample data, state + saving, dropdown component, views, ring brief, photos, share links, optional account sync. No build step. */
+/* Genorae — app logic: sample data, state + saving, dropdown component, views, jeweler brief, partner questionnaire, photos, share links, optional account sync. No build step. */
 /* ================= sample data ================= */
+const APP='Genorae';
 const uid=()=>Math.random().toString(36).slice(2,8);
 function sample(){
- const her={id:'p1',name:'Wife',relation:'Wife',size:6.5,sizeSource:'Borrowed one of their rings',knuckle:'Normal',finger:'Left ring finger',metals:['Yellow gold','Rose gold'],stonePref:['Lab diamond','Colored gemstone'],stylePref:['Classic','Vintage'],undertone:'Warm (gold flatters)',lifestyle:'Moderately active',budget:'$5,000–8,000',allergy:'None known',birthMonth:'September · Sapphire',notes:'Loves things that feel like they have a story behind them. Doesn\'t want it to snag on sweaters.'};
- const me={id:'p2',name:'Husband',relation:'Husband',size:10,sizeSource:'Professionally sized',knuckle:'Larger knuckle (size up slightly)',finger:'Left ring finger',metals:['Yellow gold'],stonePref:['No stone'],stylePref:['Classic','Minimal'],undertone:'Warm (gold flatters)',lifestyle:'Very hands-on (sports, gardening)',budget:'$1,500–3,000',allergy:'None known',birthMonth:'',notes:''};
+ const her={id:'p1',name:'Wife',sex:'Female',relation:'Wife',chainLength:'18 in (princess)',wristSize:'6.5 in',size:6.5,sizeSource:'Borrowed one of their rings',knuckle:'Normal',finger:'Left ring finger',metals:['Yellow gold','Rose gold'],stonePref:['Lab diamond','Colored gemstone'],stylePref:['Classic','Vintage'],undertone:'Warm (gold flatters)',lifestyle:'Moderately active',budget:'$5,000–8,000',allergy:'None known',birthMonth:'September · Sapphire',notes:'Loves things that feel like they have a story behind them. Doesn\'t want it to snag on sweaters.'};
+ const me={id:'p2',name:'Husband',sex:'Male',relation:'Husband',size:10,sizeSource:'Professionally sized',knuckle:'Larger knuckle (size up slightly)',finger:'Left ring finger',metals:['Yellow gold'],stonePref:['No stone'],stylePref:['Classic','Minimal'],undertone:'Warm (gold flatters)',lifestyle:'Very hands-on (sports, gardening)',budget:'$1,500–3,000',allergy:'None known',birthMonth:'',notes:''};
  const c=(o)=>Object.assign({center:'',setting:'',accents:'',band:'',engraving:'',other:''},o);
  const d1={id:'d1',name:'Oval halo in warm gold',kind:'set',recipient:'p1',status:'Finalist',rating:5,notes:'Leaning this way. Want to see the oval in person next to an elongated cushion.',
   sharedKeys:['metal','karat','finish','size','edge'],shared:{metal:'Yellow gold',karat:'14k',finish:'High polish',size:6.5,edge:'Plain'},
@@ -32,7 +33,10 @@ function sample(){
   {id:'f4',desc:'Peach morganite cushion with a diamond halo and milgrain edges',store:'Etsy',url:'https://www.etsy.com/',tag:'Color',liked:true,design:'d3'},
   {id:'f5',desc:'Blue sapphire pear, a birthstone, set east-west on a rose gold band',store:'Taylor & Hart',url:'https://www.taylorandhart.com/',tag:'Center stone shape',liked:true,design:''},
  ];
-  return {sample:true,people:[her,me],designs:[d1,d2,d3],finds,photos:[],stores:JSON.parse(JSON.stringify(STORES0)),ui:{person:'p1',design:'d1',ring:0,compare:['d1','d2','d3'],diffOnly:false,filter:'All',shop:'stores',open:{band:true}}};
+  const d4={id:'d4',piece:'Necklace',forWho:'Her',name:'Sapphire pendant for her birthday',kind:'single',recipient:'p1',status:'Idea',rating:4,notes:'Her birthstone. Wants it short enough to sit above a crew neck.',sharedKeys:[],shared:{},
+   rings:[{role:'Necklace',f:{necklaceType:'Solitaire pendant',chainLength:'18 in (princess)',chainStyle:'Cable',chainWidth:'1.0 mm',clasp:'Lobster',pendantSize:'Dainty (under 8 mm)',bail:'Hidden bail',metal:'Yellow gold',karat:'14k',finish:'High polish',stoneType:'Sapphire',stoneColor:'Blue',shape:'Oval',carat:'0.75 ct',origin:'Natural, mined',pSetting:'Bezel'},eng:[],cost:c({center:480,setting:260,band:310})}]};
+  [d1,d3].forEach(x=>x.piece='Ring set');d2.piece='Engagement ring';
+  return {sample:true,people:[her,me],designs:[d1,d2,d3,d4],finds,photos:[],stores:JSON.parse(JSON.stringify(STORES0)),ui:{person:'p1',design:'d1',ring:0,compare:['d1','d2','d3'],diffOnly:false,filter:'All',shop:'stores',open:{band:true}}};
 }
 const STORE_TAGS=['Fully custom','Build your own','Lab diamonds','Natural diamonds','Gemstones','Vintage / estate','Independent makers','Showrooms','Price comparison'];
 const STORES0=[
@@ -77,13 +81,16 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=n=>'$'+Math.round(n||0).toLocaleString('en-US');
 const person=id=>S.people.find(p=>p.id===id);
 const design=id=>S.designs.find(d=>d.id===id);
-function resolve(d,i){const r=d.rings[i];const o={...r.f};d.sharedKeys.forEach(k=>{if(k==='size'&&r.recipient&&r.recipient!==d.recipient)return;o[k]=d.shared[k]});return o}
+function resolve(d,i){const r=d.rings[i];const o={...r.f};d.sharedKeys.forEach(k=>{if(k==='size'&&r.recipient&&r.recipient!==d.recipient)return;o[k]=d.shared[k]});Object.defineProperty(o,'_p',{value:pieceOf(d),enumerable:false});return o}
 function getV(d,i,k){const r=d.rings[i];if(d.kind==='set'&&d.sharedKeys.includes(k)&&!(k==='size'&&r.recipient&&r.recipient!==d.recipient))return d.shared[k]??'';return r.f[k]??''}
 function setV(d,i,k,v){if(d.kind==='set'&&d.sharedKeys.includes(k)&&!(k==='size'&&d.rings[i].recipient&&d.rings[i].recipient!==d.recipient))d.shared[k]=v;else d.rings[i].f[k]=v;save()}
 const ringCost=r=>COSTS.reduce((a,[k])=>a+(+r.cost[k]||0),0);
 const designCost=d=>d.rings.reduce((a,r)=>a+ringCost(r),0);
-const hasStone=f=>f.stoneType&&f.stoneType!=='None (plain band)';
-function summary(f){const p=[];if(hasStone(f)){p.push([f.carat,f.shape,f.stoneType].filter(Boolean).join(' '))}else p.push(f.ringType||'Band');if(f.metal||f.karat)p.push(metalLabel(f));if(f.halo&&f.halo!=='None')p.push(f.halo.toLowerCase());return p.filter(Boolean).join(' · ')}
+const hasStone=f=>!!f.stoneType&&!/^None/.test(f.stoneType);
+const nonRing=f=>!!f._p&&!RING_PIECES.includes(f._p);
+const stoneAmt=f=>f.carat||f.caratTotal||f.gemSize||'';
+const short=x=>String(x||'').split(' (')[0];
+function summary(f){const p=[];if(nonRing(f)){p.push(short(sty(f))||f._p);if(hasStone(f))p.push([stoneAmt(f),f.shape,f.stoneType].filter(Boolean).join(' '));if(f.metal||f.karat)p.push(metalLabel(f));return p.filter(Boolean).join(' · ')}if(hasStone(f)){p.push([f.carat,f.shape,f.stoneType].filter(Boolean).join(' '))}else p.push(f.ringType||'Band');if(f.metal||f.karat)p.push(metalLabel(f));if(f.halo&&f.halo!=='None')p.push(f.halo.toLowerCase());return p.filter(Boolean).join(' · ')}
 function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const el=document.createElement('div');el.setAttribute('role','status');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}
 const iconSVG=(name,sz=18)=>{const i=ICONS[name];if(!i)return'';return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><path d="${i.d}" ${i.s?'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"':'fill="currentColor"'}/></svg>`};
 
@@ -106,11 +113,15 @@ const metalLabel=f=>{const k=f.karat&&!/Not/.test(f.karat)?f.karat:'';if(k&&f.me
 const swatch=m=>{const c=METAL[m];return c?`<i class="sw" style="background:linear-gradient(135deg,${c[0]},${c[1]} 55%,${c[2]})"></i>`:''};
 const MM1={Round:[6.5],Oval:[7.7,5.7],Emerald:[7,5],Princess:[5.5],Cushion:[5.5],Pear:[7.7,5.7],Marquise:[10,5],Radiant:[7,5],Asscher:[5.5],Heart:[6.5]};
 function stoneMM(f){if(!/diamond/i.test(f.stoneType||''))return '';const b=MM1[f.shape];const c=parseFloat(f.carat);if(!b||!c)return '';const k=Math.cbrt(c);return 'About '+b.map(x=>(Math.round(x*k*10)/10).toFixed(1)).join(' × ')+' mm '+(b.length>1?'long and wide':'across')}
-function headline(f){if(hasStone(f))return {big:f.carat||'—',small:[f.shape,f.stoneType].filter(Boolean).join(' · ')};return {big:f.bandWidth||'Band',small:[f.ringType,f.profile].filter(Boolean).join(' · ')}}
-function glyph(d){const n=d.rings.length;const w=22+(n-1)*13+4;let c='';d.rings.forEach((r,i)=>{const m=METAL[resolve(d,i).metal]||['','#b9bfc9','#b9bfc9'];c+=`<circle cx="${13+i*13}" cy="13" r="10" fill="none" stroke="${m[2]}" stroke-width="${/Men/.test(r.f.ringType||'')?2.6:1.7}"/>`});return `<svg class="glyph" width="${w}" height="26" viewBox="0 0 ${w} 26" aria-hidden="true">${c}</svg>`}
+function headline(f){if(nonRing(f)){const big=stoneAmt(f)||short(f.chainLength||f.wristSize||f.hoopSize||f.gauge||f.ankleSize)||f._p;return {big,small:[short(sty(f))||(big===f._p?'':f._p),hasStone(f)?[f.shape,f.stoneType].filter(Boolean).join(' '):''].filter(Boolean).join(' · ')}}if(hasStone(f))return {big:f.carat||'—',small:[f.shape,f.stoneType].filter(Boolean).join(' · ')};return {big:f.bandWidth||'Band',small:[f.ringType,f.profile].filter(Boolean).join(' · ')}}
+function glyph(d){if(!isRing(d)){const m=METAL[resolve(d,0).metal]||['','#b9bfc9','#b9bfc9'];return `<span class="glyph" style="display:grid;place-items:center">${picon(pieceOf(d),30,m[2],1.4)}</span>`}const n=d.rings.length;const w=22+(n-1)*13+4;let c='';d.rings.forEach((r,i)=>{const m=METAL[resolve(d,i).metal]||['','#b9bfc9','#b9bfc9'];c+=`<circle cx="${13+i*13}" cy="13" r="10" fill="none" stroke="${m[2]}" stroke-width="${/Men/.test(r.f.ringType||'')?2.6:1.7}"/>`});return `<svg class="glyph" width="${w}" height="26" viewBox="0 0 ${w} 26" aria-hidden="true">${c}</svg>`}
 function plate(d){const f=resolve(d,0);const h=headline(f);const others=d.rings.slice(1).map(r=>r.role).join(' + ');
  return `${glyph(d)}<div class="carat">${esc(h.big)}</div><div class="cut">${esc(h.small)}</div>${stoneMM(f)?`<div class="mm">${stoneMM(f)}</div>`:''}<div class="metal">${swatch(f.metal)}${esc(metalLabel(f))}</div><div class="also">${others?'with '+esc(others.toLowerCase()):'&nbsp;'}</div>`}
 function describe(f){const b=[];
+ if(nonRing(f)){const lc=x=>String(x||'').toLowerCase();b.push(`${short(sty(f))||f._p}${f.metal||f.karat?' in '+metalLabel(f).replace(/ [A-Z]/g,m=>m.toLowerCase()):''}${f.finish?', '+lc(f.finish):''}.`);
+  if(hasStone(f))b.push(`${[stoneAmt(f),f.stoneColor&&!/Colorless/.test(f.stoneColor)?lc(f.stoneColor):'',lc(f.shape),lc(f.stoneType)].filter(Boolean).join(' ')}${f.pSetting?', '+lc(f.pSetting)+' set':''}.`.replace(/^./,m=>m.toUpperCase()));
+  const g=(PGROUPS[f._p]||[])[0];const ex=g?g.f.slice(1).filter(([k])=>f[k]&&!/^None/.test(f[k])&&(!WHEN[k]||WHEN[k](f))).map(([k,l])=>l+' '+lc(short(f[k]))):[];if(ex.length)b.push(ex.join(', ')+'.');
+  if(f.halo&&f.halo!=='None')b.push(f.halo+'.');return b.join(' ')}
  if(hasStone(f))b.push(`A ${[f.carat,f.stoneColor&&!/Colorless/.test(f.stoneColor)?f.stoneColor.toLowerCase():'',(f.shape||'').toLowerCase(),f.stoneType.toLowerCase()].filter(Boolean).join(' ')}${f.orientation?' set '+f.orientation.toLowerCase():''}${f.settingType?' in a '+f.settingType.toLowerCase()+' setting':''}${f.prongCount&&!/Not/.test(f.prongCount)?' with '+f.prongCount:''}.`);
  else b.push(`A ${(f.ringType||'band').toLowerCase()}.`);
  const band=[f.bandWidth,f.profile&&f.profile.toLowerCase(),f.metal||f.karat?metalLabel(f):''].filter(Boolean);if(band.length)b.push(`${band.join(' ')} band${f.finish?', '+f.finish.toLowerCase():''}.`);
@@ -178,7 +189,7 @@ function view(){const h=(location.hash||'#designs').slice(1);if(h.startsWith('de
 function renderNav(){const v=view();const on=k=>v===k||(k==='designs'&&['designer','brief','meanings','similar'].includes(v));
  $('#nav').innerHTML=NAV.map(([k,l,d])=>`<a href="#${k}" class="${on(k)?'on':''}" ${on(k)?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${l}</a>`).join('')}
 function render(){renderNav();VIEWS[view()]($('#view'))}
-window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#s=')){checkShare();return}closeDD();$('#layer').innerHTML='';render();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#q=')){askPage();return}if(location.hash.startsWith('#s=')){checkShare();return}closeDD();$('#layer').innerHTML='';render();window.scrollTo(0,0)});
 const FRAMED=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 function confirmBox(title,text,ok,fn){const L=$('#layer');L.innerHTML=`<div class="scrim" id="scrim"><div class="panel modal" role="alertdialog" aria-label="${esc(title)}" style="width:min(440px,100%)"><div><h2>${esc(title)}</h2><p class="sub">${esc(text)}</p></div><div class="row" style="justify-content:flex-end"><button class="btn ghost" id="cb-no">Cancel</button><button class="btn gold" id="cb-yes">${esc(ok)}</button></div></div></div>`;
  $('#cb-no').onclick=()=>L.innerHTML='';$('#scrim').onclick=e=>{if(e.target.id==='scrim')L.innerHTML=''};$('#cb-yes').onclick=()=>{L.innerHTML='';fn()};$('#cb-no').focus()}
@@ -186,30 +197,30 @@ function blank(){return {people:[],designs:[],finds:[],photos:[],stores:JSON.par
 $('#data').onchange=e=>{const v=e.target.value;e.target.value='';e.target.dispatchEvent(new Event('dd-sync'));
  if(v==='guide')guideModal(false);
  if(v==='sample')confirmBox('Load the sample data?','This replaces everything here with the three example designs.','Load sample',()=>{const th=S.ui.theme;wipePhotos();S=sample();S.ui.theme=th;save();location.hash='#designs';render();toast('Sample data loaded')});
- if(v==='fresh')confirmBox('Start fresh?','This removes every design, person and saved find so you can enter your own. Download a backup first if you want to keep them.','Start fresh',()=>{const th=S.ui.theme;wipePhotos();S=blank();S.ui.theme=th;save();location.hash='#people';render();toast('All clear. Add who the ring is for.')});
+ if(v==='fresh')confirmBox('Start fresh?','This removes every design, person and saved find so you can enter your own. Download a backup first if you want to keep them.','Start fresh',()=>{const th=S.ui.theme;wipePhotos();S=blank();S.ui.theme=th;save();location.hash='#people';render();toast('All clear. Add who you are designing for.')});
  if(v==='backup'){if(FRAMED){toast('Backups download in the installed app. This preview has downloads turned off.');return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'banded',version:1,exported:new Date().toISOString(),data:{people:S.people,designs:S.designs,finds:S.finds,stores:S.stores,photos:S.photos},images:Object.fromEntries(S.photos.filter(p=>!p.url&&IMG[p.id]).map(p=>[p.id,IMG[p.id]]))},null,2)],{type:'application/json'}));a.download='banded-backup.json';a.click();toast('Backup downloaded')}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'banded',version:1,exported:new Date().toISOString(),data:{people:S.people,designs:S.designs,finds:S.finds,stores:S.stores,photos:S.photos},images:Object.fromEntries(S.photos.filter(p=>!p.url&&IMG[p.id]).map(p=>[p.id,IMG[p.id]]))},null,2)],{type:'application/json'}));a.download='genorae-backup.json';a.click();toast('Backup downloaded')}
  if(v==='restore')$('#restore-file').click();
  if(v.startsWith('theme:')){S.ui.theme=v.slice(6);localSave();dataMenu();toast('Colors: '+THEMES.find(x=>x[0]===S.ui.theme)[1])}
- if(v==='signin')authModal('in');if(v==='signup')authModal('up');if(v==='partner')partnerModal();if(v==='signout'||v==='switch')cloudSignOut()};
+ if(v==='signin')authModal('in');if(v==='signup')authModal('up');if(v==='partner')partnerModal();if(v==='ask')askModal();if(v==='signout'||v==='switch')cloudSignOut()};
 $('#restore-file').onchange=e=>{const file=e.target.files[0];if(!file)return;const fr=new FileReader();fr.onload=()=>{try{const j=JSON.parse(fr.result);const dta=j.data||j;if(!Array.isArray(dta.people)||!Array.isArray(dta.designs))throw 0;
   const b=blank();wipePhotos();S={...b,...dta,ui:{...b.ui,theme:S.ui.theme,person:dta.people[0]?.id||''}};if(!Array.isArray(S.photos))S.photos=[];
-  Object.entries(j.images||{}).forEach(([k,v])=>{if(typeof v==='string'&&v.startsWith('data:image/')){IMG[k]=v;idb.put(k,v)}});save();location.hash='#designs';render();toast('Backup restored')}catch(x){toast('That file is not a Banded backup.')}};fr.readAsText(file);e.target.value=''};
+  Object.entries(j.images||{}).forEach(([k,v])=>{if(typeof v==='string'&&v.startsWith('data:image/')){IMG[k]=v;idb.put(k,v)}});save();location.hash='#designs';render();toast('Backup restored')}catch(x){toast('That file is not a Genorae backup.')}};fr.readAsText(file);e.target.value=''};
 
 
 /* ================= Designs ================= */
-function vDesigns(el){const FL=['All','Sets','Single rings',...O.status];const fl=FL.includes(S.ui.filter)?S.ui.filter:'All';
- const list=S.designs.filter(d=>fl==='All'||d.status===fl||(fl==='Sets'&&d.kind==='set')||(fl==='Single rings'&&d.kind==='single'));
- el.innerHTML=`<div class="head"><div><div class="eyebrow">Ring designs${S.sample?' · sample data':''}</div><h1>The collection</h1><p class="sub">Each card is one ring or a matched set. Open one to keep designing.</p></div>
+function vDesigns(el){const FL=['All',...PIECES.filter(p=>S.designs.some(d=>pieceOf(d)===p)),...O.status];const fl=FL.includes(S.ui.filter)?S.ui.filter:'All';
+ const list=S.designs.filter(d=>fl==='All'||d.status===fl||pieceOf(d)===fl);
+ el.innerHTML=`<div class="head"><div><div class="eyebrow">Designs${S.sample?' · sample data':''}</div><h1>The collection</h1><p class="sub">Each card is one piece or a matched set. Open one to keep designing.</p></div>
  <div class="row hd-actions"><select id="flt" class="filled" style="width:auto" aria-label="Show">${FL.map(f=>`<option value="${f}" ${f===fl?'selected':''}>${f==='All'?'Show all':f}</option>`).join('')}</select><button class="btn" id="new">+ New design</button></div></div>
- <div class="grid">${list.map(d=>{const p=person(d.recipient);const f0=resolve(d,0);return `<article class="panel card" data-id="${d.id}" tabindex="0" role="link" aria-label="${esc(d.name)}">
-  <div class="plate ${coverOf(d)?'photo':''}"><span class="pill kind">${d.kind==='set'?'Set of '+d.rings.length:'Single ring'}</span><span class="pill stat st-${esc(d.status)}"><i></i>${esc(d.status)}</span>${coverOf(d)?ph(coverOf(d)):plate(d)}</div>
+ ${askBanner()}<div class="grid">${list.map(d=>{const p=person(d.recipient);const f0=resolve(d,0);return `<article class="panel card" data-id="${d.id}" tabindex="0" role="link" aria-label="${esc(d.name)}">
+  <div class="plate ${coverOf(d)?'photo':''}"><span class="pill kind">${esc(kindLabel(d))}</span><span class="pill stat st-${esc(d.status)}"><i></i>${esc(d.status)}</span>${coverOf(d)?ph(coverOf(d)):plate(d)}</div>
   <div class="body"><div class="name">${esc(d.name)}</div>${coverOf(d)?`<div class="specs">${esc(summary(f0))}</div>`:''}
   <div class="foot"><span class="muted" style="font-size:12.5px">For ${esc(forNames(d))}</span><span class="price mono">${money(designCost(d))}</span></div></div></article>`}).join('')}</div>
- ${list.length?'':`<div class="panel" style="padding:48px 24px;text-align:center"><h2>${S.designs.length?'Nothing in this view':'Start your first design'}</h2><p class="sub" style="margin:8px auto 0">${S.designs.length?'No designs match. Choose “Show all” to see everything.':'Add who it\'s for under People, then create a single ring or a matched set.'}</p></div>`}`;
+ ${list.length?'':`<div class="panel" style="padding:48px 24px;text-align:center"><h2>${S.designs.length?'Nothing in this view':'Start your first design'}</h2><p class="sub" style="margin:8px auto 0">${S.designs.length?'No designs match. Choose “Show all” to see everything.':'Add who it\'s for under People, then create your first piece.'}</p></div>`}`;
  $('#flt').onchange=e=>{S.ui.filter=e.target.value;save();render()};
  el.querySelectorAll('.card').forEach(c=>{c.onclick=()=>location.hash='#design-'+c.dataset.id;c.onkeydown=e=>{if(e.key==='Enter')location.hash='#design-'+c.dataset.id}});
- $('#new').onclick=newModal;}
+ $('#new').onclick=()=>newModal();}
 
 const SETS={'Engagement ring + wedding band':['Engagement ring','Wedding band'],'Engagement ring + two bands (sandwich)':['Engagement ring','Wedding band','Wedding band'],'Bridal set + partner band':['Engagement ring','Wedding band','Partner band'],'Wedding band + eternity band':['Wedding band','Eternity band'],'Matching pair of bands':['Wedding band','Partner band']};
 const TEMPLATES={'Blank':{},'Classic solitaire':{style:'Solitaire',stoneType:'Natural diamond',stoneColor:'Colorless',shape:'Round',carat:'1.00 ct',settingType:'Prong',prongCount:'6 prongs',prongStyle:'Round',headHeight:'Medium',halo:'None',accentCoverage:'None',bandWidth:'2.0 mm',metal:'Platinum',karat:'Platinum 950'},'Halo':{style:'Halo',stoneType:'Lab diamond',stoneColor:'Colorless',shape:'Cushion',carat:'1.50 ct',settingType:'Prong',prongCount:'4 prongs',halo:'Single halo',accentStone:'Lab diamond',accentSetting:'Micro-pavé',accentCoverage:'Half way',bandWidth:'1.8 mm',metal:'White gold',karat:'14k'},'Three-stone':{style:'Three-stone',stoneType:'Natural diamond',shape:'Oval',carat:'1.25 ct',sideStones:'Two pears',settingType:'Prong',prongCount:'4 prongs',bandWidth:'2.0 mm',metal:'Yellow gold',karat:'18k'},'Vintage':{style:'Vintage / estate',stoneType:'Natural diamond',shape:'Old mine',carat:'1.00 ct',edge:'Milgrain',gallery:'Filigree',halo:'Single halo',accentCoverage:'Half way',metal:'Yellow gold',karat:'18k',bandWidth:'1.8 mm'},'Simple band':{style:'Plain band',stoneType:'None (plain band)',bandWidth:'4.0 mm',profile:'Half-round',fit:'Comfort fit',metal:'Yellow gold',karat:'14k'}};
@@ -273,7 +284,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(HELPK===k){HELPK='';return}HELPK=k;b.classList.add('on');b.setAttribute('aria-expanded','true');b.closest('.f').insertAdjacentHTML('beforeend',helpTile(k))},true);
 function guideSeen(){try{return localStorage.getItem('banded-guide')==='1'}catch(e){return !!window.__guide}}
 function guideDone(){window.__guide=true;try{localStorage.setItem('banded-guide','1')}catch(e){}}
-function guideModal(toNew){const first=!guideSeen();const L=$('#layer');let step=0;
+function guideModal(toNew,piece,after){const first=!guideSeen();const L=$('#layer');let step=0;
  const lb=(t,x,y,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'start'}" class="g-lb">${t}</text>`;
  const terms=a=>`<ul class="gs">${a.map(([t,x])=>`<li><b>${t}</b><span>${x}</span></li>`).join('')}</ul>`;
  const cost=n=>`<span class="g-cost" aria-label="Relative cost ${n} of 5">${[1,2,3,4,5].map(j=>`<i class="${j<=n?'on':''}"></i>`).join('')}</span>`;
@@ -286,7 +297,7 @@ function guideModal(toNew){const first=!guideSeen();const L=$('#layer');let step
  const dots=(xs,y,r)=>xs.map(x=>`<circle cx="${x}" cy="${y}" r="${r}" class="g-dt"/>`).join('');
  const gem=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" class="g-st"/><circle cx="${x}" cy="${y}" r="${(r*.5).toFixed(1)}" class="g-fc"/>`;
  const ringDots=(n,R,r)=>Array.from({length:n},(_,j)=>{const a=j/n*Math.PI*2;return `<circle cx="${(30+R*Math.cos(a)).toFixed(1)}" cy="${(30+R*Math.sin(a)).toFixed(1)}" r="${r}" class="g-dt"/>`}).join('');
- const pages=[
+ const ring=[
   ['The parts of a ring','Seen from the side. These are the words a jeweler will use.',
    `<svg viewBox="36 24 270 276" class="g-svg" role="img" aria-label="Side view of a ring with its parts labelled">
     <circle cx="160" cy="190" r="74" class="g-ln"/><circle cx="160" cy="190" r="63" class="g-ln"/>
@@ -323,53 +334,131 @@ function guideModal(toNew){const first=!guideSeen();const L=$('#layer');let step
    +`<div class="help">If you are guessing a ring size, guess slightly large. Making a ring smaller is easier than making it bigger.</div>`],
   ['What you will choose','A design is built in sections, top to bottom. Nothing is required, so skip anything you are not sure about yet.',
    terms([['Fit & band','Ring size, width and the shape of the band.'],['Metal','Color, purity and finish.'],['Center stone','The gem, its shape and size, and its quality grades.'],['Setting & head','How the stone is held and how high it sits.'],['Accent stones','A halo, side stones or stones along the band.'],['Hidden details','Stones and surprises only the wearer sees.'],['Engravings','Words, dates and symbols.'],['Cost & sourcing','The price breakdown, where to buy and how long it takes.']])+
-   `<div class="help">Tap the <span class="info" aria-hidden="true" style="margin:0 3px;cursor:default;display:inline-grid;vertical-align:-3px">i</span> beside any field for a short explanation. This guide is always under Menu at the top.</div>`]];
- const close=()=>{guideDone();L.innerHTML='';if(toNew)newModal()};
+   `<div class="help">Tap the <span class="info" aria-hidden="true" style="margin:0 3px;cursor:default;display:inline-grid;vertical-align:-3px">i</span> beside any field for a short explanation. This guide is always under Settings at the top, with a guide for every kind of jewelry.</div>`]];
+ /* ---- other jewelry ---- */
+ const el=(cx,cy,rx,ry,c='g-ln')=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" class="${c}"/>`;
+ const ci=(cx,cy,r,c='g-ln')=>`<circle cx="${cx}" cy="${cy}" r="${r}" class="${c}"/>`;
+ const ln=(d,c='g-ln')=>`<path d="${d}" class="${c}"/>`;
+ const seq=(n,fn)=>Array.from({length:n},(_,j)=>fn(j)).join('');
+ const eDots=(n,rx,ry,r,c='g-dt')=>seq(n,j=>{const a=j/n*Math.PI*2;return ci((30+rx*Math.cos(a)).toFixed(1),(30+ry*Math.sin(a)).toFixed(1),r,c)});
+ const plated=['Solid, filled or plated','How much gold is really in the piece. This changes the price and how long it lasts more than the color does.',
+  rows([['Solid gold',5,'Gold alloy all the way through. Lasts for generations and can be repaired and polished.'],['Gold filled',3,'A thick layer of gold bonded over brass, at least 5% of the weight. Lasts years with care.'],['Gold vermeil',2,'A layer of gold over sterling silver. Good value, but the gold wears thin with daily use.'],['Gold plated',1,'A very thin layer of gold over a base metal. It wears off and cannot be repaired well.'],['Sterling silver',1,'92.5% silver. Affordable and bright, but it tarnishes and needs polishing.']])+
+  `<div class="help">For a piece worn every day, solid 14k gold or platinum is the safe choice. Hollow pieces are lighter and cheaper than solid ones of the same size, but they dent more easily.</div>`];
+ const ask=(what)=>['Before you buy','Questions worth asking before you order. You can record the answers under Cost & sourcing in each design.',
+  terms([['Is it solid, filled or plated?','Ask for the metal and the karat in writing.'],['Are the stones certified?','Larger diamonds should come with a report from a lab such as GIA or IGI. Small accent stones usually do not.'],['What is the return policy?','How many days, and is it a refund or only an exchange? Custom and engraved pieces often cannot be returned.'],['Can it be adjusted later?',what],['What does the warranty cover?','Ask about broken clasps, lost stones and polishing.'],['How long will it take?','Made to order pieces often take a few weeks.']])];
+ const cable=seq(6,j=>el(5+j*10,30,j%2?4:6.5,j%2?1.6:4));
+ const chains=tiles([['Cable',cable,'Plain oval links. The classic all-rounder.'],['Rolo',seq(6,j=>j%2?el(5+j*10,30,3.5,1.6):ci(5+j*10,30,6)),'Round links. A little bolder than cable.'],['Box',seq(6,j=>`<rect x="${1+j*10}" y="25.5" width="8" height="9" class="g-ln"/>`),'Square links. Strong, and good for pendants.'],['Curb',seq(6,j=>`<ellipse cx="${5+j*10}" cy="30" rx="7" ry="4" transform="rotate(-28 ${5+j*10} 30)" class="g-ln"/>`),'Flat, twisted links that lie smooth. Popular for men.'],['Figaro',el(4,30,3.2,2.6)+el(11,30,3.2,2.6)+el(18,30,3.2,2.6)+el(31,30,9,3.6)+el(44,30,3.2,2.6)+el(51,30,3.2,2.6)+el(58,30,3.2,2.6),'Three short links, then one long one.'],['Rope','<rect x="1" y="25" width="58" height="10" rx="5" class="g-ln"/>'+seq(8,j=>ln(`M${4+j*7} 35Q${7+j*7} 30 ${10+j*7} 25`,'g-fc')),'Twisted strands. Strong and catches the light.'],['Wheat',seq(7,j=>ln(`M${2+j*8} 24L${8+j*8} 30L${2+j*8} 36`)),'Braided links. Strong and smooth.'],['Snake','<rect x="1" y="26.5" width="58" height="7" rx="3.5" class="g-ln"/>'+seq(13,j=>ln(`M${6+j*4} 26.5V33.5`,'g-fc')),'A smooth tube. Sleek, but it can kink.'],['Paperclip',seq(3,j=>`<rect x="${1+j*20}" y="25.5" width="18" height="9" rx="4.5" class="g-ln"/>`)+ln('M17 30H23M37 30H43','g-ln'),'Long open links. Modern and light.'],['Herringbone','<rect x="1" y="24" width="58" height="12" rx="1.5" class="g-ln"/>'+seq(9,j=>ln(`M${4+j*6} 24L${8+j*6} 30L${4+j*6} 36`,'g-fc')),'Flat and liquid looking. Kinks easily, so store it flat.']]);
+ const necklace=[
+  ['Necklace lengths','Where each standard length sits on most women. Men usually wear 20 to 24 inches.',
+   `<svg viewBox="20 0 260 236" class="g-svg nk" role="img" aria-label="Necklace lengths shown on a neckline">
+    <path d="M122 0C120 30 128 46 136 52L134 84Q112 98 62 106Q38 110 32 136V236M178 0C180 30 172 46 164 52L166 84Q188 98 238 106Q262 110 268 136V236" class="g-ln"/>
+    ${[98,114,134,164,216].map(L=>{const c=84+(L-84)/.75,w=10+(L-84)*.5;return ln(`M134 84C${(150-w).toFixed(0)} ${c.toFixed(0)} ${(150+w).toFixed(0)} ${c.toFixed(0)} 166 84`,'g-ld')}).join('')}
+    ${[98,114,134,164,216].map((L,j)=>ci(150,L,7,'g-mk')+`<text x="150" y="${L+3.8}" text-anchor="middle" class="g-mt">${j+1}</text>`).join('')}</svg>`,
+   terms([['1 · Collar, 14 in','Sits high around the neck.'],['2 · Choker, 16 in','Rests at the base of the neck.'],['3 · Princess, 18 in','On the collarbone. The most common length and the best for a pendant.'],['4 · Matinee, 20 to 24 in','Between the collarbone and the bust.'],['5 · Opera, 28 to 36 in','Long, at or below the bust. Can be doubled.']])+
+   `<div class="help">Not sure of the length? Measure a necklace they already wear, laid flat from end to end. An adjustable chain covers two lengths.</div>`],
+  ['Chain styles','The pattern of the links. It changes the look, the strength and how easily it tangles.',chains,
+   `<div class="help">For a pendant, choose cable, box or wheat. Chains thinner than about 1 mm are delicate and can snap under a heavy pendant.</div>`],
+  ['Necklace types','The most common builds and the words a jeweler will use.',
+   terms([['Pendant','A charm or stone that hangs from the chain.'],['Solitaire pendant','One stone on a fine chain. The necklace version of a solitaire ring.'],['Station','Stones or beads spaced evenly along the chain.'],['Tennis or rivière','A full line of matched stones all the way around.'],['Lariat or Y necklace','A long drop at the front, with no pendant.'],['Locket','Opens to hold a photo or a note.'],['Bail','The small loop that connects a pendant to the chain.']])],
+  ['Clasps','How it fastens. Worth choosing with care on anything valuable.',
+   terms([['Lobster','A spring-loaded hook. The most secure everyday clasp.'],['Spring ring','A small round ring with a spring. Common on fine chains, a little fiddly.'],['Box clasp','A tab that clicks into a box. Used on tennis necklaces and bracelets, often with a safety catch.'],['Toggle','A bar through a ring. Easy to put on and part of the design.'],['Magnetic','The easiest to fasten, but the least secure.']])],
+ ];
+ const bracelet=[
+  ['Bracelet types','The main styles, and how each one goes on.',
+   tiles([['Tennis',el(30,30,24,14)+eDots(18,24,14,2.3),'A flexible line of matched stones.'],['Bangle',el(30,30,25,15)+el(30,30,21,11.5),'A rigid circle that slides over the hand.'],['Cuff',ln('M22 43C-2 40 0 18 30 17C60 18 62 40 38 43')+ln('M24 39.5C8 37 8 22 30 21C52 22 52 37 36 39.5'),'Rigid with an opening. Slips on from the side.'],['Chain',seq(14,j=>{const a=j/14*Math.PI*2;return `<ellipse cx="${(30+24*Math.cos(a)).toFixed(1)}" cy="${(30+14*Math.sin(a)).toFixed(1)}" rx="4.6" ry="2.4" transform="rotate(${(a*180/Math.PI+90).toFixed(0)} ${(30+24*Math.cos(a)).toFixed(1)} ${(30+14*Math.sin(a)).toFixed(1)})" class="g-ln"/>`}),'Links, from dainty to chunky.'],['Charm',el(30,26,24,13)+ln('M14 36V42M30 39V46M46 36V42')+ci(14,44.5,2.5,'g-dt')+ci(30,48.5,2.5,'g-dt')+ci(46,44.5,2.5,'g-dt'),'A chain that carries charms you add over time.'],['Bolo',el(30,26,23,13)+ci(30,39,3.2,'g-st')+ln('M28 42L24 54M32 42L36 54')+ci(24,55,1.6,'g-dt')+ci(36,55,1.6,'g-dt'),'A sliding bead adjusts it to any wrist.'],['Beaded',eDots(14,23,13.5,4,'g-st'),'Beads or pearls on a strand.'],['Link',seq(8,j=>{const a=j/8*Math.PI*2;const x=(30+23*Math.cos(a)).toFixed(1),y=(30+14*Math.sin(a)).toFixed(1);return `<rect x="${(x-6).toFixed(1)}" y="${(y-3.5).toFixed(1)}" width="12" height="7" rx="3.5" transform="rotate(${(a*180/Math.PI+90).toFixed(0)} ${x} ${y})" class="g-ln"/>`}),'Larger, heavier links. A bold look.']])],
+  ['Finding the size','Measure the wrist, then add room for how it should sit.',
+   terms([['1. Measure the wrist','Wrap a soft tape, or a strip of paper, just above the wrist bone. Note the number.'],['2. Add room','Add a quarter to half an inch for a snug fit, three quarters for comfortable, and about one inch for loose.'],['Typical sizes','Most women wear about 7 inches and most men about 8.'],['Bangles are different','A bangle has to pass over the hand. Tuck the thumb in and measure around the widest part of the hand.']])+
+   `<div class="help">Enter the wrist measurement in the design and choose the fit. The jeweler adds the extra length.</div>`],
+  ['Clasps and safety','A bracelet takes more knocks than any other piece.',
+   terms([['Box clasp','Standard on tennis bracelets. Look for one with a safety catch.'],['Figure-eight safety catch','A small wire loop that snaps over the clasp as a backup.'],['Safety chain','A short chain that keeps the bracelet on the wrist if the clasp opens.'],['Lobster','The usual choice for chain and charm bracelets.']])],
+ ];
+ const drop=(x,y1,y2)=>ln(`M${x} ${y1}V${y2}`);
+ const earrings=[
+  ['Earring types','The main styles, from closest to the ear to the longest.',
+   tiles([['Studs',gem(30,30,10),'One stone or shape that sits on the lobe.'],['Hoops',ci(30,33,19)+ln('M30 14V9'),'A full circle through the ear, small to large.'],['Huggies',ci(30,30,11)+ci(30,30,7),'Small, thick hoops that hug the lobe.'],['Drops',ci(30,10,3,'g-dt')+drop(30,13,24)+`<path d="M30 24C36 34 39 39 39 43A9 9 0 0 1 21 43C21 39 24 34 30 24Z" class="g-st"/>`,'A piece that hangs just below the lobe and stays still.'],['Dangles',ci(30,8,3,'g-dt')+drop(30,11,19)+ci(30,23,4,'g-st')+drop(30,27,36)+ci(30,43,7,'g-st'),'Longer, and they swing as you move.'],['Chandeliers',ci(30,8,3,'g-dt')+ln('M30 11V16M12 34Q30 4 48 34')+ln('M12 34V42M21 28V46M30 24V52M39 28V46M48 34V42')+ci(12,44,2,'g-dt')+ci(21,48,2,'g-dt')+ci(30,54,2,'g-dt')+ci(39,48,2,'g-dt')+ci(48,44,2,'g-dt'),'Tiered and dramatic. For evenings.'],['Climbers',ln('M18 50Q22 26 44 10','g-fc')+ci(18,50,5.5,'g-st')+ci(22,38,4.5,'g-st')+ci(29,26,3.6,'g-st')+ci(37,16,2.8,'g-st')+ci(44,10,2,'g-st'),'A row that follows the edge of the ear upward.'],['Jackets',gem(30,20,8)+ln('M14 30Q30 52 46 30','g-fc')+ci(14,32,3,'g-dt')+ci(20,40,3,'g-dt')+ci(30,44,3,'g-dt')+ci(40,40,3,'g-dt')+ci(46,32,3,'g-dt'),'A frame that sits behind a stud and peeks out below.'],['Threaders',ln('M24 8V44Q30 52 36 44V22')+ln('M21 8H27'),'A fine chain that threads through the ear.']])],
+  ['Earring backs','What holds the earring in. The right back is what stops you losing one.',
+   terms([['Push back','A small clutch that slides on. The standard, and the easiest to lose.'],['Screw back','The back twists onto a threaded post. Secure, and the usual choice for diamond studs.'],['Locking back','Clicks onto a notched post and releases with a squeeze. The most secure for valuable studs.'],['Lever back','A hinged wire that closes behind the lobe. Common on drops.'],['French hook','An open curved wire. Simple and light, but it can slip out.'],['Flat back','A flat disc behind the ear with the front pushed in. Comfortable to sleep in.']])],
+  ['Size and weight','The numbers that matter when comparing pairs.',
+   terms([['Total weight','Studs are usually sold by total carat weight for the pair. A 1 carat total pair is two half carat stones.'],['Hoop size','Measured across the outside. 10 to 15 mm hugs the lobe, 20 to 30 mm is a classic hoop, and 40 mm and over is a statement.'],['Weight','Heavy earrings pull on the lobe and can stretch it over time. Hollow hoops are lighter than solid ones.']])+
+   `<div class="help"><b>Sensitive ears?</b> Nickel causes most reactions. Choose solid 14k gold or higher, platinum, titanium or niobium, and avoid plated posts.</div>`],
+ ];
+ const post=(d)=>gem(30,14,7)+ln(d);
+ const nose=[
+  ['Nose ring types','The shape of the part that goes through the piercing decides how it stays in.',
+   tiles([['Nose bone',post('M30 21V44')+ci(30,46.5,2.6),'A straight post with a tiny ball on the end.'],['L-shape',post('M30 21V40H46'),'A post with a right-angle bend. Easy to put in.'],['Nose screw',post('M30 21V36C30 48 46 48 44 38'),'A curled post that twists in and stays put.'],['Flat back',post('M30 21V44')+ln('M22 45H38','g-ln g-pr'),'A flat disc inside the nose. The most comfortable.'],['Seamless hoop',ln('M33.5 12.3A18 18 0 1 0 38 14'),'A plain ring with a tiny gap that bends closed.'],['Clicker',ci(30,30,18)+ln('M16 18.5A18 18 0 0 1 44 18.5','g-ln g-pr'),'A hinged ring that clicks shut. Easy to change.'],['Captive bead',ln('M35 12.7A18 18 0 1 1 25 12.7')+ci(30,12,4.5,'g-st'),'A ring held closed by a small bead.'],['Septum horseshoe',ln('M17 14A18 18 0 1 0 43 14')+ci(17,14,3.4,'g-st')+ci(43,14,3.4,'g-st'),'An open curve with a ball on each end.']])],
+  ['Gauge and size','Three numbers make a nose ring fit. A piercer can confirm all three.',
+   terms([['Gauge','How thick the post is. A higher number is thinner. Nostril piercings are usually 20 or 18 gauge, and a septum is usually 16.'],['Hoop diameter','Measured across the inside. 8 mm is the most common for a nostril. Smaller sits snug and larger hangs lower.'],['Post length','About 6 to 7 mm suits most nostrils.'],['Stone size','1.5 to 2 mm is subtle. 3 mm and up is easy to notice.']])+
+   `<div class="help">If you can, read the size from a ring they already wear, or ask the piercer who did it.</div>`],
+  ['Safe metals','A piercing is in contact with skin all day, so the metal matters more here than anywhere else.',
+   rows([['Solid 14k or 18k gold',4,'Safe when it is solid and nickel free. Not plated.'],['Platinum',5,'Very safe and very durable.'],['Implant grade titanium',2,'What piercers use for new piercings. Light and nickel free.'],['Niobium',2,'Similar to titanium and safe for sensitive skin.'],['Surgical steel',1,'Common and cheap, but it contains some nickel.'],['Sterling silver',1,'Not recommended in the nose. It tarnishes and can mark the skin.']])+
+   `<div class="help">Wait until a piercing has fully healed before changing the jewelry. A nostril usually takes four to six months and a septum two to three.</div>`],
+ ];
+ const anklet=[
+  ['Anklet basics','An anklet is built like a bracelet but takes harder wear.',
+   terms([['Size','Measure the ankle just above the bone and add half an inch to an inch. Most are 9 to 10 inches.'],['Fit','It should move freely but not slip over the heel.'],['Chain','Choose a sturdier chain than you would for a necklace. Cable, rope and figaro hold up well.'],['Clasp','A lobster clasp with a short extender chain is the most practical.'],['Charms and stones','Keep them small and low so they do not catch on shoes or hems.']])],
+  ['Chain styles','The pattern of the links.',chains],
+ ];
+ const BOOKS={'Rings':ring,'Necklaces':[...necklace,ring[4],plated,ring[5],ask('Chains can be shortened or lengthened, and most clasps can be replaced.')],'Bracelets':[...bracelet,ring[4],plated,ring[5],ask('Chain and tennis bracelets can have links added or removed. Bangles and cuffs usually cannot be resized.')],'Earrings':[...earrings,ring[4],plated,ring[2],ring[5],ask('Backs can be swapped for a more secure type, and posts can be changed.')],'Nose rings':[...nose,ask('A nose ring cannot be resized, so check gauge, diameter and post length before ordering.')],'Anklets':[...anklet,ring[4],plated,ask('Chains can be shortened, or lengthened with an extender.')]};
+ const BOOK_FOR={'Necklace':'Necklaces','Bracelet':'Bracelets','Earrings':'Earrings','Nose ring':'Nose rings','Anklet':'Anklets'};
+ let book=BOOK_FOR[piece]||'Rings';let pages=BOOKS[book];
+ const close=()=>{guideDone();L.innerHTML='';if(after)after();else if(toNew)newModal()};
  const draw=()=>{const [t,s,...body]=pages[step];const last=step===pages.length-1;
-  L.innerHTML=`<div class="scrim" id="scrim"><div class="panel modal guide" role="dialog" aria-label="Ring guide"><div><div class="row" style="justify-content:space-between;flex-wrap:nowrap;min-height:30px"><div class="eyebrow">Ring guide · ${step+1} of ${pages.length}</div><button type="button" class="btn sm" id="g-skip">${toNew?'Skip guide':'Close'}</button></div><h2 style="font-size:30px;margin-top:6px">${t}</h2><p class="sub" style="margin-top:6px">${s}</p></div>
+  L.innerHTML=`<div class="scrim" id="scrim"><div class="panel modal guide" role="dialog" aria-label="Jewelry guide"><div><div class="row" style="justify-content:space-between;flex-wrap:nowrap;min-height:30px"><div class="eyebrow" style="white-space:nowrap">${book} · ${step+1} of ${pages.length}</div><button type="button" class="btn sm" id="g-skip">${toNew&&!after?'Skip guide':'Close'}</button></div><h2 style="font-size:30px;margin-top:6px">${t}</h2><p class="sub" style="margin-top:6px">${s}</p></div>
    ${body.join('')}
-   ${false?'':`<div class="f"><label for="g-jump">Jump to</label><select id="g-jump" class="filled">${pages.map((p,j)=>`<option value="${j}" ${j===step?'selected':''}>${j+1}. ${p[0]}</option>`).join('')}</select></div>`}
-   <div class="row g-nav"><span style="flex:1"></span>${step?'<button type="button" class="btn" id="g-back">Back</button>':''}<button type="button" class="btn gold" id="g-next">${last?(toNew?'Start designing':'Done'):'Next'}</button></div></div></div>`;
+   ${false?'':`<div class="form2 g-pick"><div class="f"><label for="g-book">Guide for</label><select id="g-book" class="filled">${Object.keys(BOOKS).map(b=>`<option ${b===book?'selected':''}>${b}</option>`).join('')}</select></div><div class="f"><label for="g-jump">Jump to</label><select id="g-jump" class="filled">${pages.map((p,j)=>`<option value="${j}" ${j===step?'selected':''}>${j+1}. ${p[0]}</option>`).join('')}</select></div></div>`}
+   <div class="row g-nav"><span style="flex:1"></span>${step?'<button type="button" class="btn" id="g-back">Back</button>':''}<button type="button" class="btn gold" id="g-next">${last?(toNew&&!after?'Start designing':'Done'):'Next'}</button></div></div></div>`;
   const sk=$('#g-skip');if(sk)sk.onclick=close;const bk=$('#g-back');if(bk)bk.onclick=()=>{step--;draw()};
-  const jp=$('#g-jump');if(jp)jp.onchange=()=>{step=+jp.value;draw()};
+  const jp=$('#g-jump');if(jp)jp.onchange=()=>{step=+jp.value;draw()};const bk2=$('#g-book');if(bk2)bk2.onchange=()=>{book=bk2.value;pages=BOOKS[book];step=0;draw()};
   $('#g-next').onclick=()=>{if(last)close();else{step++;draw()}};
-  $('#scrim').onclick=e=>{if(e.target.id==='scrim'){guideDone();L.innerHTML=''}};
+  $('#scrim').onclick=e=>{if(e.target.id==='scrim'){guideDone();L.innerHTML='';if(after)after()}};
   L.querySelector('.modal').scrollTop=0};
  draw()}
-const BAND_TYPES=['Men\'s wedding band','Wedding band','Anniversary band','Eternity band'];const BAND_TPL=['Blank','Simple band'];
-const isMale=id=>(person(id)||{}).sex==='Male';
-function newModal(){if(!S.people.some(x=>x.size)){toast(S.people.length?'Add a ring size under People first.':'Add who the ring is for under People first.');location.hash='#people';return}if(!guideSeen()){guideModal(true);return}let kind='single';const L=$('#layer');
- L.innerHTML=`<div class="scrim" id="scrim"><form class="panel modal" id="nf"><div><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="eyebrow">New design</div><button type="button" class="btn ghost sm" id="n-guide" style="padding:0">Ring guide</button></div><h2 style="font-size:30px">What are you designing?</h2></div>
- <div class="choice"><button type="button" data-k="single" class="on"><b>One ring</b><span>An engagement ring, band or anniversary ring on its own.</span></button><button type="button" data-k="set"><b>A set</b><span>Rings designed together. Choose which details they share.</span></button></div>
- <div class="f"><label for="n-person">Who is it for <span class="hint">size fills in automatically</span></label><select id="n-person">${S.people.filter(p=>p.size).map(p=>`<option value="${p.id}">${esc(p.name)} · size ${p.size}</option>`).join('')}</select></div>
+const BAND_TYPES=['Men\'s wedding band','Wedding band','Anniversary band','Eternity band'];const BAND_TPL=['Blank','Simple band'];const MALE_RINGS=[...BAND_TYPES,'Signet ring','Stacking ring','Birthstone ring'];
+const sexOf=id=>{const p=person(id)||{};return p.sex||(/^(Husband|Groom|Fiancé)$/.test(p.relation||'')?'Male':/^(Wife|Bride|Fiancée)$/.test(p.relation||'')?'Female':'')};const isMale=id=>sexOf(id)==='Male';
+function newModal(pre){if(!S.people.length){toast('Add who it is for under People first.');location.hash='#people';return}if(!guideSeen()){guideModal(true);return}pre=pre||{};let piece=PIECES.includes(pre.piece)?pre.piece:'Engagement ring';const L=$('#layer');
+ L.innerHTML=`<div class="scrim" id="scrim"><form class="panel modal" id="nf"><div><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="eyebrow">New design</div><button type="button" class="btn ghost sm" id="n-guide" style="padding:0">Guide</button></div><h2 style="font-size:30px">What are you designing?</h2></div>
+ <div class="pieces" role="radiogroup" aria-label="Jewelry type">${PIECES.map(p=>`<button type="button" role="radio" data-p="${p}" aria-checked="false">${picon(p,26)}<b>${p}</b></button>`).join('')}</div>
+ <div class="f"><label for="n-person">Who is it for</label><select id="n-person">${S.people.map(p=>`<option value="${p.id}" ${p.id===pre.person?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+ <div class="f"><label for="n-who"><span>Designed</span><span class="hint">sets which choices are offered</span></label><select id="n-who" class="filled"><option value="Her">For her</option><option value="Him">For him</option></select></div>
  <div class="f" id="n-setw" hidden><label for="n-set">Set includes</label><select id="n-set">${Object.keys(SETS).map(s=>`<option>${s}</option>`).join('')}</select></div>
- <div class="f" id="n-typew"><label for="n-type">Ring type</label><select id="n-type">${O.ringType.map(s=>`<option>${s}</option>`).join('')}</select></div>
- <div class="f"><label for="n-tpl">Start from</label><select id="n-tpl">${Object.keys(TEMPLATES).map(s=>`<option>${s}</option>`).join('')}</select></div>
+ <div class="f" id="n-typew" hidden><label for="n-type">Ring type</label><select id="n-type"></select></div>
+ <div class="f" id="n-tplw"><label for="n-tpl">Start from</label><select id="n-tpl"></select></div>
+ <p class="err" id="n-err" hidden></p>
  <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="n-cancel">Cancel</button><button class="btn gold">Create design</button></div></form></div>`;
- L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;L.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x===b));$('#n-setw').hidden=kind!=='set';$('#n-typew').hidden=kind==='set'});
- const fit=()=>{const m=isMale($('#n-person').value);const set=(el,list)=>{el.innerHTML=list.map(x=>`<option>${esc(x)}</option>`).join('');el.dispatchEvent(new Event('dd-sync'))};
-  set($('#n-type'),m?BAND_TYPES:O.ringType);set($('#n-tpl'),Object.keys(TEMPLATES).filter(k=>!m||BAND_TPL.includes(k)));
-  L.querySelector('.choice').hidden=m;if(m){kind='single';L.querySelectorAll('.choice [data-k]').forEach(x=>x.classList.toggle('on',x.dataset.k==='single'));$('#n-setw').hidden=true;$('#n-typew').hidden=false}};
- $('#n-person').onchange=fit;fit();
- $('#n-cancel').onclick=()=>L.innerHTML='';$('#n-guide').onclick=()=>guideModal(true);$('#scrim').onclick=e=>{if(e.target.id==='scrim')L.innerHTML=''};
- $('#nf').onsubmit=e=>{e.preventDefault();const pid=$('#n-person').value;const p=person(pid);const tpl=TEMPLATES[$('#n-tpl').value];const roles=kind==='set'?SETS[$('#n-set').value]:[$('#n-type').value];
-  const me=S.people.find(x=>x.id!==pid);
-  const blankCost=()=>({center:'',setting:'',accents:'',band:'',engraving:'',other:''});
-  const rings=roles.map((role,i)=>{const his=role==='Partner band';const f=i===0&&role==='Engagement ring'?{...tpl}:(tpl.metal?{metal:tpl.metal,karat:tpl.karat}:{});
-   f.ringType=his?'Wedding band':role==='Eternity band'?'Eternity band':role==='Engagement ring'?'Engagement ring':role==='Wedding band'?'Wedding band':role;
-   if(role!=='Engagement ring'){f.stoneType=f.stoneType||'None (plain band)';f.bandWidth=his||(kind==='single'&&isMale(pid))?'6.0 mm':'2.0 mm'}
-   f.size=his&&me?me.size:p.size;return {role,recipient:his&&me?me.id:undefined,f,eng:[],cost:blankCost()}});
-  const d={id:'d'+uid(),name:kind==='set'?'New set for '+p.name:'New '+roles[0].toLowerCase(),kind,recipient:pid,status:'Idea',rating:0,notes:'',sharedKeys:kind==='set'?['metal','karat','finish','size']:[],shared:{},rings};
-  if(kind==='set'){d.sharedKeys.forEach(k=>{d.shared[k]=k==='size'?p.size:(tpl[k]||'')})}
-  S.designs.push(d);S.ui.ring=0;save();L.innerHTML='';location.hash='#design-'+d.id;toast(`Size ${p.size} filled in from ${p.name}'s profile`)};}
+ const set=(el,list)=>{el.innerHTML=list.map(x=>`<option>${esc(x)}</option>`).join('');el.dispatchEvent(new Event('dd-sync'))};
+ const him=()=>$('#n-who').value==='Him';
+ const fit=()=>{const m=him();const hide=m?['Engagement ring','Ring set']:[];if(hide.includes(piece))piece='Wedding band';
+  L.querySelectorAll('[data-p]').forEach(b=>{b.hidden=hide.includes(b.dataset.p);const on=b.dataset.p===piece;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
+  $('#n-setw').hidden=piece!=='Ring set';const tw=piece==='Wedding band'||piece==='Other ring';$('#n-typew').hidden=!tw;
+  if(tw)set($('#n-type'),piece==='Wedding band'?(m?BAND_TYPES:['Wedding band','Eternity band','Anniversary band']):(m?MALE_RINGS.filter(x=>!BAND_TYPES.includes(x)):OTHER_RINGS));
+  const tp=piece==='Engagement ring'||piece==='Ring set'?Object.keys(TEMPLATES).filter(k=>k!=='Simple band'):RING_PIECES.includes(piece)?BAND_TPL:Object.keys(PIECE_TPL[piece]);
+  set($('#n-tpl'),tp);$('#n-tplw').hidden=tp.length<2;$('#n-err').hidden=true};
+ L.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{piece=b.dataset.p;fit()});
+ const who=()=>{const sx=sexOf($('#n-person').value);$('#n-who').value=pre.forWho||(sx==='Male'?'Him':'Her');$('#n-who').dispatchEvent(new Event('dd-sync'));fit()};
+ $('#n-person').onchange=()=>{pre.forWho='';who()};$('#n-who').onchange=fit;who();
+ $('#n-cancel').onclick=()=>L.innerHTML='';$('#n-guide').onclick=()=>{const st={piece,person:$('#n-person').value,forWho:$('#n-who').value};guideModal(false,piece,()=>newModal(st))};$('#scrim').onclick=e=>{if(e.target.id==='scrim')L.innerHTML=''};
+ $('#nf').onsubmit=e=>{e.preventDefault();const pid=$('#n-person').value;const p=person(pid);const ring=RING_PIECES.includes(piece);const m=him();
+  if(ring&&!p.size){const er=$('#n-err');er.textContent=`Add a ring size for ${p.name} under People first. A ring needs it.`;er.hidden=false;return}
+  const kind=piece==='Ring set'?'set':'single';const blankCost=()=>({center:'',setting:'',accents:'',band:'',engraving:'',other:''});let rings;
+  if(ring){const tpl=TEMPLATES[$('#n-tpl').value]||{};const roles=kind==='set'?SETS[$('#n-set').value]:[piece==='Engagement ring'?'Engagement ring':$('#n-type').value];
+   const me=S.people.find(x=>x.id!==pid&&x.size);
+   rings=roles.map((role,i)=>{const his=role==='Partner band'&&!!me;const f=i===0?{...tpl}:(tpl.metal?{metal:tpl.metal,karat:tpl.karat}:{});
+    f.ringType=role==='Partner band'?'Wedding band':role;
+    if(role!=='Engagement ring'&&!/Signet|Cocktail|Birthstone|Promise/.test(role)){f.stoneType=f.stoneType||'None (plain band)';f.bandWidth=f.bandWidth&&i===0&&!m?f.bandWidth:(his||(kind==='single'&&m)?'6.0 mm':'2.0 mm')}
+    f.size=his?me.size:p.size;return {role,recipient:his?me.id:undefined,f,eng:[],cost:blankCost()}})}
+  else{const f={...(PIECE_TPL[piece][$('#n-tpl').value]||{})};const sk=SIZEKEY[piece];if(sk&&p[sk])f[sk]=p[sk];rings=[{role:piece,f,eng:[],cost:blankCost()}]}
+  const d={id:'d'+uid(),piece,forWho:$('#n-who').value,name:kind==='set'?'New set for '+p.name:'New '+rings[0].role.toLowerCase().replace("men's ",''),kind,recipient:pid,status:'Idea',rating:0,notes:'',sharedKeys:kind==='set'?['metal','karat','finish','size']:[],shared:{},rings};
+  if(kind==='set'){const tpl=TEMPLATES[$('#n-tpl').value]||{};d.sharedKeys.forEach(k=>{d.shared[k]=k==='size'?p.size:(tpl[k]||'')})}
+  S.designs.push(d);S.ui.ring=0;save();L.innerHTML='';location.hash='#design-'+d.id;if(ring)toast(`Size ${p.size} filled in from ${p.name}'s profile`)};}
 
 /* ================= Designer ================= */
-function field(d,i,k,label){const v=getV(d,i,k);let opts=O[k];if(k==='ringType'&&isMale(d.rings[i].recipient||d.recipient))opts=[...new Set([...BAND_TYPES,...(v?[v]:[])])];const isSet=d.kind==='set';const shared=isSet&&d.sharedKeys.includes(k);
+function field(d,i,k,label){const v=getV(d,i,k);let opts=optsFor(d,k);if(k==='ringType'&&designMale(d,i))opts=[...new Set([...MALE_RINGS,...(v?[v]:[])])];if(v!==''&&v!=null&&!opts.some(o=>String(o)===String(v)))opts=[v,...opts];const isSet=d.kind==='set';const shared=isSet&&d.sharedKeys.includes(k);
  const p=person(d.rings[i].recipient||d.recipient);const pre=k==='size'&&p&&+v===+p.size;
  const lab=k==='size'?sizeLabel:x=>x;
  return `<div class="f ${shared?'shared':''}"><label for="f-${k}"><span class="lb">${label}${HELP[k]?`<button type="button" class="info ${HELPK===k?'on':''}" data-help="${k}" aria-label="About ${esc(label.toLowerCase())}" aria-expanded="${HELPK===k}">i</button>`:''}</span>${pre?`<span class="prefill">from ${esc(p.name)}</span>`:''}${isSet?`<button type="button" class="link ${shared?'on':''}" data-share="${k}" title="${shared?'Shared by every ring in the set':'Only this ring'}">${shared?'⛓ All rings':'This ring'}</button>`:''}</label>
  <select id="f-${k}" data-k="${k}" class="${v!==''&&v!=null?'filled':''}"><option value="">Choose…</option>${opts.map(o=>`<option value="${esc(o)}" ${String(o)===String(v)?'selected':''}>${esc(lab(o))}</option>`).join('')}</select>${HELPK===k&&HELP[k]?helpTile(k):''}</div>`}
 function visible(g,f){const on=k=>f[k]&&f[k]!=='None';
+ if(g.p){const a=g.f.filter(([k])=>!WHEN[k]||WHEN[k](f));return g.id==='center'&&!hasStone(f)?a.slice(0,1):g.id==='accents'&&!on('halo')&&!f.accentStone?a.slice(0,2):a}
  if(g.id==='center')return hasStone(f)?g.f.filter(([k])=>k==='ratio'?!!f.shape&&!['Round','Asscher','Heart'].includes(f.shape):k==='fluorescence'?/diamond/i.test(f.stoneType):true):g.f.slice(0,1);
  if(g.id==='setting')return hasStone(f)?g.f.filter(([k])=>k==='gallery2'?on('gallery')&&f.gallery!=='Plain':k==='gallery3'?on('gallery')&&f.gallery!=='Plain'&&on('gallery2'):true):[];
  if(g.id==='accents')return on('halo')||on('sideStones')||on('accentCoverage')?g.f:g.f.slice(0,3);
@@ -377,8 +466,9 @@ function visible(g,f){const on=k=>f[k]&&f[k]!=='None';
  return g.f}
 const wearer=(d,i)=>d.rings[i].recipient||d.recipient;
 function forNames(d){const ids=[...new Set(d.rings.map((r,i)=>wearer(d,i)))];return ids.map(x=>person(x)?.name).filter(Boolean).join(' and ')||'—'}
-function worn(d,i){const v=wearer(d,i);return `<div class="f"><label for="f-worn"><span>Worn by</span><span class="hint">sets the size</span></label><select id="f-worn" class="filled">${S.people.map(x=>`<option value="${x.id}" ${x.id===v?'selected':''}>${esc(x.name)} · size ${x.size??'—'}</option>`).join('')}</select></div>`}
+function worn(d,i){const v=wearer(d,i);return `<div class="f"><label for="f-worn"><span>Worn by</span>${isRing(d)?'<span class="hint">sets the size</span>':''}</label><select id="f-worn" class="filled">${S.people.map(x=>`<option value="${x.id}" ${x.id===v?'selected':''}>${esc(x.name)}${isRing(d)?' · size '+(x.size||'—'):''}</option>`).join('')}</select></div>`}
 function setWearer(d,i,pid){const pp=person(pid);const r=d.rings[i];
+ if(!isRing(d)){d.recipient=pid;const sk=SIZEKEY[pieceOf(d)];if(sk&&pp[sk])r.f[sk]=pp[sk];save();return}
  if(d.kind==='single'||i===0){d.recipient=pid;delete r.recipient;d.rings.forEach(x=>{if(x.recipient===pid)delete x.recipient});
   if(d.kind==='set'&&d.sharedKeys.includes('size'))d.shared.size=pp.size;else r.f.size=pp.size}
  else{if(pid===d.recipient){delete r.recipient;if(!d.sharedKeys.includes('size'))r.f.size=pp.size}else{r.recipient=pid;r.f.size=pp.size}}
@@ -387,10 +477,10 @@ function vDesigner(el){const id=location.hash.slice(8);const d=design(id);if(!d)
  S.ui.design=d.id;if(S.ui.ring>=d.rings.length)S.ui.ring=0;const i=S.ui.ring;const r=d.rings[i];const f=resolve(d,i);const p=person(d.recipient);
  const isSet=d.kind==='set';
  el.innerHTML=`<div><a href="#designs" class="btn ghost sm" style="padding-left:0">← All designs</a></div>
- <div class="dhead"><div style="flex:1;min-width:240px"><div class="eyebrow">${isSet?'Set':'Single ring'} · for ${esc(forNames(d))}</div><input class="title-input" id="d-name" value="${esc(d.name)}" aria-label="Design name"></div>
+ <div class="dhead"><div style="flex:1;min-width:240px"><div class="eyebrow">${esc(isSet?'Ring set':kindLabel(d))} · for ${d.forWho?(d.forWho==='Him'?'him':'her')+' · ':''}${esc(forNames(d))}</div><input class="title-input" id="d-name" value="${esc(d.name)}" aria-label="Design name"></div>
   <div class="row"><select id="d-status" class="filled" style="width:auto">${O.status.map(s=>`<option ${s===d.status?'selected':''}>${s}</option>`).join('')}</select>
   <span class="stars" id="d-stars" aria-label="Rating">${[1,2,3,4,5].map(n=>`<button data-r="${n}" class="${n<=d.rating?'on':''}" aria-label="${n} stars">★</button>`).join('')}</span>
-  <button class="btn sm gold" id="d-search">Search design</button><button class="btn sm" id="d-brief">Ring brief</button><select id="d-more" style="width:auto" aria-label="More"><option value="">More</option><option value="guide">Ring guide</option><option value="share">Share link</option><option value="dup">Duplicate design</option><option value="del">Delete design</option></select></div></div>
+  <button class="btn sm gold" id="d-search">Search design</button><button class="btn sm" id="d-brief">Brief</button><select id="d-more" style="width:auto" aria-label="More"><option value="">More</option><option value="guide">Guide</option><option value="share">Share link</option><option value="dup">Duplicate design</option><option value="del">Delete design</option></select></div></div>
  ${isSet?`<div class="tabs" role="tablist">${d.rings.map((rr,j)=>{return `<button class="tab ${j===i?'on':''}" data-ring="${j}" role="tab">${esc(rr.role)}${rr.recipient&&rr.recipient!==d.recipient?` <span class="muted" style="font-weight:500">· ${esc(person(rr.recipient)?.name)}</span>`:''}</button>`}).join('')}</div>
  <div class="setnote"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22376b" stroke-width="1.8" style="flex:none;margin-top:1px"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><div><b>Shared across the set:</b> ${d.sharedKeys.map(k=>LABEL[k]).join(', ')||'nothing yet'}. Tap <b>This ring</b> or <b>⛓ All rings</b> on any field to change what's shared. Size stays separate for a band sized to someone else.</div></div>`:''}
  <div class="designer">
@@ -399,37 +489,37 @@ function vDesigner(el){const id=location.hash.slice(8);const d=design(id);if(!d)
     <div class="glance">${(()=>{const h=headline(f);return `<div class="carat">${esc(h.big)}</div><div class="cut">${esc(h.small)}</div>${stoneMM(f)?`<div class="mm">${stoneMM(f)}</div>`:''}<div class="metal">${swatch(f.metal)}${esc(metalLabel(f))}</div>`})()}</div>
     <p style="margin:0;font-size:13.5px;color:var(--muted)">${esc(describe(f))}</p>
     ${isSet?`<div class="setlist">${d.rings.map((x,j)=>`<div><b>${esc(x.role)}</b><span class="muted" style="text-align:right">${esc(summary(resolve(d,j)))}</span></div>`).join('')}</div>`:''}
-    <div><h3 style="margin-bottom:8px">Engraving · ${esc(r.role)}</h3><div class="strip">${strip(f,r.eng)}</div></div>
-    <dl class="kv"><dt>Size</dt><dd>${f.size?sizeLabel(f.size):'—'}</dd><dt>Center</dt><dd>${hasStone(f)?esc([f.carat,f.shape].filter(Boolean).join(' ')):'None'}</dd><dt>Metal</dt><dd>${esc(f.metal||f.karat?metalLabel(f):'—')}</dd><dt>This ring</dt><dd>${money(ringCost(r))}</dd>${isSet?`<dt>Whole set</dt><dd style="font-weight:500">${money(designCost(d))}</dd>`:''}</dl>
+    ${isRing(d)?`<div><h3 style="margin-bottom:8px">Engraving · ${esc(r.role)}</h3><div class="strip">${strip(f,r.eng)}</div></div>`:''}
+    <dl class="kv">${isRing(d)?`<dt>Size</dt><dd>${f.size?sizeLabel(f.size):'—'}</dd><dt>Center</dt><dd>${hasStone(f)?esc([f.carat,f.shape].filter(Boolean).join(' ')):'None'}</dd>`:`<dt>Type</dt><dd>${esc(short(sty(f))||'—')}</dd>${SIZEKEY[f._p]?`<dt>Size</dt><dd>${esc(short(f[SIZEKEY[f._p]])||'—')}</dd>`:''}<dt>Stone</dt><dd>${hasStone(f)?esc([stoneAmt(f),f.shape].filter(Boolean).join(' ')||f.stoneType):'None'}</dd>`}<dt>Metal</dt><dd>${esc(f.metal||f.karat?metalLabel(f):'—')}</dd><dt>${isRing(d)?'This ring':'Total'}</dt><dd>${money(ringCost(r))}</dd>${isSet?`<dt>Whole set</dt><dd style="font-weight:500">${money(designCost(d))}</dd>`:''}</dl>
    </div>
    <div class="panel preview"><h3>What you each think</h3><div class="takes">${S.people.map(x=>{const v=(d.takes||{})[x.id]||'';return `<div class="f"><label for="tk-${x.id}">${esc(x.name)}</label><select id="tk-${x.id}" data-take="${x.id}" class="${v?'filled':''}"><option value="">Choose…</option>${O.take.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select></div>`}).join('')}</div></div>
    <div class="panel preview"><div class="row" style="justify-content:space-between"><h3>What it means</h3><a href="#meanings" style="font-size:12px">All meanings</a></div><div class="meaning">${meaningsFor(f,r.eng).map(([k,v])=>`<div><b>${esc(k)}.</b> ${esc(v)}</div>`).join('')||'<div class="muted">Pick a metal, stone and shape to see what they symbolize.</div>'}</div></div>
   </div>
   <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
    ${photoSec(d)}
-   ${GROUPS.map(g0=>{const g={...g0,f:visible(g0,f)};if(!g.f.length)return '';const set=g.f.filter(([k])=>getV(d,i,k)!=='').length;return `<details class="panel sec" data-g="${g.id}" ${S.ui.open[g.id]?'open':''}><summary><svg class="car" width="12" height="12" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="t">${g.t}</span><span class="n">${set} of ${g.f.length} chosen</span></summary><div class="inner">${g.id==='band'?worn(d,i):''}${g.f.map(([k,l])=>field(d,i,k,l)).join('')}${(g.id==='center'?!hasStone(f):g.id==='setting'?false:g.f.length<g0.f.length)?`<p class="fnote">${g.id==='center'?'Choose a stone to see shape, size and grading.':g.id==='accents'?'Choose a halo, side stones or stones along the band to see more options.':'Choose hidden stones to pick their type and placement.'}</p>`:''}</div></details>`}).join('')}
-   <details class="panel sec" data-g="engrave" ${S.ui.open.engrave?'open':''}><summary><svg class="car" width="12" height="12" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="t">Engravings</span><span class="n">${r.eng.length} added</span></summary>
+   ${groupsOf(d).map(g0=>{const g={...g0,f:visible(g0,f)};if(!g.f.length)return '';const set=g.f.filter(([k])=>getV(d,i,k)!=='').length;return `<details class="panel sec" data-g="${g.id}" ${S.ui.open[g.id]?'open':''}><summary><svg class="car" width="12" height="12" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="t">${g.t}</span><span class="n">${set} of ${g.f.length} chosen</span></summary><div class="inner">${g.id==='band'?worn(d,i):''}${g.f.map(([k,l])=>field(d,i,k,l)).join('')}${(g.id==='center'?!hasStone(f):g.id==='setting'||g0.p?false:g.f.length<g0.f.length)?`<p class="fnote">${g.id==='center'?'Choose a stone to see shape, size and grading.':g.id==='accents'?'Choose a halo, side stones or stones along the band to see more options.':'Choose hidden stones to pick their type and placement.'}</p>`:''}</div></details>`}).join('')}
+   ${engLocs(d).length?'':'<!--'}<details class="panel sec" data-g="engrave" ${S.ui.open.engrave?'open':''}><summary><svg class="car" width="12" height="12" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="t">Engravings</span><span class="n">${r.eng.length} added</span></summary>
     <div class="inner" style="grid-template-columns:1fr">${r.eng.map((e,j)=>`<div class="eng" data-e="${j}">
-     <div class="f"><label for="e-loc-${j}">Where</label><select id="e-loc-${j}" data-ek="loc" class="filled">${O.engLoc.map(o=>`<option ${o===e.loc?'selected':''}>${o}</option>`).join('')}</select></div>
+     <div class="f"><label for="e-loc-${j}">Where</label><select id="e-loc-${j}" data-ek="loc" class="filled">${[...new Set([...engLocs(d),e.loc])].map(o=>`<option ${o===e.loc?'selected':''}>${o}</option>`).join('')}</select></div>
      <div class="f"><label for="e-kind-${j}">What</label><select id="e-kind-${j}" data-ek="kind" class="filled">${O.engKind.map(o=>`<option ${o===e.kind?'selected':''}>${o}</option>`).join('')}</select></div>
      ${e.kind==='Icon'?`<div class="f"><label for="e-icon-${j}">Symbol</label><select id="e-icon-${j}" data-ek="icon" class="filled">${Object.keys(ICONS).filter(n=>n!=='Fingerprint').map(n=>`<option ${e.icon===n?'selected':''}>${n}</option>`).join('')}</select></div><div class="f"><label>Preview</label><div style="height:42px;display:flex;align-items:center;color:var(--sapphire)">${iconSVG(e.icon||'Heart',26)}</div></div>`
       :['Fingerprint','Handwriting'].includes(e.kind)?`<div class="f wide"><label for="e-src-${j}">Source</label><select id="e-src-${j}" data-ek="text" class="filled"><option>Upload a scan later</option><option>Jeweler will take a print</option><option>From a handwritten note</option></select></div>`
       :`<div class="f"><label for="e-text-${j}">Text <span class="hint">${e.kind==='Date'?'e.g. 06 · 14 · 2014':'about '+Math.round((parseFloat(f.bandWidth)||2)*9)+' characters fit'}</span></label><input type="text" id="e-text-${j}" data-ek="text" value="${esc(e.text)}" maxlength="40"></div>
        <div class="f"><label for="e-font-${j}">Lettering</label><select id="e-font-${j}" data-ek="font" class="filled">${O.engFont.map(o=>`<option ${o===e.font?'selected':''}>${o}</option>`).join('')}</select></div>`}
      <button class="btn sm ghost" data-del="${j}" aria-label="Remove engraving">Remove</button></div>`).join('')}
-     <div><button class="btn sm" id="add-eng">+ Add engraving</button></div></div></details>
+     <div><button class="btn sm" id="add-eng">+ Add engraving</button></div></div></details>${engLocs(d).length?'':'-->'}
    <details class="panel sec" data-g="cost" ${S.ui.open.cost?'open':''}><summary><svg class="car" width="12" height="12" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="t">Cost & sourcing</span><span class="n mono">${money(ringCost(r))}</span></summary>
     <div class="inner">
-     <div class="wide cost">${COSTS.map(([k,l])=>`<label for="c-${k}" class="muted">${l}</label><input type="number" id="c-${k}" data-c="${k}" value="${r.cost[k]}" placeholder="$0" min="0" step="50" class="mono">`).join('')}
+     <div class="wide cost">${costsOf(d).map(([k,l])=>`<label for="c-${k}" class="muted">${l}</label><input type="number" id="c-${k}" data-c="${k}" value="${r.cost[k]}" placeholder="$0" min="0" step="50" class="mono">`).join('')}
       <span>${isSet?'This ring':'Total'}</span><span class="tot mono" style="text-align:right">${money(ringCost(r))}</span></div>
      ${(()=>{const b=BUDGET_MAX[p?.budget];if(!b)return'';const t=designCost(d);const pct=Math.min(100,t/b*100);return `<div class="wide"><div class="row" style="justify-content:space-between;margin-bottom:6px;font-size:12px"><span class="muted">${isSet?'Whole set':'This ring'} vs budget (${esc(p.budget)})</span><span class="mono">${money(t)} of ${money(b)}</span></div><div class="bar ${t>b?'over':''}"><i style="width:${pct}%"></i></div></div>`})()}
      ${[['source','Price from'],['jeweler','Where to buy'],['leadTime','Lead time'],['returns','Returns'],['resizing','Resizing'],['warranty','Warranty'],['appraisal','Appraisal'],['insurance','Insurance']].map(([k,l])=>field({...d,kind:'single'},i,k,l)).join('')}
     </div></details>
    <details class="panel sec" data-g="notes" ${S.ui.open.notes?'open':''}><summary><svg class="car" width="12" height="12" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="t">Finds & notes</span><span class="n">${dFinds(d).length} linked</span></summary>
     <div class="inner" style="grid-template-columns:minmax(0,1fr)">
-     <div class="f"><label>Rings you found for this design <span class="hint">links to real listings</span></label>
+     <div class="f"><label>Pieces you found for this design <span class="hint">links to real listings</span></label>
      <div class="links">${dFinds(d).map(x=>`<div class="lrow">${findPhoto(x)?ph(findPhoto(x),'thumb'):''}<a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.store)} ↗</b> <span class="muted">${esc(x.desc)}</span></a><button class="btn sm ghost" data-fdel="${x.id}">Unlink</button></div>`).join('')}
-     <div class="row" style="flex-wrap:nowrap;margin-top:6px"><input type="text" id="l-url" placeholder="Paste a link to a ring you found" style="flex:2" aria-label="Link"><select id="l-store" style="flex:1" aria-label="Store"><option value="">Store…</option>${S.stores.map(x=>`<option>${esc(x.name)}</option>`).join('')}<option>Other</option></select><button class="btn sm" id="l-add">Link</button></div></div></div>
+     <div class="row" style="flex-wrap:nowrap;margin-top:6px"><input type="text" id="l-url" placeholder="Paste a link to a piece you found" style="flex:2" aria-label="Link"><select id="l-store" style="flex:1" aria-label="Store"><option value="">Store…</option>${S.stores.map(x=>`<option>${esc(x.name)}</option>`).join('')}<option>Other</option></select><button class="btn sm" id="l-add">Link</button></div></div></div>
      <div class="f"><label for="d-notes">Notes <span class="hint">the only free-text box</span></label><textarea id="d-notes" rows="3">${esc(d.notes)}</textarea></div></div></details>
   </div></div>
  <div class="savebar"><span class="muted">Changes save as you go.</span><button class="btn gold" id="d-save">Save design</button></div>`;
@@ -450,7 +540,7 @@ function vDesigner(el){const id=location.hash.slice(8);const d=design(id);if(!d)
  el.querySelectorAll('[data-photo]').forEach(b=>b.onclick=()=>photoModal(S.photos.find(p=>p.id===b.dataset.photo),d));
  {const w=$('#f-worn');if(w)w.onchange=()=>{setWearer(d,i,w.value);keepScroll();toast(`Size ${person(w.value).size} filled in from ${person(w.value).name}`)}}
  $('#d-more').onchange=e=>{const v=e.target.value;e.target.value='';e.target.dispatchEvent(new Event('dd-sync'));
-  if(v==='guide')guideModal(false);
+  if(v==='guide')guideModal(false,pieceOf(d));
   if(v==='share')shareModal(d);
   if(v==='dup'){const c=JSON.parse(JSON.stringify(d));c.id='d'+uid();delete c.cover;c.name=d.name+' (variation)';c.status='Idea';c.rating=0;S.designs.push(c);save();location.hash='#design-'+c.id;toast('Duplicated. Change anything to explore a variation.')}
   if(v==='del')confirmBox('Delete this design?',`“${d.name}” will be removed for good. Saved finds pinned to it are kept.`,'Delete design',()=>{dropPhotos(x=>x.owner===d.id);S.designs=S.designs.filter(x=>x!==d);S.finds.forEach(x=>{if(x.design===d.id)x.design=''});S.ui.compare=S.ui.compare.filter(x=>x!==d.id);S.ui.design=S.designs[0]?.id||'';save();location.hash='#designs';toast('Design deleted')})};
@@ -464,10 +554,10 @@ function vDesigner(el){const id=location.hash.slice(8);const d=design(id);if(!d)
    if(d.sharedKeys.includes(k)){const v=d.shared[k];d.sharedKeys=d.sharedKeys.filter(x=>x!==k);d.rings.forEach(rr=>{if(!(k==='size'&&rr.recipient&&rr.recipient!==d.recipient))rr.f[k]=v});delete d.shared[k];toast(`${LABEL[k]} is now set per ring`)}
    else{d.sharedKeys.push(k);d.shared[k]=r.f[k]??'';toast(`${LABEL[k]} now applies to every ring in the set`)}save();keepScroll()});
  el.querySelectorAll('.eng').forEach(row=>{const j=+row.dataset.e;const e=r.eng[j];
-  row.querySelectorAll('[data-ek]').forEach(inp=>{const ev=inp.tagName==='INPUT'?'oninput':'onchange';inp[ev]=()=>{e[inp.dataset.ek]=inp.value;if(inp.dataset.ek==='kind'&&inp.value==='Icon'&&!e.icon)e.icon='Heart';save();if(inp.tagName==='INPUT'){$('.strip').innerHTML=strip(resolve(d,i),r.eng)}else keepScroll()}});
+  row.querySelectorAll('[data-ek]').forEach(inp=>{const ev=inp.tagName==='INPUT'?'oninput':'onchange';inp[ev]=()=>{e[inp.dataset.ek]=inp.value;if(inp.dataset.ek==='kind'&&inp.value==='Icon'&&!e.icon)e.icon='Heart';save();if(inp.tagName==='INPUT'){const sp=$('.strip');if(sp)sp.innerHTML=strip(resolve(d,i),r.eng)}else keepScroll()}});
   row.querySelectorAll('[data-icon]').forEach(b=>b.onclick=()=>{e.icon=b.dataset.icon;save();keepScroll()});
   row.querySelector('[data-del]').onclick=()=>{r.eng.splice(j,1);save();keepScroll()}});
- $('#add-eng').onclick=()=>{r.eng.push({loc:'Inside band',kind:'Words',text:'',font:'Script',icon:''});save();keepScroll()};
+ {const ae=$('#add-eng');if(ae)ae.onclick=()=>{r.eng.push({loc:engLocs(d)[0]||'Inside band',kind:'Words',text:'',font:'Script',icon:''});save();keepScroll()}}
  el.querySelectorAll('[data-c]').forEach(inp=>inp.oninput=()=>{r.cost[inp.dataset.c]=inp.value===''?'':+inp.value;save()});
  el.querySelectorAll('[data-c]').forEach(inp=>inp.onchange=()=>keepScroll());
  $('#d-notes').oninput=e=>{d.notes=e.target.value;save()};
@@ -481,16 +571,18 @@ document.addEventListener('change',e=>{if(e.target&&e.target.tagName==='SELECT'&
 
 /* ================= People ================= */
 function vPeople(el){let p=person(S.ui.person)||S.people[0];
- if(!p){S.ui.person='';el.innerHTML=`<div class="narrow"><div class="head"><div><div class="eyebrow">People</div><h1>Who it's for</h1><p class="sub">Add each person a ring is for. Their size fills in on every ring they wear, and their budget is checked against each design.</p></div></div>
+ if(!p){S.ui.person='';el.innerHTML=`<div class="narrow"><div class="head"><div><div class="eyebrow">People</div><h1>Who it's for</h1><p class="sub">Add each person you design for. Their sizes fill in on every piece they wear, and their budget is checked against each design.</p></div></div>
   <div class="panel" style="padding:48px 24px;text-align:center"><h2>No one here yet</h2><p class="sub" style="margin:8px auto 18px">Add the first person by name, then fill in their size and taste.</p><button class="btn gold" id="p-add">+ New person</button></div></div>`;$('#p-add').onclick=personModal;return}
  S.ui.person=p.id;
  const sel=(k,l,lab=x=>x)=>`<div class="f"><label for="p-${k}">${l}</label><select id="p-${k}" data-pk="${k}" class="${p[k]!==''&&p[k]!=null?'filled':''}"><option value="">Choose…</option>${O[k].map(o=>`<option value="${esc(o)}" ${String(o)===String(p[k])?'selected':''}>${esc(lab(o))}</option>`).join('')}</select></div>`;
  const pick=(k,i,l)=>{const v=(p[k]||[])[i]||'';return `<div class="f"><label for="p-${k}-${i}">${l}</label><select id="p-${k}-${i}" data-ak="${k}" data-ai="${i}" class="${v?'filled':''}"><option value="">Choose…</option>${O[k].map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`};
  const mine=S.designs.filter(d=>d.recipient===p.id||d.rings.some(r=>r.recipient===p.id));
- el.innerHTML=`<div class="narrow"><div class="head"><div><div class="eyebrow">People</div><h1>Who it's for</h1><p class="sub">Add each person a ring is for. Their size fills in on every ring they wear, and their budget is checked against each design.</p></div>
-  <div class="row hd-actions"><select id="p-who" class="filled" style="width:auto" aria-label="Person">${S.people.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="btn" id="p-add">+ New person</button></div></div>
- <section class="panel block"><header><h2>Ring size</h2><span class="muted mono" style="font-size:13px">${p.size?`Inside diameter ${sizeMM(p.size).toFixed(2)} mm · circumference ${(sizeMM(p.size)*Math.PI).toFixed(1)} mm`:''}</span></header>
+ el.innerHTML=`<div class="narrow"><div class="head"><div><div class="eyebrow">People</div><h1>Who it's for</h1><p class="sub">Add each person you design for. Their sizes fill in on every piece they wear, and their budget is checked against each design.</p></div>
+  <div class="row hd-actions"><select id="p-who" class="filled" style="width:auto" aria-label="Person">${S.people.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>${cloud.ready?'<button class="btn" id="p-ask">Send questionnaire</button>':''}<button class="btn" id="p-add">+ New person</button></div></div>
+ ${askBanner()}<section class="panel block"><header><h2>Ring size</h2><span class="muted mono" style="font-size:13px">${p.size?`Inside diameter ${sizeMM(p.size).toFixed(2)} mm · circumference ${(sizeMM(p.size)*Math.PI).toFixed(1)} mm`:''}</span></header>
   <div class="form2">${sel('size','US size',sizeLabel)}${sel('finger','Worn on')}${sel('sizeSource','How we know')}${sel('knuckle','Knuckle and fit')}</div></section>
+ <section class="panel block"><header><h2>Other sizes</h2><span class="muted" style="font-size:13px">for necklaces, bracelets and anklets</span></header>
+  <div class="form2">${sel('chainLength','Favorite necklace length')}${sel('wristSize','Wrist size')}${sel('ankleSize','Ankle size')}</div></section>
  <section class="panel block"><header><h2>About</h2></header>
   <div class="form2"><div class="f"><label for="p-name">Name</label><input type="text" id="p-name" value="${esc(p.name)}"></div>${sel('sex','Male or female')}${sel('relation','Relationship')}${sel('birthMonth','Birthstone')}${sel('budget','Budget')}</div></section>
  <section class="panel block"><header><h2>Taste</h2></header>
@@ -502,7 +594,7 @@ function vPeople(el){let p=person(S.ui.person)||S.people[0];
   <div class="list">${mine.map(d=>`<a class="li" href="#design-${d.id}" style="text-decoration:none"><div><div class="tt">${esc(d.name)}</div><div class="dd">${esc(summary(resolve(d,0)))}</div></div><span class="price mono">${money(designCost(d))}</span></a>`).join('')||'<div class="li muted">None yet</div>'}</div></section>
  <div class="savebar"><span class="muted">Changes save as you go.</span><button class="btn gold" id="p-save">Save ${esc(p.name)}</button></div>
  <section class="panel block"><header><h2>Remove ${esc(p.name)}</h2></header><div style="padding:20px 24px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap"><p class="sub" style="margin:0">Takes ${esc(p.name)} and their size, taste and notes out of People.</p><button class="btn" id="p-del">Remove person</button></div></section></div>`;
- $('#p-save').onclick=()=>{save();toast(`${p.name} saved`)};
+ $('#p-save').onclick=()=>{save();toast(`${p.name} saved`)};{const qa=$('#p-ask');if(qa)qa.onclick=askModal}
  $('#p-who').onchange=e=>{S.ui.person=e.target.value;save();render();window.scrollTo(0,0)};
  el.querySelectorAll('[data-pk]').forEach(x=>x.onchange=()=>{const k=x.dataset.pk;const old=p[k];p[k]=k==='size'&&x.value?+x.value:x.value;let n=0;
   if(k==='size'&&p.size)S.designs.forEach(d=>d.rings.forEach((r,i)=>{if(wearer(d,i)!==p.id)return;const sh=d.kind==='set'&&d.sharedKeys.includes('size')&&!(r.recipient&&r.recipient!==d.recipient);const cur=sh?d.shared.size:r.f.size;if(+cur===+p.size)return;if(cur===''||cur==null||+cur===+old){if(sh)d.shared.size=p.size;else r.f.size=p.size;n++}}));
@@ -510,14 +602,14 @@ function vPeople(el){let p=person(S.ui.person)||S.people[0];
  el.querySelectorAll('[data-ak]').forEach(x=>x.onchange=()=>{const k=x.dataset.ak;const a=[(p[k]||[])[0]||'',(p[k]||[])[1]||''];a[+x.dataset.ai]=x.value;p[k]=a.filter(Boolean);save();keepScroll()});
  $('#p-name').oninput=e=>{const v=e.target.value.trim();if(v){p.name=v;save()}};$('#p-name').onchange=e=>{if(!e.target.value.trim())toast('A person needs a name.');keepScroll()};
  $('#p-notes').oninput=e=>{p.notes=e.target.value;save()};
- {const del=$('#p-del');if(del)del.onclick=()=>{if(mine.length){toast(`${p.name} is used in ${mine.length} design${mine.length>1?'s':''}. Change who wears those rings first.`);return}confirmBox(`Remove ${p.name}?`,`${p.name} and their size, taste and notes will be removed from People. This cannot be undone.`,'Remove',()=>{S.people=S.people.filter(x=>x!==p);S.designs.forEach(d=>{if(d.takes)delete d.takes[p.id]});S.ui.person=S.people[0]?.id||'';save();render();window.scrollTo(0,0);toast(p.name+' removed')})}}
+ {const del=$('#p-del');if(del)del.onclick=()=>{if(mine.length){toast(`${p.name} is used in ${mine.length} design${mine.length>1?'s':''}. Change who wears those pieces first.`);return}confirmBox(`Remove ${p.name}?`,`${p.name} and their size, taste and notes will be removed from People. This cannot be undone.`,'Remove',()=>{S.people=S.people.filter(x=>x!==p);S.designs.forEach(d=>{if(d.takes)delete d.takes[p.id]});S.ui.person=S.people[0]?.id||'';save();render();window.scrollTo(0,0);toast(p.name+' removed')})}}
  $('#p-add').onclick=personModal;
 }
 
 function personModal(){const L=$('#layer');
- L.innerHTML=`<div class="scrim" id="scrim"><form class="panel modal" id="pf" style="width:min(460px,100%)"><div><div class="eyebrow">New person</div><h2 style="font-size:30px;margin-top:6px">Who is the ring for?</h2><p class="sub" style="margin-top:6px">Start with their name. You can fill in the rest of their details on their page.</p></div>
+ L.innerHTML=`<div class="scrim" id="scrim"><form class="panel modal" id="pf" style="width:min(460px,100%)"><div><div class="eyebrow">New person</div><h2 style="font-size:30px;margin-top:6px">Who is it for?</h2><p class="sub" style="margin-top:6px">Start with their name. You can fill in the rest of their details on their page.</p></div>
   <div class="f"><label for="np-name"><span>Name</span><span class="hint">required</span></label><input type="text" id="np-name" maxlength="60" autocomplete="off" required></div>
-  <div class="f"><label for="np-sex"><span>Male or female</span><span class="hint">sets which rings are offered</span></label><select id="np-sex"><option value="">Choose…</option>${O.sex.map(o=>`<option>${o}</option>`).join('')}</select></div>
+  <div class="f"><label for="np-sex"><span>Male or female</span><span class="hint">sets which pieces are offered</span></label><select id="np-sex"><option value="">Choose…</option>${O.sex.map(o=>`<option>${o}</option>`).join('')}</select></div>
   <div class="f"><label for="np-rel">Relationship</label><select id="np-rel"><option value="">Choose…</option>${O.relation.map(o=>`<option>${esc(o)}</option>`).join('')}</select></div>
   <div class="f"><label for="np-size"><span>Ring size</span><span class="hint">add later if you don't know it</span></label><select id="np-size"><option value="">Not sure yet</option>${O.size.map(o=>`<option value="${o}">${esc(sizeLabel(o))}</option>`).join('')}</select></div>
   <p class="err" id="np-err" hidden></p>
@@ -531,18 +623,18 @@ function personModal(){const L=$('#layer');
  $('#np-name').focus()}
 
 /* ================= Compare ================= */
-const CMP_ROWS=[['Overview',[['_kind','Type'],['_status','Status'],['_rating','Rating'],['_takes','What you each think'],['_cost','Total cost'],['_budget','Against budget']]],...GROUPS.map(g=>[g.t,g.f]),['Engravings',[['_eng','Engravings']]],['Sourcing',[['jeweler','Where to buy'],['leadTime','Lead time'],['returns','Returns'],['resizing','Resizing'],['warranty','Warranty']]]];
+const cmpRows=ds=>{const gs=[];ds.forEach(d=>groupsOf(d).forEach(g=>{let x=gs.find(y=>y[0]===g.t);if(!x){x=[g.t,[]];gs.push(x)}g.f.forEach(([k,l])=>{if(!x[1].some(y=>y[0]===k))x[1].push([k,l])})}));return [['Overview',[['_kind','Type'],['_status','Status'],['_rating','Rating'],['_takes','What you each think'],['_cost','Total cost'],['_budget','Against budget']]],...gs,['Engravings',[['_eng','Engravings']]],['Sourcing',[['jeweler','Where to buy'],['leadTime','Lead time'],['returns','Returns'],['resizing','Resizing'],['warranty','Warranty']]]]};
 function vCompare(el){const ids=[...new Set(S.ui.compare.filter(x=>x&&design(x)))];const ds=ids.map(design);
- const cell=(d,k)=>{const f=resolve(d,0);const p=person(d.recipient);switch(k){case'_kind':return d.kind==='set'?'Set: '+d.rings.map(r=>r.role).join(' + '):'Single ring';case'_status':return d.status;case'_rating':return '★'.repeat(d.rating)||'—';case'_takes':return takesText(d)||'—';case'_cost':return money(designCost(d));case'_budget':{const b=BUDGET_MAX[p?.budget];if(!b)return'—';const t=designCost(d);return t<=b?`${money(b-t)} under`:`${money(t-b)} over`}
+ const cell=(d,k)=>{const f=resolve(d,0);const p=person(d.recipient);switch(k){case'_kind':return d.kind==='set'?'Set: '+d.rings.map(r=>r.role).join(' + '):kindLabel(d);case'_status':return d.status;case'_rating':return '★'.repeat(d.rating)||'—';case'_takes':return takesText(d)||'—';case'_cost':return money(designCost(d));case'_budget':{const b=BUDGET_MAX[p?.budget];if(!b)return'—';const t=designCost(d);return t<=b?`${money(b-t)} under`:`${money(t-b)} over`}
   case'_eng':return d.rings[0].eng.map(e=>e.kind==='Icon'?e.icon+' symbol':e.kind==='Words'||e.kind==='Date'||e.kind==='Initials'||e.kind==='Bible verse reference'?`“${e.text}”`:e.kind).join(', ')||'—';
   case'size':return f.size?sizeLabel(f.size):'—';default:return f[k]||'—'}};
- const rowsHTML=CMP_ROWS.map(([g,rows])=>{const body=rows.map(([k,l])=>{const vals=ds.map(d=>cell(d,k));const diff=new Set(vals).size>1;if(S.ui.diffOnly&&!diff)return'';
+ const rowsHTML=cmpRows(ds).map(([g,rows])=>{const body=rows.map(([k,l])=>{const vals=ds.map(d=>cell(d,k));const diff=new Set(vals).size>1;if(S.ui.diffOnly&&!diff)return'';
    let best=-1;if(k==='_cost'){const n=ds.map(designCost);best=n.indexOf(Math.min(...n))}if(k==='_rating'){const n=ds.map(d=>d.rating);best=n.indexOf(Math.max(...n))}
    return `<tr class="${diff?'diff':''}"><th class="rowh" scope="row">${esc(l)}</th>${vals.map((v,j)=>`<td class="v ${k==='_cost'?'mono':''}">${esc(v)}${j===best&&ds.length>1?`<span class="best">${k==='_cost'?'lowest':'top rated'}</span>`:''}</td>`).join('')}</tr>`}).join('');return body?`<tr class="grp"><td colspan="${ds.length+1}">${g}</td></tr>${body}`:''}).join('');
- el.innerHTML=`<div class="head"><div><div class="eyebrow">Compare</div><h1>Line them up</h1><p class="sub">Up to three designs side by side. Gold marks show the rows where they differ. For a set, the engagement ring (or first ring) is compared, and cost covers the whole set.</p></div>
+ el.innerHTML=`<div class="head"><div><div class="eyebrow">Compare</div><h1>Line them up</h1><p class="sub">Up to three designs side by side. Gold marks show the rows where they differ. For a ring set, the engagement ring (or first ring) is compared, and cost covers the whole set.</p></div>
   <div class="row"><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" id="c-diff" ${S.ui.diffOnly?'checked':''}> Only show differences</label></div></div>
   <div class="panel form3" style="padding:22px">${[0,1,2].map(n=>`<div class="f"><label for="c-s${n}">Design ${n+1}</label><select id="c-s${n}" data-slot="${n}" class="${S.ui.compare[n]&&design(S.ui.compare[n])?'filled':''}"><option value="">None</option>${S.designs.map(d=>`<option value="${d.id}" ${S.ui.compare[n]===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select></div>`).join('')}</div>
-  ${ds.length?`<div class="panel cmpwrap"><table class="cmp"><thead><tr><th class="rowh"></th>${ds.map(d=>`<th><div class="cmpcol">${coverOf(d)?ph(coverOf(d),'hero'):''}<span class="eyebrow">${d.kind==='set'?'Set of '+d.rings.length:'Single ring'}</span><a href="#design-${d.id}">${esc(d.name)}</a><span class="muted" style="font-size:12.5px">${esc(summary(resolve(d,0)))}</span></div></th>`).join('')}</tr></thead><tbody>${rowsHTML}</tbody></table></div>`:'<div class="panel muted" style="padding:40px;text-align:center">Choose at least one design above.</div>'}`;
+  ${ds.length?`<div class="panel cmpwrap"><table class="cmp"><thead><tr><th class="rowh"></th>${ds.map(d=>`<th><div class="cmpcol">${coverOf(d)?ph(coverOf(d),'hero'):''}<span class="eyebrow">${esc(kindLabel(d))}</span><a href="#design-${d.id}">${esc(d.name)}</a><span class="muted" style="font-size:12.5px">${esc(summary(resolve(d,0)))}</span></div></th>`).join('')}</tr></thead><tbody>${rowsHTML}</tbody></table></div>`:'<div class="panel muted" style="padding:40px;text-align:center">Choose at least one design above.</div>'}`;
  $('#c-diff').onchange=e=>{S.ui.diffOnly=e.target.checked;save();render()};
  el.querySelectorAll('[data-slot]').forEach(x=>x.onchange=()=>{const a=[0,1,2].map(n=>S.ui.compare[n]||'');a[+x.dataset.slot]=x.value;S.ui.compare=a;save();render()});
 }
@@ -550,7 +642,7 @@ function vCompare(el){const ids=[...new Set(S.ui.compare.filter(x=>x&&design(x))
 /* ================= Inspiration ================= */
 const TAGS=['Overall look','Center stone shape','Setting','Band style','Color','Engraving idea','Hidden detail'];
 function vShop(el){const tab=S.ui.shop==='finds'?'finds':'stores';
- const head=`<div class="head"><div><div class="eyebrow">Shop</div><h1>${tab==='stores'?'Where to look':'Rings you saved'}</h1><p class="sub">${tab==='stores'?'Well-known places to buy or build a ring. What each one offers is a starting point, so confirm on their site.':'Keep a link to any ring you like with a line about why. Pin it to a design and it goes into that design\'s brief.'}</p></div></div>
+ const head=`<div class="head"><div><div class="eyebrow">Shop</div><h1>${tab==='stores'?'Where to look':'Pieces you saved'}</h1><p class="sub">${tab==='stores'?'Well-known places to buy or build fine jewelry. What each one offers is a starting point, so confirm on their site.':'Keep a link to anything you like with a line about why. Pin it to a design and it goes into that design\'s brief.'}</p></div></div>
  <div class="tabs" role="tablist"><button class="tab ${tab==='stores'?'on':''}" data-tab="stores" role="tab">Stores</button><button class="tab ${tab==='finds'?'on':''}" data-tab="finds" role="tab">Saved finds</button></div>`;
  if(tab==='stores'){const tf=S.ui.storeTag||'';const list=S.stores.filter(x=>!tf||x.tags.includes(tf));
   el.innerHTML=`<div class="narrow">${head}
@@ -595,7 +687,7 @@ function vMeanings(el){const CATS={stone:'Stones',metal:'Metals',color:'Colors',
 }
 
 /* ================= Ring brief ================= */
-function aiPrompt(d){const p=person(d.recipient);const parts=d.rings.map((r,i)=>{const f=resolve(d,i);const a=[];
+function aiPrompt(d){const p=person(d.recipient);if(!isRing(d)){const f=resolve(d,0);return `Photorealistic studio jewelry photograph of ${/s$/.test(noun(d))?'a pair of':/^a/.test(noun(d))?'an':'a'} ${noun(d)}${d.forWho==='Him'?' for a man':''}.\n\n${describe(f)}\n\nStyle: ${(p?.stylePref||[]).join(', ').toLowerCase()||'classic'}. Shot on a dark brown leather surface with soft warm key light, shallow depth of field, crisp detail and true metal color. No people, no text, no watermark.`}const parts=d.rings.map((r,i)=>{const f=resolve(d,i);const a=[];
   a.push(`${r.role}: ${f.metal||f.karat?metalLabel(f):'gold'}${f.finish?' with a '+f.finish.toLowerCase()+' finish':''}`);
   if(f.bandWidth)a.push(`${f.bandWidth} ${f.profile?f.profile.toLowerCase()+' ':''}band`);
   if(hasStone(f))a.push(`${f.carat||''} ${f.stoneColor&&f.stoneColor!=='Colorless'?f.stoneColor.toLowerCase()+' ':''}${(f.shape||'').toLowerCase()} ${f.stoneType.toLowerCase()} center stone, ${f.orientation?f.orientation.toLowerCase()+', ':''}${f.settingType?f.settingType.toLowerCase()+' setting':''}${f.prongCount&&!/Not/.test(f.prongCount)?' with '+f.prongCount+(f.prongStyle?' ('+f.prongStyle.toLowerCase()+')':''):''}${f.headHeight?', '+f.headHeight.toLowerCase()+' head':''}`.replace(/\s+/g,' ').trim());
@@ -608,35 +700,35 @@ function aiPrompt(d){const p=person(d.recipient);const parts=d.rings.map((r,i)=>
   return a.join(', ')+'.'});
  return `Photorealistic studio jewelry photograph of a ${d.kind==='set'?'bridal ring set ('+d.rings.map(r=>r.role.toLowerCase()).join(', ')+') shown stacked together and also side by side':'single '+(d.rings[0].role||'ring').toLowerCase()}.\n\n${parts.join('\n\n')}\n\nStyle: ${(p?.stylePref||[]).join(', ').toLowerCase()||'classic'}. Shot on a dark brown leather surface with soft warm key light, shallow depth of field, crisp facets and true metal color, three-quarter angle plus a side profile view. No hands, no text, no watermark.`}
 function vBrief(el){const d=design(S.ui.design)||S.designs[0];if(!d){location.hash='#designs';return}const p=person(d.recipient);const today=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
- const tbl=(d,i)=>{const f=resolve(d,i);return GROUPS.map(g=>{const rows=visible(g,f).filter(([k])=>f[k]!==''&&f[k]!=null).map(([k,l])=>`<tr><td>${l}</td><td>${esc(k==='size'?sizeLabel(f[k]):f[k])}${d.kind==='set'&&d.sharedKeys.includes(k)?'<span class="tag sh">whole set</span>':''}</td></tr>`).join('');return rows?`<h3>${g.t}</h3><table>${rows}</table>`:''}).join('')};
+ const tbl=(d,i)=>{const f=resolve(d,i);return groupsOf(d).map(g=>{const rows=visible(g,f).filter(([k])=>f[k]!==''&&f[k]!=null).map(([k,l])=>`<tr><td>${l}</td><td>${esc(k==='size'?sizeLabel(f[k]):f[k])}${d.kind==='set'&&d.sharedKeys.includes(k)?'<span class="tag sh">whole set</span>':''}</td></tr>`).join('');return rows?`<h3>${g.t}</h3><table>${rows}</table>`:''}).join('')};
  const prompt=aiPrompt(d);
- el.innerHTML=`<div><a href="#design-${d.id}" class="btn ghost sm back">← Back to design</a></div><div class="head"><div><div class="eyebrow">Ring brief</div><h1>Hand it to a jeweler</h1><p class="sub">One organized document with every choice, size, engraving, meaning and saved listing. Give it to a jeweler, or paste the image prompt into an AI image tool to picture the ring.</p></div>
+ el.innerHTML=`<div><a href="#design-${d.id}" class="btn ghost sm back">← Back to design</a></div><div class="head"><div><div class="eyebrow">${esc(pieceOf(d))} brief</div><h1>Hand it to a jeweler</h1><p class="sub">One organized document with every choice, size, engraving, meaning and saved listing. Give it to a jeweler, or paste the image prompt into an AI image tool to picture it.</p></div>
   <div class="brief-tools"><select id="b-d" class="filled" style="width:auto" aria-label="Design">${S.designs.map(x=>`<option value="${x.id}" ${x.id===d.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="btn" id="b-copy">Copy image prompt</button><button class="btn gold" id="b-pdf">Save as PDF</button></div></div>
  <article class="paper" id="paper">
-  <div class="row" style="justify-content:space-between"><div class="eyebrow">Banded · Ring brief</div><div class="eyebrow">${today}</div></div>
-  <div class="hero"><div><h1>${esc(d.name)}</h1><p class="lede">${d.kind==='set'?`A matched set of ${d.rings.length}: ${esc(d.rings.map(r=>r.role.toLowerCase()).join(', '))}.`:`A single ${esc(d.rings[0].role.toLowerCase())}.`} Designed for ${esc(forNames(d))}. Status: ${esc(d.status)}.</p>
-   <table><tr><td>Total estimate</td><td>${money(designCost(d))}</td></tr><tr><td>Budget</td><td>${esc(p?.budget||'—')}</td></tr><tr><td>Must keep</td><td>${(d.sharedKeys.length&&d.kind==='set'?d.sharedKeys.map(k=>LABEL[k]).join(', ')+' matched across the set':'—')}</td></tr>${takesText(d)?`<tr><td>What we think</td><td>${esc(takesText(d))}</td></tr>`:''}</table></div>
+  <div class="row" style="justify-content:space-between"><div class="eyebrow">${APP} · ${esc(pieceOf(d))} brief</div><div class="eyebrow">${today}</div></div>
+  <div class="hero"><div><h1>${esc(d.name)}</h1><p class="lede">${d.kind==='set'?`A matched set of ${d.rings.length}: ${esc(d.rings.map(r=>r.role.toLowerCase()).join(', '))}.`:`${esc(kindLabel(d))}.`} Designed for ${d.forWho?(d.forWho==='Him'?'him, ':'her, '):''}${esc(forNames(d))}. Status: ${esc(d.status)}.</p>
+   <table><tr><td>Jewelry type</td><td>${esc(pieceOf(d)==='Other ring'?kindLabel(d):pieceOf(d))}</td></tr><tr><td>Total estimate</td><td>${money(designCost(d))}</td></tr><tr><td>Budget</td><td>${esc(p?.budget||'—')}</td></tr><tr><td>Must keep</td><td>${(d.sharedKeys.length&&d.kind==='set'?d.sharedKeys.map(k=>LABEL[k]).join(', ')+' matched across the set':'—')}</td></tr>${takesText(d)?`<tr><td>What we think</td><td>${esc(takesText(d))}</td></tr>`:''}</table></div>
    <div class="spec">${(()=>{const f=resolve(d,0);const h=headline(f);return `<div class="carat">${esc(h.big)}</div><div class="cut">${esc(h.small)}</div><div>${swatch(f.metal)} ${esc(metalLabel(f))}</div>`})()}</div></div>
 
   ${photosOf(d.id).length?`<h2>Photos</h2><div class="pgrid">${photosOf(d.id).slice(0,9).map(x=>`<figure>${ph(x)}<figcaption>${esc([x.note,x.text,x.src==='web'?host(x.page||x.url):''].filter(Boolean).join(' · '))}</figcaption></figure>`).join('')}</div>`:''}
 
   <h2>Who it's for</h2>
-  ${[...new Set(d.rings.map((r,i)=>wearer(d,i)))].map(person).filter(Boolean).map(p=>`${d.rings.some(r=>r.recipient)?`<h3>${esc(p.name)}</h3>`:''}<div class="cols"><table>${[['Name',p.name],['Relationship',p.relation],['Worn on',p.finger],['Ring size',p.size?sizeLabel(p.size):''],['How size was found',p.sizeSource],['Knuckle / fit',p.knuckle]].filter(x=>x[1]).map(([a,b])=>`<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('')}</table>
+  ${[...new Set(d.rings.map((r,i)=>wearer(d,i)))].map(person).filter(Boolean).map(p=>`${d.rings.some(r=>r.recipient)?`<h3>${esc(p.name)}</h3>`:''}<div class="cols"><table>${(isRing(d)?[['Name',p.name],['Relationship',p.relation],['Worn on',p.finger],['Ring size',p.size?sizeLabel(p.size):''],['How size was found',p.sizeSource],['Knuckle / fit',p.knuckle]]:[['Name',p.name],['Relationship',p.relation],['Necklace length',pieceOf(d)==='Necklace'?p.chainLength:''],['Wrist size',pieceOf(d)==='Bracelet'?p.wristSize:''],['Ankle size',pieceOf(d)==='Anklet'?p.ankleSize:'']]).filter(x=>x[1]).map(([a,b])=>`<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('')}</table>
   <table>${[['Likes metals',(p.metals||[]).join(', ')],['Likes stones',(p.stonePref||[]).join(', ')],['Style',(p.stylePref||[]).join(', ')],['Undertone',p.undertone],['Lifestyle',p.lifestyle],['Sensitivities',p.allergy],['Birthstone',p.birthMonth]].filter(x=>x[1]).map(([a,b])=>`<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('')}</table></div>
   ${p.notes?`<p class="lede" style="margin-top:10px">“${esc(p.notes)}”</p>`:''}`).join('')}
 
   ${d.rings.map((r,i)=>{const f=resolve(d,i);return `<h2>${d.kind==='set'?`Ring ${i+1} of ${d.rings.length}: `:''}${esc(r.role)}</h2>
-   <div class="cols"><div>${tbl(d,i).split('<h3>').slice(0,4).join('<h3>')}</div><div>${'<h3>'+tbl(d,i).split('<h3>').slice(4).join('<h3>')}
+   <div class="cols">${(()=>{const ps=tbl(d,i).split('<h3>').filter(Boolean).map(x=>'<h3>'+x);const k=ps.length>4?4:Math.max(1,ps.length-1);return `<div>${ps.slice(0,k).join('')}</div><div>${ps.slice(k).join('')}`})()}
    <h3>Engravings</h3>${r.eng.length?`<table>${r.eng.map(e=>`<tr><td>${esc(e.loc)}</td><td>${esc(e.kind==='Icon'?e.icon+' symbol':e.kind==='Fingerprint'||e.kind==='Handwriting'?e.kind+(e.text?' ('+e.text+')':''):'“'+e.text+'”'+(e.font?' in '+e.font.toLowerCase():''))}</td></tr>`).join('')}</table><div style="margin-top:10px">${strip(f,r.eng)}</div>`:'<p class="lede">None</p>'}
-   <h3>Cost</h3><table>${COSTS.filter(([k])=>r.cost[k]!==''&&r.cost[k]!=null).map(([k,l])=>`<tr><td>${l}</td><td class="mono">${money(r.cost[k])}</td></tr>`).join('')}<tr><td><b>Ring total</b></td><td class="mono">${money(ringCost(r))}</td></tr></table>
+   <h3>Cost</h3><table>${costsOf(d).filter(([k])=>r.cost[k]!==''&&r.cost[k]!=null).map(([k,l])=>`<tr><td>${l}</td><td class="mono">${money(r.cost[k])}</td></tr>`).join('')}<tr><td><b>${isRing(d)?'Ring total':'Total'}</b></td><td class="mono">${money(ringCost(r))}</td></tr></table>
    </div></div>
    <h3>What it means</h3>${meaningsFor(f,r.eng).map(([k,v])=>`<div class="mrow"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}`}).join('')}
 
   ${dFinds(d).length?`<h2>Listings we liked</h2><table>${dFinds(d).map(l=>`<tr>${dFinds(d).some(findPhoto)?`<td class="lthumb">${findPhoto(l)?ph(findPhoto(l)):''}</td>`:''}<td>${esc(l.store)}<br><span style="word-break:break-all;font-size:11px">${esc(l.url)}</span></td><td>${esc(l.desc)}</td></tr>`).join('')}</table>`:''}
   ${d.notes?`<h2>Notes</h2><p>${esc(d.notes)}</p>`:''}
-  <h2>AI image prompt</h2><p class="lede">Paste this into an image tool to picture the ${d.kind==='set'?'set':'ring'}.</p>
+  <h2>AI image prompt</h2><p class="lede">Paste this into an image tool to picture the ${noun(d)}.</p>
   <div class="prompt" id="b-prompt">${esc(prompt)}</div>
-  <div class="foot"><span>Prepared with Banded</span><span>All sizes are US ring sizes.</span></div>
+  <div class="foot"><span>Prepared with ${APP}</span><span>${isRing(d)?'All sizes are US ring sizes.':esc(pieceOf(d))}</span></div>
  </article>`;
  $('#b-d').onchange=e=>{S.ui.design=e.target.value;save();render()};
  $('#b-copy').onclick=()=>{navigator.clipboard?.writeText(prompt).then(()=>toast('Image prompt copied'),()=>{const r=document.createRange();r.selectNodeContents($('#b-prompt'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Prompt selected. Press Copy.')})};
@@ -645,6 +737,19 @@ function vBrief(el){const d=design(S.ui.design)||S.designs[0];if(!d){location.ha
 
 /* ================= Search design ================= */
 function searchTerms(d){const f=resolve(d,0);const t=[];const on=k=>f[k]&&!/^(None|Not applicable|Same as band|Not sure)/.test(f[k]);const lc=x=>String(x).toLowerCase();
+ if(!isRing(d)){const P=pieceOf(d);if(d.forWho==='Him')t.push('mens');
+  if(hasStone(f)){const a=f.carat||f.caratTotal;if(a)t.push(a.replace(/ ct.*/,'').replace(/\.00$/,'')+' carat'+(f.caratTotal?' total':''));if(on('gemSize'))t.push(f.gemSize.replace(' mm','mm'));if(on('stoneColor')&&!/Colorless|Near/.test(f.stoneColor))t.push(lc(f.stoneColor));if(f.shape)t.push(lc(f.shape));t.push(lc(f.stoneType.replace('Natural ','')));if(on('halo'))t.push('halo');if(on('pSetting')&&!/^Prong$/.test(f.pSetting))t.push(lc(short(f.pSetting)))}
+  const st=lc(short(sty(f)).split(' /')[0]);if(st&&!/^(chain|pendant)$/.test(st))t.push(st);
+  if(on('chainStyle')&&(!WHEN.chainStyle||WHEN.chainStyle(f)))t.push(lc(f.chainStyle.split(' /')[0])+' chain');
+  if(on('chainWidth')&&parseFloat(f.chainWidth)>=2)t.push(f.chainWidth.replace(' mm','mm'));
+  if(on('chainLength'))t.push(f.chainLength.replace(/Adjustable /,'').replace(/ in.*/,' inch'));
+  if(on('hoopSize')&&WHEN.hoopSize(f))t.push(f.hoopSize.replace(' mm','mm'));
+  if(on('gauge'))t.push(f.gauge.split(' ')[0].replace('g',' gauge'));
+  if(on('earBack')&&WHEN.earBack(f)&&/Screw|Lever|Flat/.test(f.earBack))t.push(lc(short(f.earBack)));
+  if(P==='Nose ring'&&on('piercingSpot')&&/Septum/.test(f.piercingSpot))t.push('septum');
+  if(f.karat&&/k$/.test(f.karat))t.push(f.karat);if(f.metal)t.push(lc(short(f.metal)));
+  const nn=lc(P==='Nose ring'&&/Septum/.test(f.piercingSpot||'')?'ring':P);if(!t.join(' ').includes(nn.replace(/s$/,'')))t.push(nn);
+  return [...new Set(t.join(' ').split(' '))].join(' ')}
  const band=!hasStone(f);
  if(!band){
   if(f.carat)t.push(f.carat.replace(' ct','').replace(/\.00$/,'')+' carat');
@@ -684,13 +789,13 @@ function vSimilar(el){const d=design(S.ui.design)||S.designs[0];if(!d){location.
  const key=d.id+'|'+q+'|'+where+'|'+pr;const hit=SIM[key];
  const places=[['shopping','Google Shopping'],['images','Google Images'],['pinterest','Pinterest'],...S.stores.map(x=>[x.id,x.name])];
  const saved=r=>S.finds.some(x=>x.url===r.link);
- const results=!cloud.ready?(CLOUD_ON?`<div class="panel" style="padding:32px 24px;text-align:center"><h2>See photos and prices here</h2><p class="sub" style="margin:8px auto 16px">Sign in and matching rings load on this page, ready to scroll and save.</p><button class="btn gold" id="sm-in">Sign in</button></div>`:'')
-  :!hit||hit.busy?'<div class="panel muted" style="padding:40px;text-align:center" id="sm-wait">Finding rings like yours…</div>'
+ const results=!cloud.ready?(CLOUD_ON?`<div class="panel" style="padding:32px 24px;text-align:center"><h2>See photos and prices here</h2><p class="sub" style="margin:8px auto 16px">Sign in and matching pieces load on this page, ready to scroll and save.</p><button class="btn gold" id="sm-in">Sign in</button></div>`:'')
+  :!hit||hit.busy?'<div class="panel muted" style="padding:40px;text-align:center" id="sm-wait">Finding pieces like yours…</div>'
   :hit.err?'<div class="panel" style="padding:32px 24px;text-align:center"><p class="err">Results could not be loaded just now. Try Search again, or open the search on a store below.</p></div>'
   :hit.rows.length?`<div class="rgrid">${hit.rows.map((r,n)=>`<article class="panel rcard"><a href="${esc(r.link)}" target="_blank" rel="noopener" aria-label="${esc(r.title)}">${ph({url:r.image,note:r.title})}</a><div class="body"><div class="tt">${esc(r.title)}</div><div class="dd">${esc(r.store)}</div><div class="foot"><span class="price mono">${esc(r.price||'See site')}</span><div class="row" style="flex-wrap:nowrap;gap:4px"><button class="btn sm" data-keep="${n}" ${saved(r)?'disabled':''}>${saved(r)?'Saved':'Save'}</button><a class="btn sm ghost" href="${esc(r.link)}" target="_blank" rel="noopener">Open ↗</a></div></div></div></article>`).join('')}</div>`
   :'<div class="panel muted" style="padding:40px;text-align:center">Nothing matched. Try fewer search words.</div>';
  el.innerHTML=`<div><a href="#design-${d.id}" class="btn ghost sm back" style="padding-left:0">← Back to design</a></div>
- <div class="head"><div><div class="eyebrow">Similar rings</div><h1>Rings like yours</h1><p class="sub">Searched from the choices you made for “${esc(d.name)}”, so there is nothing to retype. Save a ring you like and it joins this design's finds and its brief.</p></div>
+ <div class="head"><div><div class="eyebrow">Search · ${esc(pieceOf(d))}</div><h1>Pieces like yours</h1><p class="sub">Searched from the choices you made for “${esc(d.name)}”, so there is nothing to retype. Save one you like and it joins this design's finds and its brief.</p></div>
   <div class="row"><select id="sm-d" class="filled" style="width:auto" aria-label="Design">${S.designs.map(x=>`<option value="${x.id}" ${x.id===d.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div></div>
  <form class="panel form2" id="sm-f">
   <div class="f wide"><label for="sm-q"><span>Search words</span><span class="hint">filled in from the design</span></label><textarea id="sm-q" rows="3">${esc(q)}</textarea></div>
@@ -727,7 +832,7 @@ const coverOf=d=>S.photos.find(p=>p.id===d.cover&&p.owner===d.id)||photosOf(d.id
 const findPhoto=x=>x?(S.photos.find(p=>p.id===x.photo&&p.owner===x.id)||photosOf(x.id)[0]):undefined;
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
 const takesText=d=>S.people.filter(p=>d.takes&&d.takes[p.id]).map(p=>p.name+': '+d.takes[p.id]).join(' · ');
-function ph(p,cls=''){const u=photoSrc(p);return `<span class="ph ${cls} ${u?'':'bad'}">${u?`<img src="${esc(u)}" alt="${esc(p.note||'Ring photo')}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('bad');this.remove()">`:''}</span>`}
+function ph(p,cls=''){const u=photoSrc(p);return `<span class="ph ${cls} ${u?'':'bad'}">${u?`<img src="${esc(u)}" alt="${esc(p.note||'Photo')}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('bad');this.remove()">`:''}</span>`}
 function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();
  im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};
  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('not an image'))};im.src=u})}
@@ -743,9 +848,9 @@ async function autoPhoto(find){if(!cloud.ready||findPhoto(find))return;try{const
 function photoSec(d){const ps=photosOf(d.id);const cv=coverOf(d);
  return `<details class="panel sec" data-g="photos" ${S.ui.open.photos!==false?'open':''}><summary><svg class="car" width="12" height="12" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="t">Photos</span><span class="n">${ps.length} added</span></summary>
     <div class="inner" style="grid-template-columns:minmax(0,1fr)">
-     ${ps.length?`<div class="pgrid">${ps.map(p=>`<button type="button" class="pbtn" data-photo="${p.id}" aria-label="Open photo">${ph(p)}${cv&&cv.id===p.id?'<span class="pill cov">Cover</span>':''}</button>`).join('')}</div>`:'<p class="fnote">Real photos only. Add your own pictures, or a ring photo from a store\'s website.</p>'}
+     ${ps.length?`<div class="pgrid">${ps.map(p=>`<button type="button" class="pbtn" data-photo="${p.id}" aria-label="Open photo">${ph(p)}${cv&&cv.id===p.id?'<span class="pill cov">Cover</span>':''}</button>`).join('')}</div>`:'<p class="fnote">Real photos only. Add your own pictures, or a photo from a store\'s website.</p>'}
      <div class="f"><label for="ph-url">From a website</label>
-      <div class="row" style="flex-wrap:nowrap"><input type="text" id="ph-url" placeholder="Paste an image link" style="flex:1;min-width:0"><button type="button" class="btn sm" id="ph-add">Add</button></div><p class="fnote" style="margin-top:2px">${cloud.ready?'Paste the link to the ring\'s page, or to its photo.':'On the store\'s site, press and hold the ring photo (or right-click it), choose Copy image address, then paste it here.'}</p></div>
+      <div class="row" style="flex-wrap:nowrap"><input type="text" id="ph-url" placeholder="Paste an image link" style="flex:1;min-width:0"><button type="button" class="btn sm" id="ph-add">Add</button></div><p class="fnote" style="margin-top:2px">${cloud.ready?'Paste the link to the piece\'s page, or to its photo.':'On the store\'s site, press and hold the photo (or right-click it), choose Copy image address, then paste it here.'}</p></div>
      <div><button type="button" class="btn sm" id="ph-up">+ Upload photos</button><input type="file" id="ph-file" accept="image/*" multiple hidden></div>
     </div></details>`}
 function photoModal(p,d){if(!p)return;const L=$('#layer');const isCover=d&&coverOf(d)&&coverOf(d).id===p.id;
@@ -779,7 +884,7 @@ async function shareModal(d){if(FRAMED){toast('Share links work in the installed
  $('#sh-close').onclick=()=>L.innerHTML='';$('#scrim').onclick=e=>{if(e.target.id==='scrim')L.innerHTML=''};
  $('#sh-link').onfocus=e=>e.target.select();
  $('#sh-copy').onclick=()=>{const done=()=>toast('Link copied');const sel=()=>{$('#sh-link').focus();$('#sh-link').select();toast('Link selected. Press Copy.')};navigator.clipboard?navigator.clipboard.writeText(link).then(done,sel):sel()};
- const sn=$('#sh-send');if(sn)sn.onclick=()=>navigator.share({title:'Banded: '+d.name,url:link}).catch(()=>{})}
+ const sn=$('#sh-send');if(sn)sn.onclick=()=>navigator.share({title:APP+': '+d.name,url:link}).catch(()=>{})}
 /* Shared links come from outside, so everything is rebuilt field by field before it is kept. */
 const tidy=v=>typeof v==='string'?v.replace(/</g,'‹').replace(/>/g,'›').replace(/"/g,'”').slice(0,600):typeof v==='number'&&isFinite(v)?v:Array.isArray(v)?v.slice(0,40).map(tidy):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).slice(0,80).map(([k,x])=>[tidy(k),tidy(x)])):typeof v==='boolean'?v:'';
 const flat=o=>{const r={};Object.entries(o||{}).forEach(([k,v])=>{if(typeof v==='string'||typeof v==='number')r[k]=k==='size'?(+v||''):v});return r};
@@ -790,7 +895,7 @@ function importShared(j){const map={};
   const n={relation:'',notes:'',...flat(p),id:'p'+uid(),size:+p.size||''};['metals','stonePref','stylePref'].forEach(k=>{n[k]=Array.isArray(p[k])?p[k].filter(x=>typeof x==='string').slice(0,2):[]});map[p.id]=n.id;S.people.push(n)});
  if(!S.people.length)S.people=[{id:'p'+uid(),name:'Partner',relation:'',size:'',metals:[],stonePref:[],stylePref:[],notes:''}];if(!person(S.ui.person))S.ui.person=S.people[0].id;
  const src=j.design;const main=map[src.recipient]||S.people[0].id;
- const d={id:'d'+uid(),name:String(src.name||'Shared design').slice(0,80),kind:src.kind==='set'?'set':'single',recipient:main,status:O.status.includes(src.status)?src.status:'Idea',rating:Math.max(0,Math.min(5,Math.round(+src.rating)||0)),notes:String(src.notes||''),
+ const d={id:'d'+uid(),piece:PIECES.includes(src.piece)?src.piece:undefined,forWho:O.forWho.includes(src.forWho)?src.forWho:'',name:String(src.name||'Shared design').slice(0,80),kind:src.kind==='set'?'set':'single',recipient:main,status:O.status.includes(src.status)?src.status:'Idea',rating:Math.max(0,Math.min(5,Math.round(+src.rating)||0)),notes:String(src.notes||''),
   sharedKeys:(Array.isArray(src.sharedKeys)?src.sharedKeys:[]).filter(k=>LABEL[k]),shared:flat(src.shared),takes:{},
   rings:src.rings.slice(0,4).map(r=>{r=r||{};const o={role:String(r.role||'Ring').slice(0,40),f:flat(r.f),eng:(Array.isArray(r.eng)?r.eng:[]).slice(0,8).map(e=>({loc:String(e&&e.loc||'Inside band'),kind:String(e&&e.kind||'Words'),text:String(e&&e.text||'').slice(0,40),font:String(e&&e.font||'Script'),icon:String(e&&e.icon||'')})),cost:{}};
    COSTS.forEach(([k])=>{const v=r.cost&&r.cost[k];o.cost[k]=v===''||v==null||isNaN(+v)?'':+v});if(r.recipient&&map[r.recipient]&&map[r.recipient]!==main)o.recipient=map[r.recipient];return o})};
@@ -816,13 +921,13 @@ const THEMES=[['blush','Blush & navy']];
 function applyTheme(){const t=THEMES.some(x=>x[0]===S.ui.theme)?S.ui.theme:'blush';if(t==='blush')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--top-solid').trim()||'#ffffff';return t}
 function dataMenu(){const el=$('#data');if(!el)return;const who=cloud.user&&(cloud.user.user_metadata&&cloud.user.user_metadata.name||cloud.user.email);const cur=applyTheme();
- el.innerHTML=`<option value="" hidden>Settings</option><option value="guide">Ring guide</option>${CLOUD_ON?`<optgroup label="${cloud.ready?esc('Signed in as '+who):'Account'}">${cloud.ready?'<option value="partner">Invite someone</option><option value="switch">Switch account</option><option value="signout">Sign out</option>':'<option value="signin">Sign in</option><option value="signup">Create account</option>'}</optgroup>`:''}<optgroup label="Data"><option value="sample">Load sample data</option><option value="fresh">Start fresh</option><option value="backup">Download backup</option><option value="restore">Restore from backup</option></optgroup>`;
+ el.innerHTML=`<option value="" hidden>Settings</option><option value="guide">Jewelry guide</option>${CLOUD_ON?`<optgroup label="${cloud.ready?esc('Signed in as '+who):'Account'}">${cloud.ready?'<option value="ask">Partner questionnaire</option><option value="partner">Invite someone</option><option value="switch">Switch account</option><option value="signout">Sign out</option>':'<option value="signin">Sign in</option><option value="signup">Create account</option>'}</optgroup>`:''}<optgroup label="Data"><option value="sample">Load sample data</option><option value="fresh">Start fresh</option><option value="backup">Download backup</option><option value="restore">Restore from backup</option></optgroup>`;
  el.value='';el.dispatchEvent(new Event('dd-sync'))}
 function loadSB(){return new Promise((res,rej)=>{if(window.supabase)return res();const el=document.createElement('script');el.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';el.onload=()=>res();el.onerror=()=>rej(new Error('offline'));document.head.appendChild(el)})}
 function eye(p){const b=$('#'+p+'-eye'),i=$('#'+p+'-pass');if(!b||!i)return;b.onclick=()=>{const on=i.type==='password';i.type=on?'text':'password';b.textContent=on?'Hide':'Show';b.setAttribute('aria-pressed',on);b.classList.toggle('on',on);i.focus()}}
 function gateOff(){const g=$('#gate');if(g)g.remove()}
 function gate(mode){if(!CLOUD_ON)return;let g=$('#gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}
- const wm=document.querySelector('.top .wm');const brand=`<div class="wm" style="justify-content:center">${wm?wm.innerHTML:'Banded'}</div>`;const up=mode==='up';
+ const wm=document.querySelector('.top .wm');const brand=`<div class="wm" style="justify-content:center">${APP}</div><p class="gate-tag">Every heirloom begins with an idea.</p>`;const up=mode==='up';
  const skip='<button type="button" class="btn ghost sm" id="gt-skip">Continue without an account</button>';
  if(mode==='wait'){g.innerHTML=`<div class="gate-card">${brand}<p class="sub" style="margin:0;text-align:center">Opening your designs…</p></div>`;return}
  if(mode==='off'){g.innerHTML=`<div class="panel gate-card">${brand}<p class="sub" style="margin:0;text-align:center">Sign-in could not be reached. Check your connection and try again.</p><button type="button" class="btn gold" id="gt-retry">Try again</button>${skip}</div>`;
@@ -852,7 +957,7 @@ async function cloudStart(user){cloud.user=user;const {data:sid,error}=await clo
  if(error||!sid){setSync('Not synced');toast('Signed in, but the shared designs could not be opened.');return}
  cloud.space=sid;const {data:row}=await cloud.sb.from('spaces').select('data').eq('id',sid).single();
  const remote=row&&row.data&&Array.isArray(row.data.designs)?row.data:null;
- const go=async up=>{cloud.ready=true;if(up){S.ui.space=sid;await cloudPushNow(true)}setSync('Synced');cloudWatch();dataMenu();render();migratePhotos()};
+ const go=async up=>{cloud.ready=true;if(up){S.ui.space=sid;await cloudPushNow(true)}setSync('Synced');cloudWatch();dataMenu();render();migratePhotos();askCheck()};
  if(!remote){dropSample();return go(true)}
  const known=S.ui.space===sid;const real=!S.sample&&(S.designs.length||S.finds.length);
  if(known&&S.ui.dirty)return go(true);
@@ -896,6 +1001,95 @@ function authModal(mode){if(!cloud.sb){toast('Sign-in needs an internet connecti
    L.innerHTML='';await cloudStart(data.session.user);dataMenu();if(cloud.ready)toast('Signed in. Your designs now stay in step.')}
   catch(x){fail('Could not reach the server. Check your connection.')}};
  $(up?'#au-name':'#au-email').focus()}
+/* ================= partner questionnaire ================= */
+/* A short form someone else fills in from a link, with no account. Their answers come back here to review,
+   then are either ignored or turned into a new design. Needs sign-in (table "asks", see supabase/schema.sql). */
+O.bold=['Dainty and delicate','Balanced','Bold statement'];
+const QCOMMON=[['metal','Favorite metal color',()=>O.metals],['stonePref','Favorite kind of stone',()=>O.stonePref],['stylePref','Overall style',()=>O.stylePref],['bold','How bold should it be',()=>O.bold],['allergy','Metal sensitivities',()=>O.allergy]];
+const QSHAPE=['shape','Favorite stone shape',()=>['Round','Oval','Cushion','Princess','Emerald','Pear','Marquise','Radiant','Asscher','Heart']];
+const QRING=[['size','Ring size',()=>O.size],['sizeSource','How do you know your size',()=>O.sizeSource]];
+const QF={
+ 'Engagement ring':[...QRING,QSHAPE,...QCOMMON],'Ring set':[...QRING,QSHAPE,...QCOMMON],'Other ring':[...QRING,QSHAPE,...QCOMMON],'Wedding band':[...QRING,['bandWidth','Band width',()=>O.bandWidth],['finish','Finish',()=>O.finish],...QCOMMON.filter(x=>x[0]!=='bold')],
+ 'Necklace':[['necklaceType','Kind of necklace',()=>O.necklaceType],['chainLength','Favorite length',()=>O.chainLength],QSHAPE,...QCOMMON],
+ 'Bracelet':[['braceletType','Kind of bracelet',()=>O.braceletType],['wristSize','Wrist size, if you know it',()=>O.wristSize],...QCOMMON],
+ 'Earrings':[['earringType','Kind of earrings',()=>O.earringType],['piercing','Worn in',()=>O.piercing],QSHAPE,...QCOMMON],
+ 'Nose ring':[['noseType','Kind of nose ring',()=>O.noseType],['piercingSpot','Piercing',()=>O.piercingSpot],['noseSide','Side',()=>O.noseSide],['gauge','Gauge, if you know it',()=>O.gauge],['metal','Metal',()=>POPT['Nose ring'].metal],['bold','How bold should it be',()=>O.bold]],
+ 'Anklet':[['ankletType','Kind of anklet',()=>O.ankletType],['ankleSize','Ankle size, if you know it',()=>O.ankleSize],...QCOMMON.filter(x=>x[0]!=='stonePref')],
+};
+const qFields=p=>QF[p]||QF['Engagement ring'];
+const qClean=(piece,a)=>{const o={};a=a&&typeof a==='object'?a:{};qFields(piece).forEach(([k,,opts])=>{const v=opts().find(x=>String(x)===String(a[k]));if(v!==undefined)o[k]=v});if(typeof a.notes==='string'&&a.notes.trim())o.notes=tidy(a.notes.trim()).slice(0,600);return o};
+const askLink=id=>location.href.split('#')[0]+'#q='+id;
+const isAskId=x=>/^[0-9a-f-]{8,40}$/i.test(x||'');
+async function askPage(){const id=location.hash.slice(3);let g=$('#gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}
+ const brand=`<div class="wm" style="justify-content:center">${APP}</div><p class="gate-tag">Every heirloom begins with an idea.</p>`;
+ const say=(h,t)=>{g.innerHTML=`<div class="panel gate-card">${brand}<div style="text-align:center"><h2 style="font-size:28px">${h}</h2><p class="sub" style="margin:8px auto 0">${t}</p></div></div>`};
+ if(!CLOUD_ON||!isAskId(id)){say('This link is not valid','Ask for a new link and try again.');return}
+ g.innerHTML=`<div class="gate-card">${brand}<p class="sub" style="margin:0;text-align:center">Opening…</p></div>`;
+ let q=null;try{await loadSB();cloud.sb=cloud.sb||window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);const {data,error}=await cloud.sb.rpc('ask_get',{p_id:id});if(error)throw error;q=data}catch(e){say('Could not open this','Check your connection and open the link again.');return}
+ if(!q||!PIECES.includes(q.piece)){say('This link is not valid','It may have been removed. Ask for a new link.');return}
+ if(q.answered){say('Already answered','Thank you. Your answers were sent.');return}
+ const fs=qFields(q.piece);const who=tidy(String(q.from||'')).slice(0,60);
+ g.innerHTML=`<form class="panel gate-card" id="qf">${brand}<div style="text-align:center"><div class="eyebrow">${esc(q.piece)}</div><h2 style="font-size:28px;margin-top:6px">A few quick questions</h2><p class="sub" style="margin:6px auto 0">${who?esc(who)+' would like to know what you like.':'Someone would like to know what you like.'} Pick what fits and skip anything you are not sure about.</p></div>
+  ${fs.map(([k,l,opts])=>`<div class="f"><label for="q-${k}">${l}</label><select id="q-${k}" data-q="${k}"><option value="">Not sure</option>${opts().map(o=>`<option value="${esc(o)}">${esc(k==='size'?sizeLabel(o):o)}</option>`).join('')}</select></div>`).join('')}
+  <div class="f"><label for="q-notes"><span>Anything else</span><span class="hint">optional</span></label><textarea id="q-notes" rows="3" maxlength="600" placeholder="Things you love, things you would never wear"></textarea></div>
+  <p class="err" id="q-err" hidden></p><button class="btn gold" id="q-go">Send my answers</button></form>`;
+ g.querySelectorAll('select').forEach(s=>s.onchange=()=>s.classList.toggle('filled',!!s.value));
+ $('#qf').onsubmit=async e=>{e.preventDefault();const a={};g.querySelectorAll('[data-q]').forEach(s=>{if(s.value)a[s.dataset.q]=s.value});const n=$('#q-notes').value.trim();if(n)a.notes=n.slice(0,600);
+  $('#q-go').disabled=true;try{const {data,error}=await cloud.sb.rpc('ask_answer',{p_id:id,p_answers:a});if(error)throw error;if(data===false){say('Already answered','Thank you. Your answers were sent.');return}say('Thank you','Your answers are on their way. You can close this page.')}
+  catch(x){$('#q-go').disabled=false;const er=$('#q-err');er.textContent='Could not send. Check your connection and try again.';er.hidden=false}}}
+async function askRows(){const {data,error}=await cloud.sb.from('asks').select('*').eq('space_id',cloud.space);if(error)throw error;return (data||[]).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))}
+async function askCheck(){if(!cloud.ready)return;try{const rows=await askRows();cloud.asks=rows.filter(r=>r.answers);if(view()==='designs'||view()==='people')render()}catch(e){cloud.asks=[]}}
+const askBanner=()=>(cloud.asks||[]).length?`<div class="panel setnote" style="align-items:center;justify-content:space-between;flex-wrap:wrap"><div><b>${esc(cloud.asks.map(r=>r.about).join(' and '))}</b> answered your questionnaire.</div><button class="btn sm gold" data-ask-open>Review</button></div>`:'';
+async function askModal(){const L=$('#layer');if(!cloud.ready){toast(CLOUD_ON?'Sign in to send a questionnaire.':'Questionnaires need an account. This preview has none.');return}
+ let rows=[],setup=false;try{rows=await askRows()}catch(e){setup=true}cloud.asks=rows.filter(r=>r.answers);
+ const me=cloud.user&&cloud.user.user_metadata&&cloud.user.user_metadata.name||'';
+ L.innerHTML=`<div class="scrim" id="scrim"><form class="panel modal" id="ak" style="width:min(480px,100%)"><div><div class="eyebrow">Questionnaire</div><h2 style="font-size:30px;margin-top:6px">Ask what they like</h2><p class="sub" style="margin-top:6px">Send a link to a short form: size, favorite color, shape and style. They need no account. Their answers come back here for you to review.</p></div>
+  ${setup?`<p class="err">Questionnaires need one more setup step in Supabase. Run the questionnaire SQL from the setup notes, then open this again.</p>`:`
+  <div class="f"><label for="ak-who">Who is it for</label><select id="ak-who" class="filled">${S.people.map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('')}<option value="">Someone not listed</option></select></div>
+  <div class="f" id="ak-namew" ${S.people.length?'hidden':''}><label for="ak-name">Their name</label><input type="text" id="ak-name" maxlength="60" autocomplete="off"></div>
+  <div class="f"><label for="ak-piece">Jewelry type</label><select id="ak-piece" class="filled">${PIECES.map(p=>`<option>${p}</option>`).join('')}</select></div>
+  <p class="err" id="ak-err" hidden></p>
+  <div class="row" style="justify-content:flex-end"><button class="btn gold">Create link</button></div>
+  ${rows.length?`<div class="list" style="border-top:1px solid var(--line)">${rows.map(r=>`<div class="li"><div style="min-width:0"><div class="tt">${esc(r.about)} · ${esc(r.piece)}</div><div class="dd">${r.answers?'Answered':'Waiting for an answer'}</div></div><div class="row" style="flex-wrap:nowrap;gap:4px">${r.answers?`<button type="button" class="btn sm gold" data-rev="${r.id}">Review</button>`:`<button type="button" class="btn sm" data-copy="${r.id}">Copy link</button>`}<button type="button" class="btn sm ghost" data-rm="${r.id}">Remove</button></div></div>`).join('')}</div>`:''}`}
+  <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="ak-close">Close</button></div></form></div>`;
+ $('#ak-close').onclick=()=>L.innerHTML='';$('#scrim').onclick=e=>{if(e.target.id==='scrim')L.innerHTML=''};$('#ak').onsubmit=e=>e.preventDefault();if(setup)return;
+ const copy=id=>{const link=askLink(id);const done=()=>toast('Link copied. Send it to them.');if(navigator.share&&!FINE){navigator.share({title:APP,text:'A few quick questions about what you like',url:link}).catch(()=>{});return}navigator.clipboard?navigator.clipboard.writeText(link).then(done,()=>prompt2(link)):prompt2(link)};
+ const prompt2=link=>{const er=$('#ak-err');if(er){er.textContent=link;er.hidden=false;er.style.userSelect='all';er.style.wordBreak='break-all'}};
+ $('#ak-who').onchange=e=>{$('#ak-namew').hidden=!!e.target.value};
+ $('#ak').onsubmit=async e=>{e.preventDefault();const name=($('#ak-who').value||$('#ak-name').value).trim().slice(0,60);const er=$('#ak-err');er.style.userSelect='';if(!name){er.textContent='Enter their name.';er.hidden=false;return}
+  try{const {data,error}=await cloud.sb.from('asks').insert({space_id:cloud.space,created_by:cloud.user.id,about:name,piece:$('#ak-piece').value,from_name:me}).select('id').single();if(error||!data)throw error||0;await askModal();copy(data.id)}
+  catch(x){er.textContent='Could not create the link. Try again.';er.hidden=false}};
+ L.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(b.dataset.copy));
+ L.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{try{await cloud.sb.from('asks').delete().eq('id',b.dataset.rm)}catch(e){}await askCheck();askModal()});
+ L.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>askReview(rows.find(r=>r.id===b.dataset.rev)))}
+function askReview(r){if(!r)return;const L=$('#layer');const a=qClean(r.piece,r.answers);const fs=qFields(r.piece).filter(([k])=>a[k]!==undefined);
+ L.innerHTML=`<div class="scrim" id="scrim"><div class="panel modal" role="dialog" aria-label="Questionnaire answers" style="width:min(480px,100%)"><div><div class="eyebrow">${esc(r.piece)} · answers</div><h2 style="font-size:30px;margin-top:6px">${esc(r.about)}</h2><p class="sub" style="margin-top:6px">Review what they chose. Use it to start a new design, or ignore it and nothing changes.</p></div>
+  <dl class="kv">${fs.map(([k,l])=>`<dt>${l.replace(/, if you know it/,'')}</dt><dd>${esc(k==='size'?sizeLabel(a[k]):a[k])}</dd>`).join('')||'<dt>Answers</dt><dd>Nothing chosen</dd>'}</dl>
+  ${a.notes?`<p class="sub" style="margin:0">“${esc(a.notes)}”</p>`:''}
+  <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="ar-later">Later</button><button class="btn" id="ar-no">Ignore</button><button class="btn gold" id="ar-yes">Create design</button></div></div></div>`;
+ const drop=async()=>{try{await cloud.sb.from('asks').delete().eq('id',r.id)}catch(e){}cloud.asks=(cloud.asks||[]).filter(x=>x.id!==r.id)};
+ $('#ar-later').onclick=()=>L.innerHTML='';$('#scrim').onclick=e=>{if(e.target.id==='scrim')L.innerHTML=''};
+ $('#ar-no').onclick=async()=>{await drop();L.innerHTML='';render();toast('Answers ignored')};
+ $('#ar-yes').onclick=async()=>{const d=askApply(r,a);await drop();L.innerHTML='';location.hash='#design-'+d.id;render();window.scrollTo(0,0);toast('Design created from '+r.about+'\'s answers')}}
+function askApply(r,a){let p=S.people.find(x=>x.name.trim().toLowerCase()===String(r.about).trim().toLowerCase());
+ if(!p){p={id:'p'+uid(),name:tidy(String(r.about)).slice(0,60)||'Partner',sex:'',relation:'',size:'',metals:[],stonePref:[],stylePref:[],notes:''};S.people.push(p)}
+ if(a.size)p.size=+a.size;['sizeSource','allergy','chainLength','wristSize','ankleSize'].forEach(k=>{if(a[k])p[k]=a[k]});
+ [['metal','metals'],['stonePref','stonePref'],['stylePref','stylePref']].forEach(([k,pk])=>{if(a[k]&&O[pk].includes(a[k]))p[pk]=[a[k],...(p[pk]||[]).filter(x=>x!==a[k])].slice(0,2)});
+ const piece=r.piece;const ring=RING_PIECES.includes(piece);const f={};
+ if(a.metal&&O.metal.includes(a.metal)||(!ring&&a.metal&&optsFor({piece,rings:[{}]},'metal').includes(a.metal)))f.metal=a.metal;
+ const st={'Diamond':'Natural diamond','Lab diamond':'Lab diamond','Moissanite':'Moissanite','Pearl':'Pearl','No stone':ring?'None (plain band)':'None'}[a.stonePref];if(st)f.stoneType=st;
+ if(a.shape&&f.stoneType!=='None'&&f.stoneType!=='None (plain band)')f.shape=a.shape;
+ ['bandWidth','finish','necklaceType','chainLength','braceletType','wristSize','earringType','piercing','noseType','piercingSpot','noseSide','gauge','ankletType','ankleSize'].forEach(k=>{if(a[k])f[k]=a[k]});
+ let role=piece,kind='single';const rings=[];const blankCost=()=>({center:'',setting:'',accents:'',band:'',engraving:'',other:''});
+ if(ring){f.size=p.size||'';if(piece==='Ring set'){kind='set';rings.push({role:'Engagement ring',f:{...f,ringType:'Engagement ring'},eng:[],cost:blankCost()},{role:'Wedding band',f:{ringType:'Wedding band',stoneType:'None (plain band)',bandWidth:'2.0 mm'},eng:[],cost:blankCost()})}
+  else{role=piece==='Other ring'?'Stacking ring':piece;f.ringType=role;if(piece==='Wedding band'&&!f.stoneType)f.stoneType='None (plain band)';rings.push({role,f,eng:[],cost:blankCost()})}}
+ else rings.push({role,f,eng:[],cost:blankCost()});
+ const said=[a.bold?'Wants it '+a.bold.toLowerCase()+'.':'',a.stonePref==='Colored gemstone'?'Likes colored gemstones.':'',a.notes?'In their words: “'+a.notes+'”':''].filter(Boolean).join(' ');
+ const d={id:'d'+uid(),piece,forWho:sexOf(p.id)==='Male'?'Him':sexOf(p.id)==='Female'?'Her':'',name:`${p.name}'s ${kind==='set'?'ring set':piece.toLowerCase()}`,kind,recipient:p.id,status:'Idea',rating:0,notes:('From '+p.name+'\'s questionnaire. '+said).trim(),sharedKeys:[],shared:{},rings};
+ if(kind==='set'){d.sharedKeys=['metal','karat','finish','size'];d.shared={metal:f.metal||'',karat:'',finish:'',size:p.size||''};rings.forEach(x=>{delete x.f.metal;delete x.f.size})}
+ S.designs.push(d);S.ui.ring=0;S.ui.person=p.id;save();return d}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-ask-open]')){const r=(cloud.asks||[])[0];if((cloud.asks||[]).length===1)askReview(r);else askModal()}});
+
 async function partnerModal(){if(!cloud.ready)return;const L=$('#layer');let inv=[];try{const {data}=await cloud.sb.from('space_invites').select('email').eq('space_id',cloud.space);inv=data||[]}catch(e){}
  L.innerHTML=`<div class="scrim" id="scrim"><form class="panel modal" id="pt" style="width:min(460px,100%)"><div><div class="eyebrow">Share</div><h2 style="font-size:30px;margin-top:6px">Design together</h2><p class="sub" style="margin-top:6px">Enter your partner's email. When they create an account with it, they open the same designs you see, and changes from either of you show up for both.</p></div>
   <div class="f"><label for="pt-email">Partner's email</label><input type="email" id="pt-email" required></div>
@@ -914,4 +1108,8 @@ enhance();
 dataMenu();
 render();
 idb.load().then(()=>{if(Object.keys(IMG).length)render();checkShare()});
-cloudInit();
+/* No pinch or double-tap zoom: the page only scrolls up and down. */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault());
+if(location.hash.startsWith('#q='))askPage();else cloudInit();
