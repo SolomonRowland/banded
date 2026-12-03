@@ -503,6 +503,7 @@ body:has(#gate.bview) .top,body:has(#gate.bview) .main,body:has(#gate.bview) .bo
 .paper .tile{break-inside:avoid;border:1px solid var(--paper-line);border-radius:14px;padding:12px 14px;margin:0 0 12px;background:#fff}
 .paper .tile h3{margin:0 0 6px;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-family:inherit;font-weight:500}
 .paper .tile dl{margin:0}
+.paper .tile h3 .pn{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--ink);color:#fff;letter-spacing:0;margin-right:.7em;font-weight:500}
 .paper .tile dl>div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--paper-line)}
 .paper .tile dl>div:last-child{border-bottom:0;padding-bottom:0}
 .paper .tile dt{color:var(--paper-muted);flex:none;max-width:48%}

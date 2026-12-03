@@ -9,8 +9,11 @@ selected design. Nothing is stored for it; it is always rendered fresh from the 
 2. **Title and summary tiles**: design name, then four tiles for center stone, metal, size and estimate.
 3. **Notes for the jeweler**: the design's notes, highlighted.
 4. **Specifications** (one block, or one per ring in a set): a to-scale line sketch from `sketch()`,
-   then one rounded tile per field group as in the designer. Groups whose every answer is "None" are
-   folded into a single "Not included" tile. Engravings (with a lettering preview) and cost follow.
+   then numbered tiles. A ring is described part by part in build order (`PARTS` in `vBrief()`):
+   overview, center stone, head, around the center stone, band, stones on the band, metal, hidden
+   details. The small-stone spec joins whichever of halo or band it describes, or gets its own tile
+   marked "halo and band alike" when it covers both. Other jewelry uses its designer groups. Parts
+   whose every answer is "None" fold into one "Not included" tile. Engravings and cost follow.
 5. **Who it is for**: sizes that matter for this jewelry type, and taste.
 6. **Reference photos** and **listings we liked**.
 7. On screen only: what the choices mean, and the AI image prompt from `aiPrompt()`.
