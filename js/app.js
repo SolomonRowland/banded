@@ -805,9 +805,19 @@ function quotesWire(d){const due=$('#d-due');if(!due)return;due.onchange=()=>{d.
 function vBrief(el,viewOnly){const d=design(S.ui.design)||S.designs[0];if(!d){location.hash='#designs';return}const p=person(d.recipient);const today=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
  const set=d.kind==='set';
  const tile=(t,rows,cls='',extra='')=>rows.length||extra?`<section class="tile ${cls}"><h3>${t}</h3>${rows.length?`<dl>${rows.map(([a,b,tag])=>`<div><dt>${a}</dt><dd>${b}${tag?'<span class="tag sh">set</span>':''}</dd></div>`).join('')}</dl>`:''}${extra}</section>`:'';
- const specTiles=(d,i)=>{const f=resolve(d,i);const none=[];const out=groupsOf(d).map(g=>{const rows=visible(g,f).filter(([k])=>f[k]!==''&&f[k]!=null);
-   if(rows.length&&rows.every(([k])=>/^None\b/.test(String(f[k]))&&k!=='stoneType')){rows.forEach(([k,l])=>none.push(l));return ''}
-   return tile(g.t,rows.map(([k,l])=>[l,esc(k==='size'?sizeLabel(f[k]):f[k]),set&&d.sharedKeys.includes(k)]))}).join('');
+ /* On paper a ring is described part by part, in build order, so no heading covers two parts of the ring. */
+ const PARTS=[['Overview',['ringType','style','size','fit','pairing']],['Center stone',['stoneType','stoneColor','shape','carat','colorGrade','clarity','cut','ratio','fluorescence','origin','cert','orientation']],
+  ['Head · holds the center stone',['settingType','prongCount','prongStyle','accentMetal','headHeight','gallery','gallery2','gallery3']],['Around the center stone',['halo','sideStones']],
+  ['Band',['bandWidth','profile','edge']],['Stones on the band',['accentCoverage','accentLayout']],['Metal · whole ring',['metal','karat','finish']],['Hidden details',['insideStones','insideStoneType','insideStonePos','surprise']]];
+ const SMALL=['accentStone','accentSetting','accentCount','accentSize'];const RELABEL={accentCoverage:'Coverage',accentLayout:'Layout',accentStone:'Small stone',accentSetting:'Small stone setting',accentCount:'Number of small stones',accentSize:'Small stone size',gallery:'Gallery detail',style:'Overall style'};
+ const specTiles=(d,i)=>{const f=resolve(d,i);const vis=new Set(groupsOf(d).flatMap(g=>visible(g,f).map(x=>x[0])));const has=k=>vis.has(k)&&f[k]!==''&&f[k]!=null;const on=k=>has(k)&&!/^None\b/.test(String(f[k]));
+  let parts=isRing(d)?PARTS.map(([t,ks])=>[t,ks.slice()]):groupsOf(d).map(g=>[g.t,g.f.map(x=>x[0])]);
+  if(isRing(d)){const small=SMALL.filter(has);const haloOn=on('halo')||on('sideStones'),bandOn=on('accentCoverage');
+   if(small.length){if(haloOn&&bandOn)parts.splice(6,0,['Small stones · halo and band alike',SMALL]);else parts[bandOn||!haloOn?5:3][1].push(...SMALL)}}
+  const none=[];let n=0;const row=k=>[RELABEL[k]||LABEL[k],esc(k==='size'?sizeLabel(f[k]):f[k]),set&&d.sharedKeys.includes(k)];
+  const out=parts.map(([t,ks])=>{const rows=ks.filter(has);if(!rows.length)return '';
+   if(rows.every(k=>/^None\b/.test(String(f[k]))&&k!=='stoneType')){rows.forEach(k=>none.push(LABEL[k]));return ''}
+   return tile(`<b class="pn">${++n}</b>${t}`,rows.map(row))}).join('');
   return out+(none.length?tile('Not included',[],'',`<p>${esc(none.join(', '))}</p>`):'')};
  const engTxt=e=>esc(e.kind==='Icon'?e.icon+' symbol':e.kind==='Fingerprint'||e.kind==='Handwriting'?e.kind+(e.text?' ('+e.text+')':''):'“'+e.text+'”'+(e.font?' in '+e.font.toLowerCase():''));
  const prompt=aiPrompt(d);const f0=resolve(d,0);const h=headline(f0);
@@ -815,7 +825,7 @@ function vBrief(el,viewOnly){const d=design(S.ui.design)||S.designs[0];if(!d){lo
  const stats=[['Center',esc(h.big),esc(h.small)],['Metal',`${swatch(f0.metal)} ${esc(metalLabel(f0))}`,''],
   isRing(d)?['Ring size',esc(wearers.map(w=>w.size?sizeLabel(w.size).split(' · ')[0]:'').filter(Boolean).join(' / ')||'Not set'),wearers.length>1?esc(wearers.map(w=>w.name).join(' / ')):esc(wearers[0]?.finger||'')]:['For',esc(forNames(d)),''],
   ['Estimate',money(designCost(d)),p?.budget?'Budget '+esc(p.budget):'']];
- const who=w=>tile(wearers.length>1?esc(w.name):'Fit and sizing',(isRing(d)?[['Name',w.name],['Worn on',w.finger],['Ring size',w.size?sizeLabel(w.size):''],['Size found by',w.sizeSource],['Knuckle / fit',w.knuckle]]:[['Name',w.name],['Necklace length',pieceOf(d)==='Necklace'?w.chainLength:''],['Wrist size',pieceOf(d)==='Bracelet'?w.wristSize:''],['Ankle size',pieceOf(d)==='Anklet'?w.ankleSize:'']]).filter(x=>x[1]).map(([a,b])=>[a,esc(b)]))
+ const who=w=>tile(wearers.length>1?esc(w.name):'Wearer',(isRing(d)?[['Name',w.name],['Worn on',w.finger],['Size found by',w.sizeSource],['Knuckle / fit',w.knuckle]]:[['Name',w.name],['Necklace length',pieceOf(d)==='Necklace'?w.chainLength:''],['Wrist size',pieceOf(d)==='Bracelet'?w.wristSize:''],['Ankle size',pieceOf(d)==='Anklet'?w.ankleSize:'']]).filter(x=>x[1]).map(([a,b])=>[a,esc(b)]))
   +tile(wearers.length>1?esc(w.name)+': taste':'Taste',[['Metals',(w.metals||[]).join(', ')],['Stones',(w.stonePref||[]).join(', ')],['Style',(w.stylePref||[]).join(', ')],['Undertone',w.undertone],['Lifestyle',w.lifestyle],['Sensitivities',w.allergy],['Birthstone',w.birthMonth]].filter(x=>x[1]).map(([a,b])=>[a,esc(b)]),'',w.notes?`<p class="q">“${esc(w.notes)}”</p>`:'');
  const findTiles=dFinds(d).map(l=>`<section class="tile find">${findPhoto(l)?`<div class="lthumb">${ph(findPhoto(l))}</div>`:''}<div><h3>Listing we liked · ${esc(l.store)}</h3><p>${esc(l.desc)}</p><p class="u">${esc(l.url)}</p></div></section>`).join('');
  const means=d.rings.map((r,i)=>meaningsFor(resolve(d,i),r.eng)).flat().filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i).map(([k,v])=>`<div class="mrow"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('');
