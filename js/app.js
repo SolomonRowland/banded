@@ -82,7 +82,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=n=>'$'+Math.round(n||0).toLocaleString('en-US');
 const person=id=>S.people.find(p=>p.id===id);
 const design=id=>S.designs.find(d=>d.id===id);
-function resolve(d,i){const r=d.rings[i];const o={...r.f};d.sharedKeys.forEach(k=>{if(k==='size'&&r.recipient&&r.recipient!==d.recipient)return;o[k]=d.shared[k]});Object.defineProperty(o,'_p',{value:pieceOf(d),enumerable:false});return o}
+function resolve(d,i){const r=d.rings[i];const o={...r.f};d.sharedKeys.forEach(k=>{if(k==='size'&&r.recipient&&r.recipient!==d.recipient)return;o[k]=d.shared[k]});Object.defineProperty(o,'_p',{value:pieceOf(d),enumerable:false});Object.defineProperty(o,'_m',{value:designMale(d,i),enumerable:false});return o}
 function getV(d,i,k){const r=d.rings[i];if(d.kind==='set'&&d.sharedKeys.includes(k)&&!(k==='size'&&r.recipient&&r.recipient!==d.recipient))return d.shared[k]??'';return r.f[k]??''}
 function setV(d,i,k,v){if(d.kind==='set'&&d.sharedKeys.includes(k)&&!(k==='size'&&d.rings[i].recipient&&d.rings[i].recipient!==d.recipient))d.shared[k]=v;else d.rings[i].f[k]=v;save()}
 const ringCost=r=>COSTS.reduce((a,[k])=>a+(+r.cost[k]||0),0);
@@ -155,7 +155,7 @@ function closeDD(){if(ddOpen){ddOpen.pop.remove();ddOpen.btn.setAttribute('aria-
 function enhance(){if(!FINE)return;document.querySelectorAll('select:not([data-dd])').forEach(sel=>{sel.dataset.dd='1';
  const btn=document.createElement('button');btn.type='button';btn.className='ddb';if(sel.id)btn.id=sel.id+'-dd';
  const lab=sel.getAttribute('aria-label')||(sel.id&&document.querySelector('label[for="'+sel.id+'"] span,label[for="'+sel.id+'"]')?.firstChild?.textContent)||'';
- const sync=()=>{const o=sel.selectedOptions[0];btn.textContent=o?o.textContent:'';btn.classList.toggle('filled',!!o&&(o.value!==''||sel.classList.contains('filled')));if(lab)btn.setAttribute('aria-label',lab.trim()+': '+btn.textContent)};
+ const sync=()=>{const o=sel.selectedOptions[0];btn.textContent=o?o.textContent.replace(STAR,' ★'):'';btn.classList.toggle('filled',!!o&&(o.value!==''||sel.classList.contains('filled')));if(lab)btn.setAttribute('aria-label',lab.trim()+': '+btn.textContent)};
  sync();btn.setAttribute('aria-haspopup','listbox');btn.setAttribute('aria-expanded','false');
  if(sel.style.width==='auto')btn.style.width='auto';if(sel.style.flex)btn.style.flex=sel.style.flex;
  sel.classList.add('dd-native');sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');sel.after(btn);
@@ -163,7 +163,7 @@ function enhance(){if(!FINE)return;document.querySelectorAll('select:not([data-d
  btn.onclick=()=>ddOpen&&ddOpen.btn===btn?closeDD():openDD(sel,btn);
  btn.onkeydown=e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();openDD(sel,btn)}}})}
 function openDD(sel,btn){closeDD();const pop=document.createElement('div');pop.className='dd-pop';pop.setAttribute('role','listbox');
- const item=o=>o.hidden?'':`<div class="dd-opt ${o.selected?'sel':''} ${o.value===''?'ph':''}" role="option" aria-selected="${o.selected}" data-v="${esc(o.value)}" tabindex="-1">${esc(o.textContent)}</div>`;
+ const item=o=>o.hidden?'':`<div class="dd-opt ${o.selected?'sel':''} ${o.value===''?'dd-ph':''}" role="option" aria-selected="${o.selected}" data-v="${esc(o.value)}" tabindex="-1">${esc(o.textContent).replace(STAR,'<span class="dd-star">★ common choice</span>')}</div>`;
  pop.innerHTML=[...sel.children].map(ch=>ch.tagName==='OPTGROUP'?`<div class="dd-grp">${esc(ch.label)}</div>`+[...ch.children].map(item).join(''):item(ch)).join('');
  document.body.appendChild(pop);
  const r=btn.getBoundingClientRect();const H=Math.min(pop.scrollHeight+14,320);const below=window.innerHeight-r.bottom-90;
@@ -468,16 +468,23 @@ function newModal(pre){if(!S.people.length){toast('Add who it is for under Peopl
   S.designs.push(d);S.ui.ring=0;save();L.innerHTML='';location.hash='#design-'+d.id;if(ring)toast(`Size ${p.size} filled in from ${p.name}'s profile`)};}
 
 /* ================= Designer ================= */
-function field(d,i,k,label){const v=getV(d,i,k);let opts=optsFor(d,k);if(k==='ringType'&&designMale(d,i))opts=[...new Set([...MALE_RINGS,...(v?[v]:[])])];if(v!==''&&v!=null&&!opts.some(o=>String(o)===String(v)))opts=[v,...opts];const isSet=d.kind==='set';const shared=isSet&&d.sharedKeys.includes(k);
+/* The usual pick for each dropdown, from general jewelry-trade norms. A guide for anyone who wants the standard choice. */
+const COMMON={fit:['Comfort fit'],profile:['Half-round'],style:['Solitaire'],pairing:['Flush fit with partner ring'],metal:['Yellow gold','White gold'],karat:['14k'],finish:['High polish'],accentMetal:['Same as band'],edge:['Plain'],stoneType:['Natural diamond','Lab diamond'],stoneColor:['Colorless'],shape:['Round','Oval'],carat:['1.00 ct','1.50 ct'],colorGrade:['G','H'],clarity:['VS1','VS2'],cut:['Excellent'],cert:['GIA','IGI'],fluorescence:['None'],orientation:['North-south'],settingType:['Prong'],prongCount:['4 prongs','6 prongs'],prongStyle:['Claw'],headHeight:['Medium'],halo:['None'],sideStones:['None'],accentSetting:['Pavé'],accentCoverage:['Half way'],insideStones:['None'],chainLength:['18 in (princess)'],chainStyle:['Cable'],clasp:['Lobster'],gauge:['20g (0.8 mm)','18g (1.0 mm)']};
+function commonFor(d,i,k){const f=resolve(d,i);if(k==='bandWidth')return /Men/.test(f.ringType||'')||designMale(d,i)?['6.0 mm']:/Engagement|Promise/.test(f.ringType||'')?['1.8 mm','2.0 mm']:['2.0 mm'];
+ if(k==='metal'&&pieceOf(d)==='Nose ring')return ['Titanium (implant grade)'];if(k==='fit'&&/Engagement|Promise/.test(f.ringType||''))return ['Standard fit','Comfort fit'];return COMMON[k]||[]}
+const STAR=' ★ common choice';
+function field(d,i,k,label){const pop=commonFor(d,i,k);const v=getV(d,i,k);let opts=optsFor(d,k);if(k==='ringType'&&designMale(d,i))opts=[...new Set([...MALE_RINGS,...(v?[v]:[])])];if(v!==''&&v!=null&&!opts.some(o=>String(o)===String(v)))opts=[v,...opts];const isSet=d.kind==='set';const shared=isSet&&d.sharedKeys.includes(k);
  const p=person(d.rings[i].recipient||d.recipient);const pre=k==='size'&&p&&+v===+p.size;
  const lab=k==='size'?sizeLabel:x=>x;
  return `<div class="f ${shared?'shared':''}"><label for="f-${k}"><span class="lb">${label}${HELP[k]?`<button type="button" class="info ${HELPK===k?'on':''}" data-help="${k}" aria-label="About ${esc(label.toLowerCase())}" aria-expanded="${HELPK===k}">i</button>`:''}</span>${pre?`<span class="prefill">from ${esc(p.name)}</span>`:''}${isSet?`<button type="button" class="link ${shared?'on':''}" data-share="${k}" title="${shared?'Shared by every ring in the set':'Only this ring'}">${shared?'⛓ All rings':'This ring'}</button>`:''}</label>
- <select id="f-${k}" data-k="${k}" class="${v!==''&&v!=null?'filled':''}"><option value="">Choose…</option>${opts.map(o=>`<option value="${esc(o)}" ${String(o)===String(v)?'selected':''}>${esc(lab(o))}</option>`).join('')}</select>${HELPK===k&&HELP[k]?helpTile(k):''}</div>`}
+ <select id="f-${k}" data-k="${k}" class="${v!==''&&v!=null?'filled':''}"><option value="">Choose…</option>${opts.map(o=>`<option value="${esc(o)}" ${String(o)===String(v)?'selected':''}>${esc(lab(o))}${pop.includes(o)?STAR:''}</option>`).join('')}</select>${HELPK===k&&HELP[k]?helpTile(k):''}</div>`}
 function visible(g,f){const on=k=>f[k]&&f[k]!=='None';
  if(g.p){const a=g.f.filter(([k])=>!WHEN[k]||WHEN[k](f));return g.id==='center'&&!hasStone(f)?a.slice(0,1):g.id==='accents'&&!on('halo')&&!f.accentStone?a.slice(0,2):a}
  if(g.id==='center')return hasStone(f)?g.f.filter(([k])=>k==='ratio'?!!f.shape&&!['Round','Asscher','Heart'].includes(f.shape):k==='fluorescence'?/diamond/i.test(f.stoneType):true):g.f.slice(0,1);
  if(g.id==='setting')return hasStone(f)?g.f.filter(([k])=>k==='gallery2'?on('gallery')&&f.gallery!=='Plain':k==='gallery3'?on('gallery')&&f.gallery!=='Plain'&&on('gallery2'):true):[];
- if(g.id==='accents')return on('halo')||on('sideStones')||on('accentCoverage')?g.f:g.f.slice(0,3);
+ /* Halo and side stones need a center stone. A ring for him starts with no stone sections at all; choosing a stone brings them back. */
+ if(g.id==='accents'){const any=on('halo')||on('sideStones')||on('accentCoverage');if(f._m&&!hasStone(f)&&!any)return [];const a=any?g.f:g.f.slice(0,3);return hasStone(f)?a:a.filter(([k])=>(k!=='halo'&&k!=='sideStones')||on(k))}
+ if(g.id==='metal')return g.f.filter(([k])=>k!=='accentMetal'||hasStone(f)||(on('accentMetal')&&f.accentMetal!=='Same as band'));
  if(g.id==='hidden')return on('insideStones')?g.f:g.f.filter(([k])=>k==='insideStones'||k==='surprise');
  return g.f}
 const wearer=(d,i)=>d.rings[i].recipient||d.recipient;
@@ -494,7 +501,7 @@ function vDesigner(el){const id=location.hash.slice(8);const d=design(id);if(!d)
  const isSet=d.kind==='set';
  el.innerHTML=`<div><a href="#designs" class="btn ghost sm" style="padding-left:0">← All designs</a></div>
  <div class="dhead"><div style="flex:1;min-width:240px"><div class="eyebrow">${esc(isSet?'Ring set':kindLabel(d))} · ${FORWHO[d.forWho]?FORWHO[d.forWho]+' · ':'for '}${esc(forNames(d))}</div><input class="title-input" id="d-name" value="${esc(d.name)}" aria-label="Design name"></div>
-  <div class="row"><select id="d-status" class="filled" style="width:auto">${O.status.map(s=>`<option ${s===d.status?'selected':''}>${s}</option>`).join('')}</select>
+  <div class="row">${isRing(d)?`<select id="d-who" class="filled" style="width:auto" aria-label="Designed for">${d.forWho?'':'<option value="">Designed for…</option>'}${O.forWho.map(w=>`<option value="${w}" ${w===d.forWho?'selected':''}>For ${w==='Myself'?'myself':w.toLowerCase()}</option>`).join('')}</select>`:''}<select id="d-status" class="filled" style="width:auto">${O.status.map(s=>`<option ${s===d.status?'selected':''}>${s}</option>`).join('')}</select>
   <span class="stars" id="d-stars" aria-label="Rating">${[1,2,3,4,5].map(n=>`<button data-r="${n}" class="${n<=d.rating?'on':''}" aria-label="${n} stars">★</button>`).join('')}</span>
   <button class="btn sm gold" id="d-search">Search design</button><button class="btn sm" id="d-brief">Brief</button><select id="d-more" style="width:auto" aria-label="More"><option value="">More</option><option value="guide">Guide</option><option value="share">Share link</option><option value="dup">Duplicate design</option><option value="del">Delete design</option></select></div></div>
  ${isSet?`<div class="tabs" role="tablist">${d.rings.map((rr,j)=>{return `<button class="tab ${j===i?'on':''}" data-ring="${j}" role="tab">${esc(rr.role)}${rr.recipient&&rr.recipient!==d.recipient?` <span class="muted" style="font-weight:500">· ${esc(person(rr.recipient)?.name)}</span>`:''}</button>`}).join('')}</div>
@@ -545,7 +552,7 @@ function vDesigner(el){const id=location.hash.slice(8);const d=design(id);if(!d)
  // events
  $('#d-save').onclick=()=>{save();location.hash='#designs';toast(`“${d.name}” saved`)};
  $('#d-name').oninput=e=>{d.name=e.target.value;save()};
- $('#d-status').onchange=e=>{d.status=e.target.value;save()};
+ $('#d-status').onchange=e=>{d.status=e.target.value;save()};{const w=$('#d-who');if(w)w.onchange=()=>{d.forWho=w.value;save();render()}}
  $('#d-stars').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;d.rating=+b.dataset.r===d.rating?0:+b.dataset.r;save();render()};
  $('#d-brief').onclick=()=>location.hash='#brief';
  $('#d-search').onclick=()=>{location.hash='#similar'};
