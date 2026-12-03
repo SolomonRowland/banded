@@ -53,7 +53,10 @@ There is no build step. Fonts load from Google Fonts; the Supabase client loads 
   to review, and can be ignored or turned into a new design.
 - **Compare**: up to three designs side by side, differences marked.
 - **Shop**: stores tagged by what they offer, and saved links to pieces you liked, with photos.
-- **Brief**: the full specification with photos, headed by the jewelry type, printable as a PDF.
+- **Brief**: a one-page sheet of rounded tiles with a to-scale line sketch, every spec, notes and photos. Print it as a PDF or copy a read-only link (`#b=`) for a jeweler. The link holds the design itself; nothing is uploaded.
+- **Sketch**: `sketch(f)` draws a top view and profile in millimetres from the chosen options. No images, no AI.
+- **Quotes & timing**: a needed-by date with an order-by countdown, and private jeweler quotes per design.
+- **Forgot password**: the sign-in page emails a reset link through Supabase; opening it asks for a new password.
 
 ## Photos
 
