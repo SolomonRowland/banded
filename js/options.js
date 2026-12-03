@@ -26,7 +26,7 @@ const ICONS={
 const O={
  ringType:['Engagement ring','Wedding band','Eternity band','Anniversary band','Promise ring','Enhancer / ring guard','Men\'s wedding band'],
  size:SIZES,
- fit:['Standard fit','Comfort fit','Euro shank (squared base)','Low dome','Sizing beads','Adjustable shank'],
+ fit:['Standard fit','Comfort fit','Light comfort fit','Heavy comfort fit','Euro shank (squared base)','Low dome','Sizing beads','Adjustable shank'],
  bandWidth:['1.3 mm','1.5 mm','1.8 mm','2.0 mm','2.3 mm','2.5 mm','3.0 mm','4.0 mm','5.0 mm','6.0 mm','7.0 mm','8.0 mm'],
  profile:['Flat','Half-round','Domed','Knife-edge','Square','Tapered','Cathedral shoulders','Split shank','Twisted','Bypass'],
  style:['Solitaire','Halo','Hidden halo','Three-stone','Toi et moi (two stones)','Vintage / estate','Art Deco','Pavé','Bezel','Cluster','Nature-inspired','Minimal','Stacked band','Plain band'],
@@ -98,7 +98,7 @@ const O={
 const BUDGET_MAX={'Under $1,500':1500,'$1,500–3,000':3000,'$3,000–5,000':5000,'$5,000–8,000':8000,'$8,000–12,000':12000,'$12,000–20,000':20000,'$20,000+':30000};
 
 const GROUPS=[
- {id:'band',t:'Fit & band',f:[['ringType','Ring type'],['size','Ring size'],['fit','Fit'],['bandWidth','Band width'],['profile','Band profile'],['style','Overall style'],['pairing','Fit with partner ring']]},
+ {id:'band',t:'Fit & band',f:[['ringType','Ring type'],['size','Ring size'],['fit','Ring fit'],['bandWidth','Band width'],['profile','Band profile'],['style','Overall style'],['pairing','Fit with partner ring']]},
  {id:'metal',t:'Metal',f:[['metal','Metal'],['karat','Purity'],['finish','Finish'],['accentMetal','Prong metal'],['edge','Edge detail']]},
  {id:'center',t:'Center stone',f:[['stoneType','Stone'],['stoneColor','Stone color'],['shape','Shape'],['carat','Carat weight'],['colorGrade','Color grade'],['clarity','Clarity'],['cut','Cut grade'],['ratio','Length to width'],['fluorescence','Fluorescence'],['origin','Origin'],['cert','Certificate'],['orientation','Orientation']]},
  {id:'setting',t:'Setting & head',f:[['settingType','Setting'],['prongCount','Prongs'],['prongStyle','Prong style'],['headHeight','Head height'],['gallery','Gallery (side view)'],['gallery2','Second gallery detail'],['gallery3','Third gallery detail']]},

@@ -493,11 +493,13 @@
               "maximum": 13
             },
             "fit": {
-              "description": "Fit & band: Fit. Used by: rings",
+              "description": "Fit & band: Ring fit. Used by: rings",
               "enum": [
                 "",
                 "Standard fit",
                 "Comfort fit",
+                "Light comfort fit",
+                "Heavy comfort fit",
                 "Euro shank (squared base)",
                 "Low dome",
                 "Sizing beads",
@@ -1644,11 +1646,13 @@
               "maximum": 13
             },
             "fit": {
-              "description": "Fit & band: Fit. Used by: rings",
+              "description": "Fit & band: Ring fit. Used by: rings",
               "enum": [
                 "",
                 "Standard fit",
                 "Comfort fit",
+                "Light comfort fit",
+                "Heavy comfort fit",
                 "Euro shank (squared base)",
                 "Low dome",
                 "Sizing beads",
