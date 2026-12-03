@@ -63,10 +63,11 @@ if(!S.stores)S.stores=JSON.parse(JSON.stringify(STORES0));if(!S.finds)S.finds=[]
 /* Optional sign-in and sync. Stays off until js/config.js holds a Supabase URL and key. */
 const CFG=window.BANDED_CONFIG||{};
 const CLOUD_ON=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
+const RECOVER=/[#&]type=recovery/.test(location.hash),AUTH_ERR=/[#&]error_code=/.test(location.hash);
 const cloud={sb:null,user:null,space:null,ready:false,t:0,last:''};
 let saveWarned=false;
-function localSave(){try{localStorage.setItem('banded-v1',JSON.stringify(S));saveWarned=false}catch(e){if(!saveWarned){saveWarned=true;toast('Could not save on this device. Storage may be full.')}}}
-function save(){localSave();cloudPush()}
+function localSave(){if(VIEW_ONLY)return;try{localStorage.setItem('banded-v1',JSON.stringify(S));saveWarned=false}catch(e){if(!saveWarned){saveWarned=true;toast('Could not save on this device. Storage may be full.')}}}
+function save(){if(VIEW_ONLY)return;localSave();cloudPush()}
 /* Uploaded photos live in IndexedDB (too large for localStorage). IMG is the in-memory copy: photo id -> data URL. */
 const IMG={};
 const idb={db:null,
@@ -190,7 +191,7 @@ function renderNav(){const v=view();const on=k=>v===k||(k==='designs'&&['designe
  $('#nav').innerHTML=NAV.map(([k,l,d])=>`<a href="#${k}" class="${on(k)?'on':''}" ${on(k)?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${l}</a>`).join('')}
 function migrate(){S.people.forEach(p=>{if(p.sex==='Female')p.sex='Her';else if(p.sex==='Male')p.sex='Him';else if(!p.sex&&p.relation)p.sex=/^(Husband|Groom|Fiancé)$/.test(p.relation)?'Him':/^(Wife|Bride|Fiancée)$/.test(p.relation)?'Her':'';if('relation' in p)delete p.relation})}
 function render(){migrate();renderNav();const g=$('#gear');if(g)g.classList.toggle('on',view()==='settings');VIEWS[view()]($('#view'))}
-window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#q=')){askPage();return}if(location.hash.startsWith('#s=')){checkShare();return}closeDD();$('#layer').innerHTML='';render();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{if(VIEW_ONLY){location.reload();return}if(location.hash.startsWith('#b=')){briefPage();return}if(location.hash.startsWith('#q=')){askPage();return}if(location.hash.startsWith('#s=')){checkShare();return}closeDD();$('#layer').innerHTML='';render();window.scrollTo(0,0)});
 const FRAMED=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 function confirmBox(title,text,ok,fn){const L=$('#layer');L.innerHTML=`<div class="scrim" id="scrim"><div class="panel modal" role="alertdialog" aria-label="${esc(title)}" style="width:min(440px,100%)"><div><h2>${esc(title)}</h2><p class="sub">${esc(text)}</p></div><div class="row" style="justify-content:flex-end"><button class="btn ghost" id="cb-no">Cancel</button><button class="btn gold" id="cb-yes">${esc(ok)}</button></div></div></div>`;
  $('#cb-no').onclick=()=>L.innerHTML='';$('#scrim').onclick=e=>{if(e.target.id==='scrim')L.innerHTML=''};$('#cb-yes').onclick=()=>{L.innerHTML='';fn()};$('#cb-no').focus()}
@@ -502,7 +503,7 @@ function vDesigner(el){const id=location.hash.slice(8);const d=design(id);if(!d)
   <div class="stage">
    <div class="panel preview">${coverOf(d)?ph(coverOf(d),'hero'):''}<h3>${esc(r.role)} at a glance</h3>
     <div class="glance">${(()=>{const h=headline(f);return `<div class="carat">${esc(h.big)}</div><div class="cut">${esc(h.small)}</div>${stoneMM(f)?`<div class="mm">${stoneMM(f)}</div>`:''}<div class="metal">${swatch(f.metal)}${esc(metalLabel(f))}</div>`})()}</div>
-    <p style="margin:0;font-size:13.5px;color:var(--muted)">${esc(describe(f))}</p>
+    ${sketch(f)}<p style="margin:0;font-size:13.5px;color:var(--muted)">${esc(describe(f))}</p>${dueInfo(d)?`<p class="duenote ${dueInfo(d).late?'late':''}" style="margin:0">${esc(dueInfo(d).text)}</p>`:''}
     ${isSet?`<div class="setlist">${d.rings.map((x,j)=>`<div><b>${esc(x.role)}</b><span class="muted" style="text-align:right">${esc(summary(resolve(d,j)))}</span></div>`).join('')}</div>`:''}
     ${isRing(d)?`<div><h3 style="margin-bottom:8px">Engraving · ${esc(r.role)}</h3><div class="strip">${strip(f,r.eng)}</div></div>`:''}
     <dl class="kv">${isRing(d)?`<dt>Size</dt><dd>${f.size?sizeLabel(f.size):'—'}</dd><dt>Center</dt><dd>${hasStone(f)?esc([f.carat,f.shape].filter(Boolean).join(' ')):'None'}</dd>`:`<dt>Type</dt><dd>${esc(short(sty(f))||'—')}</dd>${SIZEKEY[f._p]?`<dt>Size</dt><dd>${esc(short(f[SIZEKEY[f._p]])||'—')}</dd>`:''}<dt>Stone</dt><dd>${hasStone(f)?esc([stoneAmt(f),f.shape].filter(Boolean).join(' ')||f.stoneType):'None'}</dd>`}<dt>Metal</dt><dd>${esc(f.metal||f.karat?metalLabel(f):'—')}</dd><dt>${isRing(d)?'This ring':'Total'}</dt><dd>${money(ringCost(r))}</dd>${isSet?`<dt>Whole set</dt><dd style="font-weight:500">${money(designCost(d))}</dd>`:''}</dl>
@@ -535,6 +536,7 @@ function vDesigner(el){const id=location.hash.slice(8);const d=design(id);if(!d)
      <div class="f"><label>Pieces you found for this design <span class="hint">links to real listings</span></label>
      <div class="links">${dFinds(d).map(x=>`<div class="lrow">${findPhoto(x)?ph(findPhoto(x),'thumb'):''}<a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.store)} ↗</b> <span class="muted">${esc(x.desc)}</span></a><button class="btn sm ghost" data-fdel="${x.id}">Unlink</button></div>`).join('')}
      <div class="row" style="flex-wrap:nowrap;margin-top:6px"><input type="text" id="l-url" placeholder="Paste a link to a piece you found" style="flex:2" aria-label="Link"><select id="l-store" style="flex:1" aria-label="Store"><option value="">Store…</option>${S.stores.map(x=>`<option>${esc(x.name)}</option>`).join('')}<option>Other</option></select><button class="btn sm" id="l-add">Link</button></div></div></div></div></details>
+   ${quotesSec(d)}
    <details class="panel sec" data-g="dnotes" ${S.ui.open.dnotes===false?'':'open'}><summary><svg class="car" width="12" height="12" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="t">Notes</span><span class="n">${d.notes?'added':'empty'}</span></summary>
     <div class="inner" style="grid-template-columns:minmax(0,1fr)">
      <div class="f"><label for="d-notes">Notes for the jeweler <span class="hint">prints at the top of the brief</span></label><textarea id="d-notes" rows="4" placeholder="Anything a dropdown can not say: a detail to match, a deadline, a question to ask.">${esc(d.notes)}</textarea></div></div></details>
@@ -577,7 +579,7 @@ function vDesigner(el){const id=location.hash.slice(8);const d=design(id);if(!d)
  {const ae=$('#add-eng');if(ae)ae.onclick=()=>{r.eng.push({loc:engLocs(d)[0]||'Inside band',kind:'Words',text:'',font:'Script',icon:''});save();keepScroll()}}
  el.querySelectorAll('[data-c]').forEach(inp=>inp.oninput=()=>{r.cost[inp.dataset.c]=inp.value===''?'':+inp.value;save()});
  el.querySelectorAll('[data-c]').forEach(inp=>inp.onchange=()=>keepScroll());
- $('#d-notes').oninput=e=>{d.notes=e.target.value;save()};
+ $('#d-notes').oninput=e=>{d.notes=e.target.value;save()};quotesWire(d);
  $('#l-add').onclick=()=>{let u=$('#l-url').value.trim();if(!u){toast('Paste a link first');return}if(!/^https?:\/\//.test(u))u='https://'+u;let st=$('#l-store').value;if(!st){const m=S.stores.find(x=>u.includes(x.domain));st=m?m.name:'Other'}const nf={id:'f'+uid(),url:u,store:st,desc:summary(resolve(d,0)),tag:'Overall look',liked:true,design:d.id};S.finds.unshift(nf);save();keepScroll();autoPhoto(nf);toast('Listing linked to this design')};
  el.querySelectorAll('[data-fdel]').forEach(b=>b.onclick=()=>{const x=S.finds.find(y=>y.id===b.dataset.fdel);if(x)x.design='';save();keepScroll()});
 }
@@ -715,10 +717,98 @@ function aiPrompt(d){const p=person(d.recipient);if(!isRing(d)){const f=resolve(
   if(f.pairing&&r.role!=='Partner band')a.push(f.pairing.toLowerCase());
   return a.join(', ')+'.'});
  return `Photorealistic studio jewelry photograph of a ${d.kind==='set'?'matching ring set ('+d.rings.map(r=>r.role.toLowerCase()).join(', ')+') shown stacked together and also side by side':'single '+(d.rings[0].role||'ring').toLowerCase()}.\n\n${parts.join('\n\n')}\n\nStyle: ${(p?.stylePref||[]).join(', ').toLowerCase()||'classic'}. Shot on a dark brown leather surface with soft warm key light, shallow depth of field, crisp facets and true metal color, three-quarter angle plus a side profile view. No hands, no text, no watermark.`}
-function vBrief(el){const d=design(S.ui.design)||S.designs[0];if(!d){location.hash='#designs';return}const p=person(d.recipient);const today=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+/* ================= sketch ================= */
+/* A to-scale line drawing built from the chosen options. Units are millimetres. No images, no AI. */
+const STONE_TINT={Colorless:'#f3f8fd','Near colorless':'#f7f6ee',Champagne:'#ecdcc0',Yellow:'#f6e9a6',Pink:'#f7d3dc',Peach:'#f8d9c4',Blue:'#bcd0f0',Teal:'#b5e0dc',Green:'#bfe3c4',Red:'#eeb4b4',Purple:'#d9c8ee',Grey:'#d9dce0',Black:'#5a5f68'};
+function gemOutline(shape,a,b,attr){const n=x=>Math.round(x*100)/100;const poly=p=>`<polygon points="${p.map(q=>n(q[0])+','+n(q[1])).join(' ')}" ${attr}/>`;
+ const oct=c=>poly([[-a+c,-b],[a-c,-b],[a,-b+c],[a,b-c],[a-c,b],[-a+c,b],[-a,b-c],[-a,-b+c]]);
+ switch(shape){
+  case 'Emerald':case 'Asscher':return oct(a*.36);case 'Radiant':return oct(a*.24);
+  case 'Princess':return `<rect x="${n(-a)}" y="${n(-b)}" width="${n(2*a)}" height="${n(2*b)}" ${attr}/>`;
+  case 'Cushion':case 'Elongated cushion':case 'Old mine':return `<rect x="${n(-a)}" y="${n(-b)}" width="${n(2*a)}" height="${n(2*b)}" rx="${n(a*.42)}" ${attr}/>`;
+  case 'Pear':return `<path d="M0,${n(-b)} C${n(a*.85)},${n(-b*.3)} ${n(a)},${n(b*.2)} ${n(a)},${n(b*.42)} A${n(a)},${n(b*.58)} 0 0 1 ${n(-a)},${n(b*.42)} C${n(-a)},${n(b*.2)} ${n(-a*.85)},${n(-b*.3)} 0,${n(-b)}Z" ${attr}/>`;
+  case 'Marquise':return `<path d="M0,${n(-b)} Q${n(a*2)},0 0,${n(b)} Q${n(-a*2)},0 0,${n(-b)}Z" ${attr}/>`;
+  case 'Heart':return `<path d="M0,${n(b)} C${n(-a*1.7)},${n(-b*.05)} ${n(-a*.95)},${n(-b*1.35)} 0,${n(-b*.5)} C${n(a*.95)},${n(-b*1.35)} ${n(a*1.7)},${n(-b*.05)} 0,${n(b)}Z" ${attr}/>`;
+  case 'Kite':return poly([[0,-b],[a,-b*.3],[0,b],[-a,-b*.3]]);
+  case 'Hexagon':return poly([[0,-b],[a,-b/2],[a,b/2],[0,b],[-a,b/2],[-a,-b/2]]);
+  default:return `<ellipse rx="${n(a)}" ry="${n(b)}" ${attr}/>`}}
+function sketch(f){if(nonRing(f))return '';const n=x=>Math.round(x*100)/100;const M=METAL[f.metal]||['#f4f4f4','#d9dbde','#8d9196'];const ink='#2d3d6a';
+ const bw=parseFloat(f.bandWidth)||2;const stone=hasStone(f);const base=MM1[f.shape]||[6.5];const k=Math.cbrt(parseFloat(f.carat)||1);
+ let L=base[0]*k,W=(base[1]||base[0])*k;const cap=11/Math.max(L,W);if(cap<1){L*=cap;W*=cap}
+ const ew=f.orientation==='East-west';const a=(ew?L:W)/2,b=(ew?W:L)/2;const boxy=/Emerald|Asscher|Radiant|Princess|Cushion|Old mine/.test(f.shape||'');
+ const tint=STONE_TINT[f.stoneColor]||'#f3f8fd';const line=`fill="none" stroke="${ink}" stroke-width=".16"`;
+ const bezel=/bezel/i.test(f.settingType||'');const halo=/Single|Double|Colored/.test(f.halo||'')?(/Double/.test(f.halo)?2:1):0;const hidden=/Hidden/.test(f.halo||'')||/Hidden halo/.test([f.gallery,f.gallery2,f.gallery3].join(' '));
+ const pave=f.accentCoverage&&f.accentCoverage!=='None';const side=f.sideStones&&f.sideStones!=='None'?f.sideStones:'';
+ const edge=stone?a+(halo?halo*.95+.2:bezel?.5:0):0;
+ /* top view */
+ const taper=/Tapered|Knife/.test(f.profile||'')&&stone;const hw=bw/2,cw=taper?hw*.62:hw;
+ let top=`<polygon points="-13,${n(-hw)} ${n(-edge)},${n(-cw)} ${n(edge)},${n(-cw)} 13,${n(-hw)} 13,${n(hw)} ${n(edge)},${n(cw)} ${n(-edge)},${n(cw)} -13,${n(hw)}" fill="${M[1]}" fill-opacity=".55" stroke="${M[2]}" stroke-width=".16"/>`;
+ if(/Split/.test(f.profile||'')&&stone)top+=`<path d="M-13,0 L${n(-edge-.4)},0 M13,0 L${n(edge+.4)},0" stroke="#fff" stroke-width="${n(bw*.3)}"/>`;
+ const sx=stone?edge+(side?2.1:0):0;
+ if(pave){const r=Math.min(cw*.62,(parseFloat(f.accentSize)||1.2)/2);const end={'Quarter way':7,'Half way':10,'Three-quarter':12,'Full eternity':13}[f.accentCoverage]||10;
+  top+=`<path d="M${n(-end)},0 L${n(-sx-.5)},0 M${n(sx+.5)},0 L${n(end)},0" stroke="${ink}" stroke-width="${n(r*1.5)}" stroke-linecap="round" stroke-dasharray="0 ${n(r*2.3)}" opacity=".55"/>`}
+ if(side&&stone){const s=1.6;[-1,1].forEach(d=>{const x=d*(edge+s+.25);
+  top+=/baguette/i.test(side)?`<polygon points="${n(x-d*s)},${n(-s*.75)} ${n(x+d*s)},${n(-s*.45)} ${n(x+d*s)},${n(s*.45)} ${n(x-d*s)},${n(s*.75)}" fill="${tint}" ${line.replace('fill="none"','')}/>`
+   :/trillion/i.test(side)?`<polygon points="${n(x-d*s)},${n(-s)} ${n(x+d*s)},0 ${n(x-d*s)},${n(s)}" fill="${tint}" ${line.replace('fill="none"','')}/>`
+   :/pear|marquise/i.test(side)?`<ellipse cx="${n(x)}" cy="0" rx="${n(s)}" ry="${n(s*.62)}" fill="${tint}" ${line.replace('fill="none"','')}/>`
+   :`<circle cx="${n(x)}" cy="0" r="${n(s*.9)}" fill="${tint}" ${line.replace('fill="none"','')}/>`})}
+ if(stone){
+  for(let h=halo;h>0;h--)top+=gemOutline(f.shape,a+h*.95-.3,b+h*.95-.3,`fill="${M[0]}" stroke="${ink}" stroke-width=".55" stroke-linecap="round" stroke-dasharray="0 .86" opacity=".7"`);
+  if(bezel)top+=gemOutline(f.shape,a+.5,b+.5,`fill="${M[1]}" stroke="${M[2]}" stroke-width=".16"`);
+  top+=gemOutline(f.shape,a,b,`fill="${tint}" stroke="${ink}" stroke-width=".2"`);
+  const step=/Emerald|Asscher/.test(f.shape||'');
+  top+=gemOutline(f.shape,a*.56,b*.56,line+' opacity=".6"');if(step)top+=gemOutline(f.shape,a*.78,b*.78,line+' opacity=".4"');
+  else top+=`<path d="M${n(-a*.56)},0 L${n(-a*.93)},0 M${n(a*.56)},0 L${n(a*.93)},0 M0,${n(-b*.56)} L0,${n(-b*.93)} M0,${n(b*.56)} L0,${n(b*.93)}" ${line} opacity=".4"/>`;
+  if(!bezel&&!/Tension|Flush|Channel/.test(f.settingType||'')){const pc=/3/.test(f.prongCount||'')?3:/6/.test(f.prongCount||'')?6:/8/.test(f.prongCount||'')?8:4;const dbl=/double/.test(f.prongCount||'');const off=pc===4?45:pc===3?-90:pc===8?22.5:0;
+   for(let i=0;i<pc;i++){const t=(off+i*360/pc)*Math.PI/180;const kx=boxy&&pc===4?1.32:1;const px=Math.max(-a,Math.min(a,a*Math.cos(t)*kx)),py=Math.max(-b,Math.min(b,b*Math.sin(t)*kx));
+    (dbl?[-.28,.28]:[0]).forEach(o=>{top+=`<circle cx="${n(px+o*Math.sin(t))}" cy="${n(py-o*Math.cos(t))}" r="${dbl?.3:.42}" fill="${M[1]}" stroke="${M[2]}" stroke-width=".12"/>`})}}}
+ /* profile, looking through the ring */
+ const D=11.63+.8128*(+f.size||6.5),R=D/2,t=Math.max(1.4,Math.min(2.4,bw*.55+.6));const w=stone?2*a:0;const gap={'Low profile':.5,'Medium':1.3,'High set':2.2}[f.headHeight]||1;
+ const crown=w*.14,pav=Math.min(w*.43,4.2);const yTop=-(R+t);const yG=stone?yTop-gap-pav:yTop;const yT=yG-crown;
+ let pr=`<circle r="${n(R+t)}" fill="${M[1]}" fill-opacity=".55" stroke="${M[2]}" stroke-width=".16"/><circle r="${n(R)}" fill="#fff" stroke="${M[2]}" stroke-width=".16"/>`;
+ if(stone){const g=w/2;
+  if(/Cathedral/.test((f.profile||'')+(f.settingType||'')))pr+=`<path d="M${n(-(R+t)*.86)},${n(-(R+t)*.5)} Q${n(-g*1.6)},${n(yG+pav*.4)} ${n(-g*.9)},${n(yG+.3)} M${n((R+t)*.86)},${n(-(R+t)*.5)} Q${n(g*1.6)},${n(yG+pav*.4)} ${n(g*.9)},${n(yG+.3)}" fill="none" stroke="${M[2]}" stroke-width=".5"/>`;
+  if(bezel)pr+=`<path d="M${n(-g-.45)},${n(yG-.5)} L${n(-g*.55)},${n(yTop+.15)} L${n(g*.55)},${n(yTop+.15)} L${n(g+.45)},${n(yG-.5)}Z" fill="${M[1]}" stroke="${M[2]}" stroke-width=".16"/>`;
+  else pr+=`<path d="M${n(-g*.42)},${n(yTop+.2)} L${n(-g-.12)},${n(yG-.55)} M${n(g*.42)},${n(yTop+.2)} L${n(g+.12)},${n(yG-.55)} M${n(-g*.42)},${n(yTop+.1)} L${n(g*.42)},${n(yTop+.1)}" fill="none" stroke="${M[2]}" stroke-width=".42" stroke-linecap="round"/>`;
+  if(hidden)pr+=`<path d="M${n(-g*.72)},${n(yG+pav*.45)} L${n(g*.72)},${n(yG+pav*.45)}" stroke="${ink}" stroke-width=".5" stroke-linecap="round" stroke-dasharray="0 .8"/>`;
+  if(halo)pr+=`<path d="M${n(-g-halo*.95)},${n(yG)} L${n(-g-.3)},${n(yG)} M${n(g+.3)},${n(yG)} L${n(g+halo*.95)},${n(yG)}" stroke="${ink}" stroke-width=".6" stroke-linecap="round" stroke-dasharray="0 .86" opacity=".7"/>`;
+  if(side)[-1,1].forEach(d=>{const x=d*(g+halo*.95+1.5);pr+=`<polygon points="${n(x-1.2)},${n(yG+.9)} ${n(x-.7)},${n(yG+.4)} ${n(x+.7)},${n(yG+.4)} ${n(x+1.2)},${n(yG+.9)} ${n(x)},${n(yG+2.2)}" fill="${tint}" stroke="${ink}" stroke-width=".16"/>`});
+  if(!bezel)pr+=`<polygon points="${n(-g*.56)},${n(yT)} ${n(g*.56)},${n(yT)} ${n(g)},${n(yG)} 0,${n(yG+pav)} ${n(-g)},${n(yG)}" fill="${tint}" stroke="${ink}" stroke-width=".2"/><path d="M${n(-g)},${n(yG)} L${n(g)},${n(yG)}" ${line} opacity=".5"/>`;
+  else pr+=`<polygon points="${n(-g*.56)},${n(yT)} ${n(g*.56)},${n(yT)} ${n(g)},${n(yG)} ${n(-g)},${n(yG)}" fill="${tint}" stroke="${ink}" stroke-width=".2"/>`}
+ if(pave)pr+=`<path d="M${n(-(R+t/2)*Math.sin(1.1))},${n(-(R+t/2)*Math.cos(1.1))} A${n(R+t/2)},${n(R+t/2)} 0 0 1 ${n((R+t/2)*Math.sin(1.1))},${n(-(R+t/2)*Math.cos(1.1))}" fill="none" stroke="${ink}" stroke-width=".5" stroke-linecap="round" stroke-dasharray="0 .9" opacity=".5"/>`;
+ const ph=R+t+(stone?gap+pav+crown:0)+1;const vw=Math.max(26,2*(R+t)+2);
+ const cap2=(l,s)=>`<figure><svg viewBox="${s}" role="img" aria-label="${l}">`;
+ return `<div class="sketch">${cap2('Top view','-13.5 -8 27 16')}${top}</svg><figcaption>Top view</figcaption></figure>${cap2('Profile',`${n(-vw/2)} ${n(-ph)} ${n(vw)} ${n(ph+R+t+1)}`)}${pr}</svg><figcaption>Profile${f.size?' · US '+f.size:''}</figcaption></figure></div>`}
+
+/* ================= quotes and timing ================= */
+const LEADW={'In stock':0,'1–2 weeks':2,'3–4 weeks':4,'5–8 weeks':8,'2–3 months':13,'3+ months':16};
+const longDate=x=>x.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+function dueInfo(d){if(!d.due)return null;const due=new Date(d.due+'T12:00:00');if(isNaN(due))return null;
+ const leads=d.rings.map((r,i)=>resolve(d,i).leadTime).filter(x=>x in LEADW);const lead=leads.sort((a,b)=>LEADW[b]-LEADW[a])[0]||'';
+ const now=new Date();now.setHours(12,0,0,0);const days=x=>Math.round((x-now)/864e5);
+ if(!lead)return {due,lead:'',text:`Needed by ${longDate(due)}, ${days(due)>=0?days(due)+' days from now':Math.abs(days(due))+' days ago'}. Choose a lead time under Cost & sourcing to see when to order.`,late:false};
+ const by=new Date(due.getTime()-LEADW[lead]*7*864e5);const n=days(by);
+ return {due,lead,by,late:n<0,text:`Needed by ${longDate(due)}. With a lead time of ${lead.toLowerCase()}, order by ${longDate(by)}: ${n>0?n+' day'+(n>1?'s':'')+' left.':n===0?'that is today.':'that was '+Math.abs(n)+' day'+(n<-1?'s':'')+' ago, so order now or ask about a rush.'}`}}
+function quotesSec(d){const qs=d.quotes||[];const priced=qs.filter(q=>+q.price>0);const min=priced.length?Math.min(...priced.map(q=>+q.price)):0;const di=dueInfo(d);
+ return `<details class="panel sec" data-g="quotes" ${S.ui.open.quotes?'open':''}><summary><svg class="car" width="12" height="12" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="t">Quotes & timing</span><span class="n">${qs.length?qs.length+' quote'+(qs.length>1?'s':'')+(min?' · from '+money(min):''):d.due?'date set':'none yet'}</span></summary>
+  <div class="inner" style="grid-template-columns:minmax(0,1fr)">
+   <div class="f"><label for="d-due"><span>Needed by</span><span class="hint">a proposal, anniversary or birthday</span></label><input type="date" id="d-due" value="${esc(d.due||'')}"></div>
+   ${di?`<p class="fnote duenote ${di.late?'late':''}">${esc(di.text)}</p>`:''}
+   <div class="f"><label><span>Jeweler quotes</span><span class="hint">private, never printed or shared</span></label>
+    <div class="quotes">${qs.map((q,j)=>`<div class="qrow ${min&&+q.price===min&&priced.length>1?'best':''}" data-q="${j}"><input type="text" data-qk="who" placeholder="Jeweler" value="${esc(q.who||'')}" maxlength="60" aria-label="Jeweler"><input type="number" data-qk="price" placeholder="Price" inputmode="numeric" min="0" value="${q.price===''||q.price==null?'':+q.price}" aria-label="Price"><select data-qk="lead" class="${q.lead?'filled':''}" aria-label="Lead time"><option value="">Lead time</option>${O.leadTime.map(o=>`<option ${o===q.lead?'selected':''}>${o}</option>`).join('')}</select><button type="button" class="btn sm ghost" data-qdel="${j}">Remove</button></div>`).join('')}
+    <div><button type="button" class="btn sm" id="q-add">Add a quote</button>${priced.length>1?`<span class="muted" style="font-size:12.5px;margin-left:10px">Lowest is outlined.</span>`:''}</div></div></div></div></details>`}
+function quotesWire(d){const due=$('#d-due');if(!due)return;due.onchange=()=>{d.due=due.value;save();keepScroll()};
+ $('#q-add').onclick=()=>{(d.quotes=d.quotes||[]).push({id:'q'+uid(),who:'',price:'',lead:''});S.ui.open.quotes=true;save();keepScroll()};
+ document.querySelectorAll('.qrow').forEach(row=>{const q=d.quotes[+row.dataset.q];row.querySelectorAll('[data-qk]').forEach(x=>{x.onchange=()=>{const k=x.dataset.qk;q[k]=k==='price'?(x.value===''?'':Math.max(0,+x.value||0)):x.value.slice(0,60);save();if(k!=='who')keepScroll()}});
+  row.querySelector('[data-qdel]').onclick=()=>{d.quotes.splice(+row.dataset.q,1);save();keepScroll()}})}
+
+function vBrief(el,viewOnly){const d=design(S.ui.design)||S.designs[0];if(!d){location.hash='#designs';return}const p=person(d.recipient);const today=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
  const set=d.kind==='set';
  const tile=(t,rows,cls='',extra='')=>rows.length||extra?`<section class="tile ${cls}"><h3>${t}</h3>${rows.length?`<dl>${rows.map(([a,b,tag])=>`<div><dt>${a}</dt><dd>${b}${tag?'<span class="tag sh">set</span>':''}</dd></div>`).join('')}</dl>`:''}${extra}</section>`:'';
- const specTiles=(d,i)=>{const f=resolve(d,i);return groupsOf(d).map(g=>tile(g.t,visible(g,f).filter(([k])=>f[k]!==''&&f[k]!=null).map(([k,l])=>[l,esc(k==='size'?sizeLabel(f[k]):f[k]),set&&d.sharedKeys.includes(k)]))).join('')};
+ const specTiles=(d,i)=>{const f=resolve(d,i);const none=[];const out=groupsOf(d).map(g=>{const rows=visible(g,f).filter(([k])=>f[k]!==''&&f[k]!=null);
+   if(rows.length&&rows.every(([k])=>/^None\b/.test(String(f[k]))&&k!=='stoneType')){rows.forEach(([k,l])=>none.push(l));return ''}
+   return tile(g.t,rows.map(([k,l])=>[l,esc(k==='size'?sizeLabel(f[k]):f[k]),set&&d.sharedKeys.includes(k)]))}).join('');
+  return out+(none.length?tile('Not included',[],'',`<p>${esc(none.join(', '))}</p>`):'')};
  const engTxt=e=>esc(e.kind==='Icon'?e.icon+' symbol':e.kind==='Fingerprint'||e.kind==='Handwriting'?e.kind+(e.text?' ('+e.text+')':''):'“'+e.text+'”'+(e.font?' in '+e.font.toLowerCase():''));
  const prompt=aiPrompt(d);const f0=resolve(d,0);const h=headline(f0);
  const wearers=[...new Set(d.rings.map((r,i)=>wearer(d,i)))].map(person).filter(Boolean);
@@ -730,31 +820,44 @@ function vBrief(el){const d=design(S.ui.design)||S.designs[0];if(!d){location.ha
  const findTiles=dFinds(d).map(l=>`<section class="tile find">${findPhoto(l)?`<div class="lthumb">${ph(findPhoto(l))}</div>`:''}<div><h3>Listing we liked · ${esc(l.store)}</h3><p>${esc(l.desc)}</p><p class="u">${esc(l.url)}</p></div></section>`).join('');
  const means=d.rings.map((r,i)=>meaningsFor(resolve(d,i),r.eng)).flat().filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i).map(([k,v])=>`<div class="mrow"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('');
  const whoTiles=wearers.map(who).join('')+(takesText(d)?tile('What we think',[],'',`<p class="q">${esc(takesText(d))}</p>`):'');
- el.innerHTML=`<div><a href="#design-${d.id}" class="btn ghost sm back">← Back to design</a></div><div class="head"><div><div class="eyebrow">${esc(pieceOf(d))} brief</div><h1>Hand it to a jeweler</h1><p class="sub">One organized sheet with every spec, size, engraving and note. Save it as a PDF and hand it to a jeweler.</p></div>
-  <div class="brief-tools"><select id="b-d" class="filled" style="width:auto" aria-label="Design">${S.designs.map(x=>`<option value="${x.id}" ${x.id===d.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="btn" id="b-copy">Copy image prompt</button><button class="btn gold" id="b-pdf">Save as PDF</button></div></div>
+ el.innerHTML=(viewOnly?`<div class="head"><div><div class="eyebrow">${APP} · shared brief</div><h1>${esc(pieceOf(d))} brief</h1><p class="sub">A read-only design brief. Nothing here can be changed.</p></div><div class="brief-tools"><button class="btn gold" id="b-pdf">Save as PDF</button></div></div>`
+  :`<div><a href="#design-${d.id}" class="btn ghost sm back">← Back to design</a></div><div class="head"><div><div class="eyebrow">${esc(pieceOf(d))} brief</div><h1>Hand it to a jeweler</h1><p class="sub">One organized sheet with every spec, size, engraving and note. Save it as a PDF, or copy a read-only link to text a jeweler.</p></div>
+  <div class="brief-tools"><select id="b-d" class="filled" style="width:auto" aria-label="Design">${S.designs.map(x=>`<option value="${x.id}" ${x.id===d.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="btn" id="b-copy">Copy image prompt</button><button class="btn" id="b-link">Copy jeweler link</button><button class="btn gold" id="b-pdf">Save as PDF</button></div></div>`)+`
  <article class="paper" id="paper">
-  <header class="bh"><img class="bi" src="assets/icon-192.png" alt="" onerror="this.remove()"><div class="bn"><div class="wm">${APP}</div><small>${esc(pieceOf(d))} brief</small></div><div class="bd"><b>${today}</b><span>Status: ${esc(d.status)}</span></div></header>
+  <header class="bh"><img class="bi" src="assets/icon-192.png" alt="" onerror="this.remove()"><div class="bn"><div class="wm">${APP}</div><small>${esc(pieceOf(d))} brief</small></div><div class="bd"><b>${today}</b><span>${dueInfo(d)?'Needed by '+longDate(dueInfo(d).due):'Status: '+esc(d.status)}</span></div></header>
   <div class="bt"><div class="eyebrow">${esc([pieceOf(d)==='Other ring'?kindLabel(d):pieceOf(d),FORWHO[d.forWho]||'',forNames(d)].filter(Boolean).join(' · '))}</div><h1>${esc(d.name)}</h1>
    ${set?`<p class="lede">A matched set of ${d.rings.length}: ${esc(d.rings.map(r=>r.role.toLowerCase()).join(', '))}.${d.sharedKeys.length?` Matched across the set: ${esc(d.sharedKeys.map(k=>LABEL[k]).join(', ').toLowerCase())}.`:''}</p>`:''}</div>
   <div class="bstats">${stats.map(([a,b,c])=>`<div class="stat"><span>${a}</span><b>${b}</b>${c?`<small>${c}</small>`:''}</div>`).join('')}</div>
   ${d.notes?`<section class="tile note"><h3>Notes for the jeweler</h3><p>${esc(d.notes)}</p></section>`:''}
 
   ${d.rings.map((r,i)=>{const f=resolve(d,i);return `<div class="rsec"><h2>${set?`<span class="no">${i+1}</span>`:''}${esc(set?r.role:'Specifications')}</h2>
-   <div class="tiles">${specTiles(d,i)}${isRing(d)||r.eng.length?tile('Engravings',r.eng.map(e=>[esc(e.loc),engTxt(e)]),'',r.eng.length?`<div class="estrip">${strip(f,r.eng)}</div>`:'<p class="q">None</p>'):''}
-   ${tile('Cost',[...costsOf(d).filter(([k])=>r.cost[k]!==''&&r.cost[k]!=null).map(([k,l])=>[l,`<span class="mono">${money(r.cost[k])}</span>`]),[`<b>${set?'Ring total':'Total'}</b>`,`<b class="mono">${money(ringCost(r))}</b>`]])}${set?'':whoTiles+findTiles+`<section class="tile mean"><h3>What it means</h3>${means}</section>`}</div></div>`}).join('')}
+   <div class="tiles">${sketch(f)?`<section class="tile sk"><h3>Sketch · to scale</h3>${sketch(f)}</section>`:''}${specTiles(d,i)}${isRing(d)||r.eng.length?tile('Engravings',r.eng.map(e=>[esc(e.loc),engTxt(e)]),'',r.eng.length?`<div class="estrip">${strip(f,r.eng)}</div>`:'<p class="q">None</p>'):''}
+   ${tile('Cost',[...costsOf(d).filter(([k])=>r.cost[k]!==''&&r.cost[k]!=null).map(([k,l])=>[l,`<span class="mono">${money(r.cost[k])}</span>`]),[`<b>${set?'Ring total':'Total'}</b>`,`<b class="mono">${money(ringCost(r))}</b>`]])}${set?'':whoTiles+findTiles+`<section class="tile mean noprint"><h3>What it means</h3>${means}</section>`}</div></div>`}).join('')}
   ${set?`<h2>Who it is for</h2><div class="tiles">${whoTiles}</div>`:''}
 
   ${photosOf(d.id).length?`<h2>Reference photos</h2><div class="pgrid">${photosOf(d.id).slice(0,8).map(x=>`<figure>${ph(x)}<figcaption>${esc([x.note,x.text,x.src==='web'?host(x.page||x.url):''].filter(Boolean).join(' · '))}</figcaption></figure>`).join('')}</div>`:''}
   ${set&&dFinds(d).length?`<h2>Listings we liked</h2><div class="tiles">${findTiles}</div>`:''}
-  ${set?`<h2>What it means</h2><div class="means">${means}</div>`:''}
+  ${set?`<div class="noprint"><h2>What it means</h2><div class="means">${means}</div></div>`:''}
   <div class="noprint"><h2>AI image prompt</h2><p class="lede">Paste this into an image tool to picture the ${noun(d)}. It is left off the printed sheet.</p>
   <div class="prompt" id="b-prompt">${esc(prompt)}</div></div>
   <div class="foot"><span>Prepared with ${APP}</span><span>${isRing(d)?'All sizes are US ring sizes.':esc(pieceOf(d))}</span><span>${today}</span></div>
  </article>`;
+ $('#b-pdf').onclick=()=>{if(FRAMED){toast('In the installed app this opens Print, where you choose Save as PDF. This preview has printing turned off.');return}window.print()};
+ if(viewOnly)return;
+ $('#b-link').onclick=async()=>{if(FRAMED){toast('Links work in the installed app. This preview cannot be linked to.');return}const ids=[...new Set(d.rings.map((r,i)=>wearer(d,i)))];const {quotes,takes,...dd}=d;
+  const link=location.href.split('#')[0]+'#b='+await packLink({v:1,design:dd,people:S.people.filter(p=>ids.includes(p.id)),photos:photosOf(d.id).filter(p=>p.url).map(p=>({id:p.id,url:p.url,page:p.page,note:p.note,text:p.text})),finds:dFinds(d).map(x=>({store:x.store,url:x.url,desc:x.desc}))});
+  const ok=()=>toast('Jeweler link copied. Paste it into a text or email.');navigator.clipboard?navigator.clipboard.writeText(link).then(ok,()=>prompt('Copy this link',link)):prompt('Copy this link',link)};
  $('#b-d').onchange=e=>{S.ui.design=e.target.value;save();render()};
  $('#b-copy').onclick=()=>{navigator.clipboard?.writeText(prompt).then(()=>toast('Image prompt copied'),()=>{const r=document.createRange();r.selectNodeContents($('#b-prompt'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Prompt selected. Press Copy.')})};
- $('#b-pdf').onclick=()=>{if(FRAMED){toast('In the installed app this opens Print, where you choose Save as PDF. This preview has printing turned off.');return}window.print()};
 }
+/* A brief opened from a link: read-only, and nothing on this device is touched. */
+let VIEW_ONLY=false;
+async function briefPage(){let j=null;try{j=tidy(await unpackLink(location.hash.slice(3)))}catch(e){}
+ let g=$('#gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}
+ if(!j||!j.design||!Array.isArray(j.design.rings)||!j.design.rings.length){g.innerHTML=`<div class="panel gate-card"><div class="wm" style="justify-content:center">${APP}</div><div class="gate-head"><h2>This link could not be read</h2><p class="sub">Ask for a new link and try again.</p></div></div>`;return}
+ VIEW_ONLY=true;S=blank();const d=importShared(j);if(typeof j.design.due==='string'&&/^\d{4}-\d\d-\d\d$/.test(j.design.due))d.due=j.design.due;
+ (Array.isArray(j.finds)?j.finds:[]).slice(0,12).forEach(x=>{if(x&&typeof x.url==='string'&&/^https?:\/\//.test(x.url))S.finds.push({id:'f'+uid(),design:d.id,store:String(x.store||'Listing').slice(0,60),url:x.url.slice(0,500),desc:String(x.desc||'').slice(0,200)})});
+ S.ui.design=d.id;g.classList.add('bview');g.innerHTML='<div class="wrap" id="bv"></div>';vBrief($('#bv'),true)}
 
 /* ================= Search design ================= */
 function searchTerms(d){const f=resolve(d,0);const t=[];const on=k=>f[k]&&!/^(None|Not applicable|Same as band|Not sure)/.test(f[k]);const lc=x=>String(x).toLowerCase();
@@ -951,15 +1054,24 @@ function gate(mode){if(!CLOUD_ON)return;let g=$('#gate');if(!g){g=document.creat
  if(mode==='wait'){g.innerHTML=`<div class="gate-card">${brand}<p class="sub" style="margin:0;text-align:center">Opening your designs…</p></div>`;return}
  if(mode==='off'){g.innerHTML=`<div class="panel gate-card">${brand}<p class="sub" style="margin:0;text-align:center">Sign-in could not be reached. Check your connection and try again.</p><button type="button" class="btn gold" id="gt-retry">Try again</button>${skip}</div>`;
   $('#gt-retry').onclick=()=>cloudInit();$('#gt-skip').onclick=gateOff;return}
+ if(mode==='new'){g.innerHTML=`<form class="panel gate-card" id="gn">${brand}<div class="gate-head"><h2>Choose a new password</h2></div>
+  <div class="f"><label for="gt-pass">New password</label><div class="pw"><input type="password" id="gt-pass" placeholder="At least 6 characters" autocomplete="new-password" minlength="6" required><button type="button" class="pw-eye" id="gt-eye" aria-pressed="false">Show</button></div></div>
+  <p class="err" id="gt-err" hidden></p><button class="btn gold" id="gt-go">Save password</button></form>`;eye('gt');
+  $('#gn').onsubmit=async e=>{e.preventDefault();$('#gt-go').disabled=true;try{const {data,error}=await cloud.sb.auth.updateUser({password:$('#gt-pass').value});if(error)throw error;
+    gateOff();await cloudStart(data&&data.user||cloud.recUser);dataMenu();toast('Password saved. You are signed in.')}catch(x){const er=$('#gt-err');er.textContent=x&&x.message||'Could not save the password. Try again.';er.hidden=false;$('#gt-go').disabled=false}};return}
  g.innerHTML=`<form class="panel gate-card" id="gt">${brand}<div class="gate-head"><h2>${up?'Create your account':'Sign in'}</h2>${up?'<p class="sub">One account keeps your designs on every device.</p>':''}</div>
   ${up?'<div class="f"><label for="gt-name">Name</label><input type="text" id="gt-name" autocomplete="name" required></div>':''}
   <div class="f"><label for="gt-email">Email</label><input type="email" id="gt-email" autocomplete="email" required></div>
   <div class="f"><label for="gt-pass">Password</label><div class="pw"><input type="password" id="gt-pass" placeholder="${up?'At least 6 characters':''}" autocomplete="${up?'new-password':'current-password'}" minlength="6" required><button type="button" class="pw-eye" id="gt-eye" aria-pressed="false">Show</button></div></div>
-  <p class="err" id="gt-err" hidden></p>
+  ${up?'':'<div style="text-align:right;margin-top:-8px"><button type="button" class="link" id="gt-forgot">Forgot password?</button></div>'}<p class="err" id="gt-err" hidden></p>
   <button class="btn gold" id="gt-go">${up?'Create account':'Sign in'}</button>
   <button type="button" class="btn" id="gt-swap">${up?'I already have an account':'Create an account'}</button>${skip}</form>`;
  eye('gt');$('#gt-swap').onclick=()=>gate(up?'in':'up');$('#gt-skip').onclick=gateOff;
- const fail=t=>{const e=$('#gt-err');if(e){e.textContent=t;e.hidden=false}const b=$('#gt-go');if(b)b.disabled=false};
+ const fail=t=>{const e=$('#gt-err');if(e){e.textContent=t;e.hidden=false;e.classList.remove('ok')}const b=$('#gt-go');if(b)b.disabled=false};
+ if(mode==='expired')fail('That reset link has expired or was already used. Tap Forgot password to get a new one.');
+ const fg=$('#gt-forgot');if(fg)fg.onclick=async()=>{const email=$('#gt-email').value.trim();if(!email){fail('Type your email above first, then tap Forgot password.');return}fg.disabled=true;
+  try{const {error}=await cloud.sb.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]});if(error)throw error;const e=$('#gt-err');e.textContent='If that email has an account, a reset link is on its way. Open it on this device.';e.classList.add('ok');e.hidden=false}
+  catch(x){fail(/rate|limit|seconds/i.test(x&&x.message||'')?'Too many reset emails just now. Wait a few minutes and try again.':'Could not send the reset email. Check your connection and try again.')}fg.disabled=false};
  $('#gt').onsubmit=async e=>{e.preventDefault();$('#gt-go').disabled=true;const email=$('#gt-email').value.trim();const password=$('#gt-pass').value;
   try{const {data,error}=up?await cloud.sb.auth.signUp({email,password,options:{data:{name:$('#gt-name').value.trim()}}}):await cloud.sb.auth.signInWithPassword({email,password});
    if(error)return fail(/invalid login/i.test(error.message||'')?'That email and password do not match. Try again, or create an account.':(error.message||'That did not work. Check the email and password.'));
@@ -969,7 +1081,9 @@ function gate(mode){if(!CLOUD_ON)return;let g=$('#gate');if(!g){g=document.creat
 function dropSample(){if(!S.sample)return;const th=S.ui.theme;S=blank();S.ui.theme=th;localSave();render()}
 async function cloudInit(){if(!CLOUD_ON)return;if(!S.ui.space)dropSample();gate('wait');let ses=null;try{await loadSB();cloud.sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
   const {data}=await cloud.sb.auth.getSession();ses=data&&data.session}catch(e){setSync('Offline')}
- if(ses){gateOff();try{await cloudStart(ses.user)}catch(e){setSync('Offline')}}else gate(cloud.sb?'in':'off');
+ if(RECOVER||AUTH_ERR)history.replaceState(null,'','#designs');
+ if(ses&&RECOVER&&!cloud.recUser){cloud.recUser=ses.user;gate('new');return}
+ if(ses){gateOff();try{await cloudStart(ses.user)}catch(e){setSync('Offline')}}else gate(cloud.sb?(AUTH_ERR&&!cloud.errShown?(cloud.errShown=true,'expired'):'in'):'off');
  dataMenu()}
 function applyRemote(data){const ui=S.ui;S={...blank(),...data,ui};if(!Array.isArray(S.photos))S.photos=[];ui.space=cloud.space;ui.dirty=false;cloud.last=canon(pack());localSave()}
 async function cloudStart(user){cloud.user=user;const {data:sid,error}=await cloud.sb.rpc('my_space');
@@ -1126,9 +1240,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDD();$('#layer
 enhance();
 dataMenu();
 render();
-idb.load().then(()=>{if(Object.keys(IMG).length)render();checkShare()});
+idb.load().then(()=>{if(VIEW_ONLY)return;if(Object.keys(IMG).length)render();checkShare()});
 /* No pinch or double-tap zoom: the page only scrolls up and down. */
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault());
-if(location.hash.startsWith('#q='))askPage();else cloudInit();
+if(location.hash.startsWith('#q='))askPage();else if(location.hash.startsWith('#b='))briefPage();else cloudInit();

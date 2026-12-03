@@ -344,6 +344,44 @@
         "notes": {
           "type": "string"
         },
+        "due": {
+          "type": "string",
+          "description": "Needed-by date, YYYY-MM-DD or \"\". With the lead time it gives the order-by date"
+        },
+        "quotes": {
+          "type": "array",
+          "description": "Private jeweler quotes. Never printed, never put in a share or brief link",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "who": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "price": {
+                "type": [
+                  "number",
+                  "string"
+                ],
+                "description": "US dollars, or \"\""
+              },
+              "lead": {
+                "enum": [
+                  "",
+                  "In stock",
+                  "1–2 weeks",
+                  "3–4 weeks",
+                  "5–8 weeks",
+                  "2–3 months",
+                  "3+ months"
+                ]
+              }
+            }
+          }
+        },
         "sharedKeys": {
           "type": "array",
           "items": {

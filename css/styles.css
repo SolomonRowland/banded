@@ -463,6 +463,21 @@ table.cmp{border-collapse:separate;border-spacing:0;width:100%;min-width:720px}
 .head .row>.btn{min-height:44px}
 .head .row>select,.head .row>.ddb{min-height:44px}
 @media(max-width:560px){.hd-actions{width:100%}.hd-actions select,.hd-actions .ddb{flex:1;width:auto!important;min-width:0}.hd-actions .btn{flex:none}}
+.sketch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0;align-items:end}
+.sketch figure{margin:0;text-align:center}
+.sketch svg{width:100%;height:auto;max-height:150px;display:block}
+.sketch figcaption{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.duenote{font-size:13px;color:var(--ink);background:var(--gold-tint);border-radius:10px;padding:10px 12px}
+.duenote.late{background:#fbe9e6;color:#8f2f23}
+.quotes{display:flex;flex-direction:column;gap:8px}
+.qrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr) auto;gap:8px;align-items:center}
+.qrow.best input[data-qk=price]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-tint)}
+@media(max-width:560px){.qrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.err.ok{color:var(--ink)}
+#gate.bview{display:block;place-items:initial;padding:24px 16px 60px}
+#gate.bview .wrap{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+body:has(#gate.bview) .top,body:has(#gate.bview) .main,body:has(#gate.bview) .bottom{display:none}
+@media print{#gate.bview{display:block!important;position:static!important;padding:0!important;background:#fff!important;overflow:visible!important}}
 /* brief v2: tiles */
 .paper{padding:40px 44px;font-size:13px;border-radius:18px}
 .paper::before{display:none}
@@ -539,6 +554,8 @@ table.cmp{border-collapse:separate;border-spacing:0;width:100%;min-width:720px}
   .paper .pgrid{grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:6px}
   .paper figcaption{font-size:8px}
   .paper .foot{display:none}
+  .paper .sketch svg{max-height:84px}
+  .paper .sketch figcaption{font-size:7px;margin-top:2px}
   .paper .rsec+.rsec{break-inside:avoid}
   .paper .tile,.paper .stat,.paper .mrow,.paper figure{break-inside:avoid}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
