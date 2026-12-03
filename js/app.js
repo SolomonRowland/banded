@@ -530,12 +530,14 @@ function vDesigner(el){const id=location.hash.slice(8);const d=design(id);if(!d)
      ${(()=>{const b=BUDGET_MAX[p?.budget];if(!b)return'';const t=designCost(d);const pct=Math.min(100,t/b*100);return `<div class="wide"><div class="row" style="justify-content:space-between;margin-bottom:6px;font-size:12px"><span class="muted">${isSet?'Whole set':'This ring'} vs budget (${esc(p.budget)})</span><span class="mono">${money(t)} of ${money(b)}</span></div><div class="bar ${t>b?'over':''}"><i style="width:${pct}%"></i></div></div>`})()}
      ${[['source','Price from'],['jeweler','Where to buy'],['leadTime','Lead time'],['returns','Returns'],['resizing','Resizing'],['warranty','Warranty'],['appraisal','Appraisal'],['insurance','Insurance']].map(([k,l])=>field({...d,kind:'single'},i,k,l)).join('')}
     </div></details>
-   <details class="panel sec" data-g="notes" ${S.ui.open.notes?'open':''}><summary><svg class="car" width="12" height="12" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="t">Finds & notes</span><span class="n">${dFinds(d).length} linked</span></summary>
+   <details class="panel sec" data-g="notes" ${S.ui.open.notes?'open':''}><summary><svg class="car" width="12" height="12" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="t">Saved finds</span><span class="n">${dFinds(d).length} linked</span></summary>
     <div class="inner" style="grid-template-columns:minmax(0,1fr)">
      <div class="f"><label>Pieces you found for this design <span class="hint">links to real listings</span></label>
      <div class="links">${dFinds(d).map(x=>`<div class="lrow">${findPhoto(x)?ph(findPhoto(x),'thumb'):''}<a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.store)} ↗</b> <span class="muted">${esc(x.desc)}</span></a><button class="btn sm ghost" data-fdel="${x.id}">Unlink</button></div>`).join('')}
-     <div class="row" style="flex-wrap:nowrap;margin-top:6px"><input type="text" id="l-url" placeholder="Paste a link to a piece you found" style="flex:2" aria-label="Link"><select id="l-store" style="flex:1" aria-label="Store"><option value="">Store…</option>${S.stores.map(x=>`<option>${esc(x.name)}</option>`).join('')}<option>Other</option></select><button class="btn sm" id="l-add">Link</button></div></div></div>
-     <div class="f"><label for="d-notes">Notes <span class="hint">the only free-text box</span></label><textarea id="d-notes" rows="3">${esc(d.notes)}</textarea></div></div></details>
+     <div class="row" style="flex-wrap:nowrap;margin-top:6px"><input type="text" id="l-url" placeholder="Paste a link to a piece you found" style="flex:2" aria-label="Link"><select id="l-store" style="flex:1" aria-label="Store"><option value="">Store…</option>${S.stores.map(x=>`<option>${esc(x.name)}</option>`).join('')}<option>Other</option></select><button class="btn sm" id="l-add">Link</button></div></div></div></div></details>
+   <details class="panel sec" data-g="dnotes" ${S.ui.open.dnotes===false?'':'open'}><summary><svg class="car" width="12" height="12" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="t">Notes</span><span class="n">${d.notes?'added':'empty'}</span></summary>
+    <div class="inner" style="grid-template-columns:minmax(0,1fr)">
+     <div class="f"><label for="d-notes">Notes for the jeweler <span class="hint">prints at the top of the brief</span></label><textarea id="d-notes" rows="4" placeholder="Anything a dropdown can not say: a detail to match, a deadline, a question to ask.">${esc(d.notes)}</textarea></div></div></details>
   </div></div>
  <div class="savebar"><span class="muted">Changes save as you go.</span><button class="btn gold" id="d-save">Save design</button></div>`;
  // events
@@ -714,35 +716,40 @@ function aiPrompt(d){const p=person(d.recipient);if(!isRing(d)){const f=resolve(
   return a.join(', ')+'.'});
  return `Photorealistic studio jewelry photograph of a ${d.kind==='set'?'matching ring set ('+d.rings.map(r=>r.role.toLowerCase()).join(', ')+') shown stacked together and also side by side':'single '+(d.rings[0].role||'ring').toLowerCase()}.\n\n${parts.join('\n\n')}\n\nStyle: ${(p?.stylePref||[]).join(', ').toLowerCase()||'classic'}. Shot on a dark brown leather surface with soft warm key light, shallow depth of field, crisp facets and true metal color, three-quarter angle plus a side profile view. No hands, no text, no watermark.`}
 function vBrief(el){const d=design(S.ui.design)||S.designs[0];if(!d){location.hash='#designs';return}const p=person(d.recipient);const today=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
- const tbl=(d,i)=>{const f=resolve(d,i);return groupsOf(d).map(g=>{const rows=visible(g,f).filter(([k])=>f[k]!==''&&f[k]!=null).map(([k,l])=>`<tr><td>${l}</td><td>${esc(k==='size'?sizeLabel(f[k]):f[k])}${d.kind==='set'&&d.sharedKeys.includes(k)?'<span class="tag sh">whole set</span>':''}</td></tr>`).join('');return rows?`<h3>${g.t}</h3><table>${rows}</table>`:''}).join('')};
- const prompt=aiPrompt(d);
- el.innerHTML=`<div><a href="#design-${d.id}" class="btn ghost sm back">← Back to design</a></div><div class="head"><div><div class="eyebrow">${esc(pieceOf(d))} brief</div><h1>Hand it to a jeweler</h1><p class="sub">One organized document with every choice, size, engraving, meaning and saved listing. Give it to a jeweler, or paste the image prompt into an AI image tool to picture it.</p></div>
+ const set=d.kind==='set';
+ const tile=(t,rows,cls='',extra='')=>rows.length||extra?`<section class="tile ${cls}"><h3>${t}</h3>${rows.length?`<dl>${rows.map(([a,b,tag])=>`<div><dt>${a}</dt><dd>${b}${tag?'<span class="tag sh">set</span>':''}</dd></div>`).join('')}</dl>`:''}${extra}</section>`:'';
+ const specTiles=(d,i)=>{const f=resolve(d,i);return groupsOf(d).map(g=>tile(g.t,visible(g,f).filter(([k])=>f[k]!==''&&f[k]!=null).map(([k,l])=>[l,esc(k==='size'?sizeLabel(f[k]):f[k]),set&&d.sharedKeys.includes(k)]))).join('')};
+ const engTxt=e=>esc(e.kind==='Icon'?e.icon+' symbol':e.kind==='Fingerprint'||e.kind==='Handwriting'?e.kind+(e.text?' ('+e.text+')':''):'“'+e.text+'”'+(e.font?' in '+e.font.toLowerCase():''));
+ const prompt=aiPrompt(d);const f0=resolve(d,0);const h=headline(f0);
+ const wearers=[...new Set(d.rings.map((r,i)=>wearer(d,i)))].map(person).filter(Boolean);
+ const stats=[['Center',esc(h.big),esc(h.small)],['Metal',`${swatch(f0.metal)} ${esc(metalLabel(f0))}`,''],
+  isRing(d)?['Ring size',esc(wearers.map(w=>w.size?sizeLabel(w.size).split(' · ')[0]:'').filter(Boolean).join(' / ')||'Not set'),wearers.length>1?esc(wearers.map(w=>w.name).join(' / ')):esc(wearers[0]?.finger||'')]:['For',esc(forNames(d)),''],
+  ['Estimate',money(designCost(d)),p?.budget?'Budget '+esc(p.budget):'']];
+ const who=w=>tile(wearers.length>1?esc(w.name):'Fit and sizing',(isRing(d)?[['Name',w.name],['Worn on',w.finger],['Ring size',w.size?sizeLabel(w.size):''],['Size found by',w.sizeSource],['Knuckle / fit',w.knuckle]]:[['Name',w.name],['Necklace length',pieceOf(d)==='Necklace'?w.chainLength:''],['Wrist size',pieceOf(d)==='Bracelet'?w.wristSize:''],['Ankle size',pieceOf(d)==='Anklet'?w.ankleSize:'']]).filter(x=>x[1]).map(([a,b])=>[a,esc(b)]))
+  +tile(wearers.length>1?esc(w.name)+': taste':'Taste',[['Metals',(w.metals||[]).join(', ')],['Stones',(w.stonePref||[]).join(', ')],['Style',(w.stylePref||[]).join(', ')],['Undertone',w.undertone],['Lifestyle',w.lifestyle],['Sensitivities',w.allergy],['Birthstone',w.birthMonth]].filter(x=>x[1]).map(([a,b])=>[a,esc(b)]),'',w.notes?`<p class="q">“${esc(w.notes)}”</p>`:'');
+ const findTiles=dFinds(d).map(l=>`<section class="tile find">${findPhoto(l)?`<div class="lthumb">${ph(findPhoto(l))}</div>`:''}<div><h3>Listing we liked · ${esc(l.store)}</h3><p>${esc(l.desc)}</p><p class="u">${esc(l.url)}</p></div></section>`).join('');
+ const means=d.rings.map((r,i)=>meaningsFor(resolve(d,i),r.eng)).flat().filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i).map(([k,v])=>`<div class="mrow"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('');
+ const whoTiles=wearers.map(who).join('')+(takesText(d)?tile('What we think',[],'',`<p class="q">${esc(takesText(d))}</p>`):'');
+ el.innerHTML=`<div><a href="#design-${d.id}" class="btn ghost sm back">← Back to design</a></div><div class="head"><div><div class="eyebrow">${esc(pieceOf(d))} brief</div><h1>Hand it to a jeweler</h1><p class="sub">One organized sheet with every spec, size, engraving and note. Save it as a PDF and hand it to a jeweler.</p></div>
   <div class="brief-tools"><select id="b-d" class="filled" style="width:auto" aria-label="Design">${S.designs.map(x=>`<option value="${x.id}" ${x.id===d.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="btn" id="b-copy">Copy image prompt</button><button class="btn gold" id="b-pdf">Save as PDF</button></div></div>
  <article class="paper" id="paper">
-  <div class="row" style="justify-content:space-between"><div class="eyebrow">${APP} · ${esc(pieceOf(d))} brief</div><div class="eyebrow">${today}</div></div>
-  <div class="hero"><div><h1>${esc(d.name)}</h1><p class="lede">${d.kind==='set'?`A matched set of ${d.rings.length}: ${esc(d.rings.map(r=>r.role.toLowerCase()).join(', '))}.`:`${esc(kindLabel(d))}.`} Designed ${FORWHO[d.forWho]?FORWHO[d.forWho]+', ':'for '}${esc(forNames(d))}. Status: ${esc(d.status)}.</p>
-   <table><tr><td>Jewelry type</td><td>${esc(pieceOf(d)==='Other ring'?kindLabel(d):pieceOf(d))}</td></tr><tr><td>Total estimate</td><td>${money(designCost(d))}</td></tr><tr><td>Budget</td><td>${esc(p?.budget||'—')}</td></tr><tr><td>Must keep</td><td>${(d.sharedKeys.length&&d.kind==='set'?d.sharedKeys.map(k=>LABEL[k]).join(', ')+' matched across the set':'—')}</td></tr>${takesText(d)?`<tr><td>What we think</td><td>${esc(takesText(d))}</td></tr>`:''}</table></div>
-   <div class="spec">${(()=>{const f=resolve(d,0);const h=headline(f);return `<div class="carat">${esc(h.big)}</div><div class="cut">${esc(h.small)}</div><div>${swatch(f.metal)} ${esc(metalLabel(f))}</div>`})()}</div></div>
+  <header class="bh"><img class="bi" src="assets/icon-192.png" alt="" onerror="this.remove()"><div class="bn"><div class="wm">${APP}</div><small>${esc(pieceOf(d))} brief</small></div><div class="bd"><b>${today}</b><span>Status: ${esc(d.status)}</span></div></header>
+  <div class="bt"><div class="eyebrow">${esc([pieceOf(d)==='Other ring'?kindLabel(d):pieceOf(d),FORWHO[d.forWho]||'',forNames(d)].filter(Boolean).join(' · '))}</div><h1>${esc(d.name)}</h1>
+   ${set?`<p class="lede">A matched set of ${d.rings.length}: ${esc(d.rings.map(r=>r.role.toLowerCase()).join(', '))}.${d.sharedKeys.length?` Matched across the set: ${esc(d.sharedKeys.map(k=>LABEL[k]).join(', ').toLowerCase())}.`:''}</p>`:''}</div>
+  <div class="bstats">${stats.map(([a,b,c])=>`<div class="stat"><span>${a}</span><b>${b}</b>${c?`<small>${c}</small>`:''}</div>`).join('')}</div>
+  ${d.notes?`<section class="tile note"><h3>Notes for the jeweler</h3><p>${esc(d.notes)}</p></section>`:''}
 
-  ${photosOf(d.id).length?`<h2>Photos</h2><div class="pgrid">${photosOf(d.id).slice(0,9).map(x=>`<figure>${ph(x)}<figcaption>${esc([x.note,x.text,x.src==='web'?host(x.page||x.url):''].filter(Boolean).join(' · '))}</figcaption></figure>`).join('')}</div>`:''}
+  ${d.rings.map((r,i)=>{const f=resolve(d,i);return `<div class="rsec"><h2>${set?`<span class="no">${i+1}</span>`:''}${esc(set?r.role:'Specifications')}</h2>
+   <div class="tiles">${specTiles(d,i)}${isRing(d)||r.eng.length?tile('Engravings',r.eng.map(e=>[esc(e.loc),engTxt(e)]),'',r.eng.length?`<div class="estrip">${strip(f,r.eng)}</div>`:'<p class="q">None</p>'):''}
+   ${tile('Cost',[...costsOf(d).filter(([k])=>r.cost[k]!==''&&r.cost[k]!=null).map(([k,l])=>[l,`<span class="mono">${money(r.cost[k])}</span>`]),[`<b>${set?'Ring total':'Total'}</b>`,`<b class="mono">${money(ringCost(r))}</b>`]])}${set?'':whoTiles+findTiles+`<section class="tile mean"><h3>What it means</h3>${means}</section>`}</div></div>`}).join('')}
+  ${set?`<h2>Who it is for</h2><div class="tiles">${whoTiles}</div>`:''}
 
-  <h2>Who it's for</h2>
-  ${[...new Set(d.rings.map((r,i)=>wearer(d,i)))].map(person).filter(Boolean).map(p=>`${d.rings.some(r=>r.recipient)?`<h3>${esc(p.name)}</h3>`:''}<div class="cols"><table>${(isRing(d)?[['Name',p.name],['Worn on',p.finger],['Ring size',p.size?sizeLabel(p.size):''],['How size was found',p.sizeSource],['Knuckle / fit',p.knuckle]]:[['Name',p.name],['Necklace length',pieceOf(d)==='Necklace'?p.chainLength:''],['Wrist size',pieceOf(d)==='Bracelet'?p.wristSize:''],['Ankle size',pieceOf(d)==='Anklet'?p.ankleSize:'']]).filter(x=>x[1]).map(([a,b])=>`<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('')}</table>
-  <table>${[['Likes metals',(p.metals||[]).join(', ')],['Likes stones',(p.stonePref||[]).join(', ')],['Style',(p.stylePref||[]).join(', ')],['Undertone',p.undertone],['Lifestyle',p.lifestyle],['Sensitivities',p.allergy],['Birthstone',p.birthMonth]].filter(x=>x[1]).map(([a,b])=>`<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('')}</table></div>
-  ${p.notes?`<p class="lede" style="margin-top:10px">“${esc(p.notes)}”</p>`:''}`).join('')}
-
-  ${d.rings.map((r,i)=>{const f=resolve(d,i);return `<h2>${d.kind==='set'?`Ring ${i+1} of ${d.rings.length}: `:''}${esc(r.role)}</h2>
-   <div class="cols">${(()=>{const ps=tbl(d,i).split('<h3>').filter(Boolean).map(x=>'<h3>'+x);const k=ps.length>4?4:Math.max(1,ps.length-1);return `<div>${ps.slice(0,k).join('')}</div><div>${ps.slice(k).join('')}`})()}
-   <h3>Engravings</h3>${r.eng.length?`<table>${r.eng.map(e=>`<tr><td>${esc(e.loc)}</td><td>${esc(e.kind==='Icon'?e.icon+' symbol':e.kind==='Fingerprint'||e.kind==='Handwriting'?e.kind+(e.text?' ('+e.text+')':''):'“'+e.text+'”'+(e.font?' in '+e.font.toLowerCase():''))}</td></tr>`).join('')}</table><div style="margin-top:10px">${strip(f,r.eng)}</div>`:'<p class="lede">None</p>'}
-   <h3>Cost</h3><table>${costsOf(d).filter(([k])=>r.cost[k]!==''&&r.cost[k]!=null).map(([k,l])=>`<tr><td>${l}</td><td class="mono">${money(r.cost[k])}</td></tr>`).join('')}<tr><td><b>${isRing(d)?'Ring total':'Total'}</b></td><td class="mono">${money(ringCost(r))}</td></tr></table>
-   </div></div>
-   <h3>What it means</h3>${meaningsFor(f,r.eng).map(([k,v])=>`<div class="mrow"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}`}).join('')}
-
-  ${dFinds(d).length?`<h2>Listings we liked</h2><table>${dFinds(d).map(l=>`<tr>${dFinds(d).some(findPhoto)?`<td class="lthumb">${findPhoto(l)?ph(findPhoto(l)):''}</td>`:''}<td>${esc(l.store)}<br><span style="word-break:break-all;font-size:11px">${esc(l.url)}</span></td><td>${esc(l.desc)}</td></tr>`).join('')}</table>`:''}
-  ${d.notes?`<h2>Notes</h2><p>${esc(d.notes)}</p>`:''}
-  <h2>AI image prompt</h2><p class="lede">Paste this into an image tool to picture the ${noun(d)}.</p>
-  <div class="prompt" id="b-prompt">${esc(prompt)}</div>
-  <div class="foot"><span>Prepared with ${APP}</span><span>${isRing(d)?'All sizes are US ring sizes.':esc(pieceOf(d))}</span></div>
+  ${photosOf(d.id).length?`<h2>Reference photos</h2><div class="pgrid">${photosOf(d.id).slice(0,8).map(x=>`<figure>${ph(x)}<figcaption>${esc([x.note,x.text,x.src==='web'?host(x.page||x.url):''].filter(Boolean).join(' · '))}</figcaption></figure>`).join('')}</div>`:''}
+  ${set&&dFinds(d).length?`<h2>Listings we liked</h2><div class="tiles">${findTiles}</div>`:''}
+  ${set?`<h2>What it means</h2><div class="means">${means}</div>`:''}
+  <div class="noprint"><h2>AI image prompt</h2><p class="lede">Paste this into an image tool to picture the ${noun(d)}. It is left off the printed sheet.</p>
+  <div class="prompt" id="b-prompt">${esc(prompt)}</div></div>
+  <div class="foot"><span>Prepared with ${APP}</span><span>${isRing(d)?'All sizes are US ring sizes.':esc(pieceOf(d))}</span><span>${today}</span></div>
  </article>`;
  $('#b-d').onchange=e=>{S.ui.design=e.target.value;save();render()};
  $('#b-copy').onclick=()=>{navigator.clipboard?.writeText(prompt).then(()=>toast('Image prompt copied'),()=>{const r=document.createRange();r.selectNodeContents($('#b-prompt'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Prompt selected. Press Copy.')})};
