@@ -58,7 +58,7 @@ Every type also has engravings (except nose rings), a cost breakdown and the sou
 |---|---|---|
 | `ringType` | Ring type | 11 choices, e.g. Engagement ring, Wedding band, Eternity band |
 | `size` | Ring size | US 3 to 13 in quarter sizes |
-| `fit` | Fit | 6 choices, e.g. Standard fit, Comfort fit, Euro shank (squared base) |
+| `fit` | Ring fit | 8 choices, e.g. Standard fit, Comfort fit, Light comfort fit |
 | `bandWidth` | Band width | 12 choices, e.g. 1.3 mm, 1.5 mm, 1.8 mm |
 | `profile` | Band profile | 10 choices, e.g. Flat, Half-round, Domed |
 | `style` | Overall style | 14 choices, e.g. Solitaire, Halo, Hidden halo |

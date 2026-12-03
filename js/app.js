@@ -244,7 +244,7 @@ const TEMPLATES={'Blank':{},'Classic solitaire':{style:'Solitaire',stoneType:'Na
 const HELP={
  ringType:'What the ring is for, such as an engagement ring or a wedding band. It decides which questions come next.',
  size:'The US size of the finger it will be worn on. Half a size off is noticeable, and some styles, like full eternity bands, cannot be resized later.',
- fit:'The shape of the inside of the band. Comfort fit is rounded inside and slides over the knuckle more easily. Standard fit is flat inside and feels lighter.',
+ fit:'The shape of the inside of the band, where it touches the finger. Standard fit is flat inside: lighter, less metal, and it sits close. Comfort fit is rounded inside, so it slides over the knuckle more easily and feels smoother, and is the usual choice for wider bands. Light and heavy comfort fit are less or more rounded. A Euro shank has a squared base that stops a top-heavy ring from spinning. Low dome is a gentle curve on the outside. Sizing beads are two small bumps inside that hold the ring upright. An adjustable shank opens to pass a large knuckle. Comfort fit rings can run about a half size loose, so confirm the size with the jeweler.',
  bandWidth:'How wide the band looks from above, in millimetres. A thin band makes the center stone look larger. A wide band is sturdier and often needs a slightly bigger size.',
  profile:'The shape of the band if you sliced through it, or how it is built near the top. It changes how the ring catches light and how it feels between your fingers.',
  style:'The overall look in a word or two. It is the quickest way to tell a jeweler what you have in mind.',
