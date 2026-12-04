@@ -1,4 +1,4 @@
-# Sign-in, sharing and in-app search (Supabase)
+# Sign-in, sharing and the questionnaire (Supabase)
 
 Connecting a Supabase project adds five things:
 
@@ -32,27 +32,16 @@ Dashboard > SQL editor > New query. Paste all of
 [`supabase/questionnaire.sql`](../supabase/questionnaire.sql) and press Run. It adds the table `asks`
 and two functions, and is safe to run twice. Until it is run, the questionnaire screen says a setup step is needed.
 
-### In-app search results (optional)
+### Photos for pasted store links (optional)
 
-Stores do not let a web page read their catalogs directly, so results come through a small server
-function that calls a shopping search service. The function is in
-[`supabase/functions/ring-search`](../supabase/functions/ring-search/index.ts) and uses
-[SerpApi](https://serpapi.com)'s Google Shopping results, which include a photo, price, store and link.
+Search no longer loads results into the app. It writes the search words from the design and opens
+them on each store's own site, which needs no setup and has no usage limit.
 
-1. Create a SerpApi account and copy the API key. Check their current free allowance and pricing;
-   each search in the app uses one request, and results are kept while the page stays open.
-2. Install the [Supabase CLI](https://supabase.com/docs/guides/cli), then from the repo folder:
-
-   ```
-   supabase login
-   supabase link --project-ref <your-project-ref>
-   supabase secrets set SERPAPI_KEY=<your-key>
-   supabase functions deploy ring-search
-   ```
-
-The function only answers signed-in users, so strangers cannot spend your searches. To use another
-search service, change `search()` and `shape()` in that one file; the app only expects
-`{ results: [{ title, price, store, link, image }] }`.
+One optional helper remains: [`supabase/functions/ring-search`](../supabase/functions/ring-search/index.ts).
+When it is deployed, pasting a store link under Saved finds also fetches that page's main photo. Without
+it, links still save; they just have no automatic photo. To deploy it, create a function named
+`ring-search` in the Supabase dashboard (Edge Functions, Deploy a new function, Via Editor) and paste
+the file in. The preview feature needs no API key.
 
 ## How it works
 
@@ -93,5 +82,4 @@ account does too, the app asks which copy to keep.
 - The app's sign-in, sync, invite, photo upload and search screens were exercised in a browser
   against a stand-in for the Supabase client.
 - `questionnaire.sql` was run against the same local Postgres: a member can create, read and remove a questionnaire, a stranger can read none, and the public functions return only the title and accept one answer.
-- Neither has been run against a live Supabase project or a live SerpApi key yet. Expect to check
-  the first real sign-in and the first real search.
+- The `ring-search` helper has not been run against a live Supabase project.
