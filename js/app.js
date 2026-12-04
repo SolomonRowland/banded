@@ -155,7 +155,7 @@ function closeDD(){if(ddOpen){ddOpen.pop.remove();ddOpen.btn.setAttribute('aria-
 function enhance(){if(!FINE)return;document.querySelectorAll('select:not([data-dd])').forEach(sel=>{sel.dataset.dd='1';
  const btn=document.createElement('button');btn.type='button';btn.className='ddb';if(sel.id)btn.id=sel.id+'-dd';
  const lab=sel.getAttribute('aria-label')||(sel.id&&document.querySelector('label[for="'+sel.id+'"] span,label[for="'+sel.id+'"]')?.firstChild?.textContent)||'';
- const sync=()=>{const o=sel.selectedOptions[0];btn.textContent=o?o.textContent.replace(STAR,' ★'):'';btn.classList.toggle('filled',!!o&&(o.value!==''||sel.classList.contains('filled')));if(lab)btn.setAttribute('aria-label',lab.trim()+': '+btn.textContent)};
+ const sync=()=>{const o=sel.selectedOptions[0];btn.textContent=o?o.textContent:'';btn.classList.toggle('filled',!!o&&(o.value!==''||sel.classList.contains('filled')));if(lab)btn.setAttribute('aria-label',lab.trim()+': '+btn.textContent)};
  sync();btn.setAttribute('aria-haspopup','listbox');btn.setAttribute('aria-expanded','false');
  if(sel.style.width==='auto')btn.style.width='auto';if(sel.style.flex)btn.style.flex=sel.style.flex;
  sel.classList.add('dd-native');sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');sel.after(btn);
@@ -163,7 +163,7 @@ function enhance(){if(!FINE)return;document.querySelectorAll('select:not([data-d
  btn.onclick=()=>ddOpen&&ddOpen.btn===btn?closeDD():openDD(sel,btn);
  btn.onkeydown=e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();openDD(sel,btn)}}})}
 function openDD(sel,btn){closeDD();const pop=document.createElement('div');pop.className='dd-pop';pop.setAttribute('role','listbox');
- const item=o=>o.hidden?'':`<div class="dd-opt ${o.selected?'sel':''} ${o.value===''?'dd-ph':''}" role="option" aria-selected="${o.selected}" data-v="${esc(o.value)}" tabindex="-1">${esc(o.textContent).replace(STAR,'<span class="dd-star">★ common choice</span>')}</div>`;
+ const item=o=>o.hidden?'':`<div class="dd-opt ${o.selected?'sel':''} ${o.value===''?'dd-ph':''}" role="option" aria-selected="${o.selected}" data-v="${esc(o.value)}" tabindex="-1">${esc(o.textContent).replace(STAR,'<span class="dd-star" title="Popular choice">★</span>')}</div>`;
  pop.innerHTML=[...sel.children].map(ch=>ch.tagName==='OPTGROUP'?`<div class="dd-grp">${esc(ch.label)}</div>`+[...ch.children].map(item).join(''):item(ch)).join('');
  document.body.appendChild(pop);
  const r=btn.getBoundingClientRect();const H=Math.min(pop.scrollHeight+14,320);const below=window.innerHeight-r.bottom-90;
@@ -472,7 +472,7 @@ function newModal(pre){if(!S.people.length){toast('Add who it is for under Peopl
 const COMMON={fit:['Comfort fit'],profile:['Half-round'],style:['Solitaire'],pairing:['Flush fit with partner ring'],metal:['Yellow gold','White gold'],karat:['14k'],finish:['High polish'],accentMetal:['Same as band'],edge:['Plain'],stoneType:['Natural diamond','Lab diamond'],stoneColor:['Colorless'],shape:['Round','Oval'],carat:['1.00 ct','1.50 ct'],colorGrade:['G','H'],clarity:['VS1','VS2'],cut:['Excellent'],cert:['GIA','IGI'],fluorescence:['None'],orientation:['North-south'],settingType:['Prong'],prongCount:['4 prongs','6 prongs'],prongStyle:['Claw'],headHeight:['Medium'],halo:['None'],sideStones:['None'],accentSetting:['Pavé'],accentCoverage:['Half way'],insideStones:['None'],chainLength:['18 in (princess)'],chainStyle:['Cable'],clasp:['Lobster'],gauge:['20g (0.8 mm)','18g (1.0 mm)']};
 function commonFor(d,i,k){const f=resolve(d,i);if(k==='bandWidth')return /Men/.test(f.ringType||'')||designMale(d,i)?['6.0 mm']:/Engagement|Promise/.test(f.ringType||'')?['1.8 mm','2.0 mm']:['2.0 mm'];
  if(k==='metal'&&pieceOf(d)==='Nose ring')return ['Titanium (implant grade)'];if(k==='fit'&&/Engagement|Promise/.test(f.ringType||''))return ['Standard fit','Comfort fit'];return COMMON[k]||[]}
-const STAR=' ★ common choice';
+const STAR=' ★';
 /* A design can carry its own budget; without one it uses the wearer's. */
 const budgetOf=d=>(O.budget.includes(d.budget)?d.budget:'')||(person(d.recipient)||{}).budget||'';
 function costBar(d){const isSet=d.kind==='set';const own=O.budget.includes(d.budget);const bud=budgetOf(d);const b=BUDGET_MAX[bud];const t=designCost(d);const p=person(d.recipient);
