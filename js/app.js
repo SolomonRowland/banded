@@ -186,7 +186,7 @@ new MutationObserver(()=>enhance()).observe(document.body,{childList:true,subtre
 /* ================= nav & routing ================= */
 const NAV=[['designs','Designs','M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z'],['people','People','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6'],['compare','Compare','M8 4v16M16 4v16M3 8h5M16 16h5'],['shop','Shop','M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6']];
 const VIEWS={designs:vDesigns,designer:vDesigner,people:vPeople,compare:vCompare,shop:vShop,settings:vSettings,meanings:vMeanings,brief:vBrief,similar:vSimilar};
-function view(){const h=(location.hash||'#designs').slice(1);if(h.startsWith('design-'))return 'designer';return VIEWS[h]?h:'designs'}
+function view(){const h=(location.hash||'#designs').slice(1);if(h.startsWith('design-'))return 'designer';if(h.startsWith('person-'))return 'people';return VIEWS[h]?h:'designs'}
 function renderNav(){const v=view();const on=k=>v===k||(k==='designs'&&['designer','brief','meanings','similar'].includes(v));
  $('#nav').innerHTML=NAV.map(([k,l,d])=>`<a href="#${k}" class="${on(k)?'on':''}" ${on(k)?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${l}</a>`).join('')}
 function migrate(){S.people.forEach(p=>{if(p.sex==='Female')p.sex='Her';else if(p.sex==='Male')p.sex='Him';else if(!p.sex&&p.relation)p.sex=/^(Husband|Groom|Fiancé)$/.test(p.relation)?'Him':/^(Wife|Bride|Fiancée)$/.test(p.relation)?'Her':'';if('relation' in p)delete p.relation})}
@@ -607,15 +607,19 @@ function keepScroll(){closeDD();const y=window.scrollY;const el=document.activeE
 document.addEventListener('change',e=>{if(e.target&&e.target.tagName==='SELECT'&&!e.target.dataset.dd)e.target.blur()},true);
 
 /* ================= People ================= */
-function vPeople(el){let p=person(S.ui.person)||S.people[0];
- if(!p){S.ui.person='';el.innerHTML=`<div class="narrow"><div class="head"><div><div class="eyebrow">People</div><h1>Who it's for</h1><p class="sub">Add each person you design for. Their sizes fill in on every piece they wear, and their budget is checked against each design.</p></div></div>
+function vPeople(el){const pid=location.hash.startsWith('#person-')?location.hash.slice(8):'';let p=pid?person(pid):null;
+ if(!S.people.length){S.ui.person='';el.innerHTML=`<div class="narrow"><div class="head"><div><div class="eyebrow">People</div><h1>Who it's for</h1><p class="sub">Add each person you design for. Their sizes fill in on every piece they wear, and their budget is checked against each design.</p></div></div>
   <div class="panel" style="padding:48px 24px;text-align:center"><h2>No one here yet</h2><p class="sub" style="margin:8px auto 18px">Add the first person by name, then fill in their size and taste.</p><button class="btn gold" id="p-add">+ New person</button></div></div>`;$('#p-add').onclick=personModal;return}
+ if(!p&&S.people.length){if(pid){history.replaceState(null,'','#people')}
+  el.innerHTML=`<div class="narrow"><div class="head"><div><div class="eyebrow">People</div><h1>Who it's for</h1><p class="sub">Tap a name to see their sizes and taste.</p></div><div class="row hd-actions"><button class="btn gold" id="p-add">+ New person</button></div></div>
+  ${askBanner()}<section class="panel block"><div class="list plist">${S.people.map(x=>`<a class="li" href="#person-${x.id}" style="text-decoration:none"><div class="tt">${esc(x.name)}</div><span class="chev" aria-hidden="true">›</span></a>`).join('')}</div></section></div>`;
+  $('#p-add').onclick=personModal;return}
  S.ui.person=p.id;
  const sel=(k,l,lab=x=>x)=>`<div class="f"><label for="p-${k}">${l}</label><select id="p-${k}" data-pk="${k}" class="${p[k]!==''&&p[k]!=null?'filled':''}"><option value="">Choose…</option>${O[k].map(o=>`<option value="${esc(o)}" ${String(o)===String(p[k])?'selected':''}>${esc(lab(o))}</option>`).join('')}</select></div>`;
  const pick=(k,i,l)=>{const v=(p[k]||[])[i]||'';return `<div class="f"><label for="p-${k}-${i}">${l}</label><select id="p-${k}-${i}" data-ak="${k}" data-ai="${i}" class="${v?'filled':''}"><option value="">Choose…</option>${O[k].map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`};
  const mine=S.designs.filter(d=>d.recipient===p.id||d.rings.some(r=>r.recipient===p.id));
- el.innerHTML=`<div class="narrow"><div class="head"><div><div class="eyebrow">People</div><h1>Who it's for</h1><p class="sub">Add each person you design for. Their sizes fill in on every piece they wear, and their budget is checked against each design.</p></div>
-  <div class="row hd-actions"><select id="p-who" class="filled" style="width:auto" aria-label="Person">${S.people.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>${cloud.ready?'<button class="btn" id="p-ask">Send questionnaire</button>':''}<button class="btn" id="p-add">+ New person</button></div></div>
+ el.innerHTML=`<div class="narrow"><div><a href="#people" class="btn ghost sm back" style="padding-left:0">← All people</a></div><div class="head"><div><div class="eyebrow">People</div><h1>${esc(p.name)}</h1><p class="sub">Their sizes fill in on every piece they wear, and their budget is checked against each design.</p></div>
+  ${cloud.ready?'<div class="row hd-actions"><button class="btn" id="p-ask">Send questionnaire</button></div>':''}</div>
  ${askBanner()}<section class="panel block"><header><h2>Ring size</h2><span class="muted mono" style="font-size:13px">${p.size?`Inside diameter ${sizeMM(p.size).toFixed(2)} mm · circumference ${(sizeMM(p.size)*Math.PI).toFixed(1)} mm`:''}</span></header>
   <div class="form2">${sel('size','US size',sizeLabel)}${sel('finger','Worn on')}${sel('sizeSource','How we know')}${sel('knuckle','Knuckle and fit')}</div></section>
  <section class="panel block"><header><h2>Other sizes</h2><span class="muted" style="font-size:13px">for necklaces, bracelets and anklets</span></header>
@@ -632,15 +636,13 @@ function vPeople(el){let p=person(S.ui.person)||S.people[0];
  <div class="savebar"><span class="muted">Changes save as you go.</span><button class="btn gold" id="p-save">Save ${esc(p.name)}</button></div>
  <section class="panel block"><header><h2>Remove ${esc(p.name)}</h2></header><div style="padding:20px 24px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap"><p class="sub" style="margin:0">Takes ${esc(p.name)} and their size, taste and notes out of People.</p><button class="btn" id="p-del">Remove person</button></div></section></div>`;
  $('#p-save').onclick=()=>{save();toast(`${p.name} saved`)};{const qa=$('#p-ask');if(qa)qa.onclick=askModal}
- $('#p-who').onchange=e=>{S.ui.person=e.target.value;save();render();window.scrollTo(0,0)};
  el.querySelectorAll('[data-pk]').forEach(x=>x.onchange=()=>{const k=x.dataset.pk;const old=p[k];p[k]=k==='size'&&x.value?+x.value:x.value;let n=0;
   if(k==='size'&&p.size)S.designs.forEach(d=>d.rings.forEach((r,i)=>{if(wearer(d,i)!==p.id)return;const sh=d.kind==='set'&&d.sharedKeys.includes('size')&&!(r.recipient&&r.recipient!==d.recipient);const cur=sh?d.shared.size:r.f.size;if(+cur===+p.size)return;if(cur===''||cur==null||+cur===+old){if(sh)d.shared.size=p.size;else r.f.size=p.size;n++}}));
   save();keepScroll();if(n)toast(`Size ${p.size} updated on ${n} ring${n>1?'s':''} for ${p.name}`)});
  el.querySelectorAll('[data-ak]').forEach(x=>x.onchange=()=>{const k=x.dataset.ak;const a=[(p[k]||[])[0]||'',(p[k]||[])[1]||''];a[+x.dataset.ai]=x.value;p[k]=a.filter(Boolean);save();keepScroll()});
  $('#p-name').oninput=e=>{const v=e.target.value.trim();if(v){p.name=v;save()}};$('#p-name').onchange=e=>{if(!e.target.value.trim())toast('A person needs a name.');keepScroll()};
  $('#p-notes').oninput=e=>{p.notes=e.target.value;save()};
- {const del=$('#p-del');if(del)del.onclick=()=>{if(mine.length){toast(`${p.name} is used in ${mine.length} design${mine.length>1?'s':''}. Change who wears those pieces first.`);return}confirmBox(`Remove ${p.name}?`,`${p.name} and their size, taste and notes will be removed from People. This cannot be undone.`,'Remove',()=>{S.people=S.people.filter(x=>x!==p);S.designs.forEach(d=>{if(d.takes)delete d.takes[p.id]});S.ui.person=S.people[0]?.id||'';save();render();window.scrollTo(0,0);toast(p.name+' removed')})}}
- $('#p-add').onclick=personModal;
+ {const del=$('#p-del');if(del)del.onclick=()=>{if(mine.length){toast(`${p.name} is used in ${mine.length} design${mine.length>1?'s':''}. Change who wears those pieces first.`);return}confirmBox(`Remove ${p.name}?`,`${p.name} and their size, taste and notes will be removed from People. This cannot be undone.`,'Remove',()=>{S.people=S.people.filter(x=>x!==p);S.designs.forEach(d=>{if(d.takes)delete d.takes[p.id]});S.ui.person=S.people[0]?.id||'';save();location.hash='#people';window.scrollTo(0,0);toast(p.name+' removed')})}}
 }
 
 function personModal(){const L=$('#layer');
@@ -655,7 +657,7 @@ function personModal(){const L=$('#layer');
   if(!name){er.textContent='Enter a name to add this person.';er.hidden=false;$('#np-name').focus();return}
   if(S.people.some(x=>x.name.trim().toLowerCase()===name.toLowerCase())){er.textContent=name+' is already in People.';er.hidden=false;return}
   const n={id:'p'+uid(),name,sex:$('#np-sex').value,size:$('#np-size').value?+$('#np-size').value:'',metals:[],stonePref:[],stylePref:[],notes:''};
-  S.people.push(n);S.ui.person=n.id;save();L.innerHTML='';render();window.scrollTo(0,0);toast(name+' added')};
+  S.people.push(n);S.ui.person=n.id;save();L.innerHTML='';location.hash='#person-'+n.id;render();window.scrollTo(0,0);toast(name+' added')};
  $('#np-name').focus()}
 
 /* ================= Compare ================= */
