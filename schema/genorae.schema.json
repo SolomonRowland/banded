@@ -344,6 +344,19 @@
         "notes": {
           "type": "string"
         },
+        "budget": {
+          "enum": [
+            "",
+            "Under $1,500",
+            "$1,500–3,000",
+            "$3,000–5,000",
+            "$5,000–8,000",
+            "$8,000–12,000",
+            "$12,000–20,000",
+            "$20,000+"
+          ],
+          "description": "Budget for this design. Empty means use the wearer's budget"
+        },
         "due": {
           "type": "string",
           "description": "Needed-by date, YYYY-MM-DD or \"\". With the lead time it gives the order-by date"

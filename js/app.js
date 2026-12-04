@@ -473,6 +473,16 @@ const COMMON={fit:['Comfort fit'],profile:['Half-round'],style:['Solitaire'],pai
 function commonFor(d,i,k){const f=resolve(d,i);if(k==='bandWidth')return /Men/.test(f.ringType||'')||designMale(d,i)?['6.0 mm']:/Engagement|Promise/.test(f.ringType||'')?['1.8 mm','2.0 mm']:['2.0 mm'];
  if(k==='metal'&&pieceOf(d)==='Nose ring')return ['Titanium (implant grade)'];if(k==='fit'&&/Engagement|Promise/.test(f.ringType||''))return ['Standard fit','Comfort fit'];return COMMON[k]||[]}
 const STAR=' ★ common choice';
+/* A design can carry its own budget; without one it uses the wearer's. */
+const budgetOf=d=>(O.budget.includes(d.budget)?d.budget:'')||(person(d.recipient)||{}).budget||'';
+function costBar(d){const isSet=d.kind==='set';const own=O.budget.includes(d.budget);const bud=budgetOf(d);const b=BUDGET_MAX[bud];const t=designCost(d);const p=person(d.recipient);
+ const qs=(d.quotes||[]).map(q=>+q.price).filter(x=>x>0);const lo=Math.min(...qs),hi=Math.max(...qs);
+ return `<div class="wide" id="c-bud"><div class="f" style="margin-bottom:12px"><label for="d-budget"><span>Budget for this ${isSet?'set':noun(d)}</span>${!own&&bud&&p?`<span class="hint">using ${esc(p.name)}'s budget</span>`:''}</label><select id="d-budget" class="${own?'filled':''}"><option value="">${p&&p.budget?'Same as '+esc(p.name)+' ('+esc(p.budget)+')':'No budget set'}</option>${O.budget.map(o=>`<option ${own&&o===d.budget?'selected':''}>${o}</option>`).join('')}</select></div>
+  ${b?`<div class="row" style="justify-content:space-between;margin-bottom:6px;font-size:12px"><span class="muted">${isSet?'Whole set':'Estimate'} vs budget</span><span class="mono">${money(t)} of ${money(b)}${t>b?' · '+money(t-b)+' over':t?' · '+money(b-t)+' left':''}</span></div><div class="bar ${t>b?'over':''}"><i style="width:${Math.min(100,t/b*100)}%"></i></div>`:''}
+  ${qs.length?`<p class="fnote" style="margin-top:10px">Jeweler quotes so far: ${qs.length>1&&lo!==hi?money(lo)+' to '+money(hi):money(lo)}.</p>`:''}</div>`}
+function costLive(d,r){const t=document.querySelector('.cost .tot');if(t)t.textContent=money(ringCost(r));const n=document.querySelector('details[data-g=cost] summary .n');if(n)n.textContent=money(ringCost(r));
+ const sel=document.querySelector('#d-budget');const b=BUDGET_MAX[budgetOf(d)];const box=document.querySelector('#c-bud');if(!box||!b)return;const tt=designCost(d);const m=box.querySelector('.row .mono');const bar=box.querySelector('.bar');
+ if(m)m.textContent=`${money(tt)} of ${money(b)}${tt>b?' · '+money(tt-b)+' over':tt?' · '+money(b-tt)+' left':''}`;if(bar){bar.classList.toggle('over',tt>b);bar.firstElementChild.style.width=Math.min(100,tt/b*100)+'%'}}
 function field(d,i,k,label){const pop=commonFor(d,i,k);const v=getV(d,i,k);let opts=optsFor(d,k);if(k==='ringType'&&designMale(d,i))opts=[...new Set([...MALE_RINGS,...(v?[v]:[])])];if(v!==''&&v!=null&&!opts.some(o=>String(o)===String(v)))opts=[v,...opts];const isSet=d.kind==='set';const shared=isSet&&d.sharedKeys.includes(k);
  const p=person(d.rings[i].recipient||d.recipient);const pre=k==='size'&&p&&+v===+p.size;
  const lab=k==='size'?sizeLabel:x=>x;
@@ -535,7 +545,7 @@ function vDesigner(el){const id=location.hash.slice(8);const d=design(id);if(!d)
     <div class="inner">
      <div class="wide cost">${costsOf(d).map(([k,l])=>`<label for="c-${k}" class="muted">${l}</label><input type="number" id="c-${k}" data-c="${k}" value="${r.cost[k]}" placeholder="$0" min="0" step="50" class="mono">`).join('')}
       <span>${isSet?'This ring':'Total'}</span><span class="tot mono" style="text-align:right">${money(ringCost(r))}</span></div>
-     ${(()=>{const b=BUDGET_MAX[p?.budget];if(!b)return'';const t=designCost(d);const pct=Math.min(100,t/b*100);return `<div class="wide"><div class="row" style="justify-content:space-between;margin-bottom:6px;font-size:12px"><span class="muted">${isSet?'Whole set':'This ring'} vs budget (${esc(p.budget)})</span><span class="mono">${money(t)} of ${money(b)}</span></div><div class="bar ${t>b?'over':''}"><i style="width:${pct}%"></i></div></div>`})()}
+     ${costBar(d)}
      ${[['source','Price from'],['jeweler','Where to buy'],['leadTime','Lead time'],['returns','Returns'],['resizing','Resizing'],['warranty','Warranty'],['appraisal','Appraisal'],['insurance','Insurance']].map(([k,l])=>field({...d,kind:'single'},i,k,l)).join('')}
     </div></details>
    <details class="panel sec" data-g="notes" ${S.ui.open.notes?'open':''}><summary><svg class="car" width="12" height="12" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="t">Saved finds</span><span class="n">${dFinds(d).length} linked</span></summary>
@@ -584,7 +594,8 @@ function vDesigner(el){const id=location.hash.slice(8);const d=design(id);if(!d)
   row.querySelectorAll('[data-icon]').forEach(b=>b.onclick=()=>{e.icon=b.dataset.icon;save();keepScroll()});
   row.querySelector('[data-del]').onclick=()=>{r.eng.splice(j,1);save();keepScroll()}});
  {const ae=$('#add-eng');if(ae)ae.onclick=()=>{r.eng.push({loc:engLocs(d)[0]||'Inside band',kind:'Words',text:'',font:'Script',icon:''});save();keepScroll()}}
- el.querySelectorAll('[data-c]').forEach(inp=>inp.oninput=()=>{r.cost[inp.dataset.c]=inp.value===''?'':+inp.value;save()});
+ el.querySelectorAll('[data-c]').forEach(inp=>inp.oninput=()=>{r.cost[inp.dataset.c]=inp.value===''?'':+inp.value;save();costLive(d,r)});
+ {const bs=$('#d-budget');if(bs)bs.onchange=()=>{d.budget=bs.value;save();keepScroll()}}
  el.querySelectorAll('[data-c]').forEach(inp=>inp.onchange=()=>keepScroll());
  $('#d-notes').oninput=e=>{d.notes=e.target.value;save()};quotesWire(d);
  $('#l-add').onclick=()=>{let u=$('#l-url').value.trim();if(!u){toast('Paste a link first');return}if(!/^https?:\/\//.test(u))u='https://'+u;let st=$('#l-store').value;if(!st){const m=S.stores.find(x=>u.includes(x.domain));st=m?m.name:'Other'}const nf={id:'f'+uid(),url:u,store:st,desc:summary(resolve(d,0)),tag:'Overall look',liked:true,design:d.id};S.finds.unshift(nf);save();keepScroll();autoPhoto(nf);toast('Listing linked to this design')};
@@ -831,7 +842,7 @@ function vBrief(el,viewOnly){const d=design(S.ui.design)||S.designs[0];if(!d){lo
  const wearers=[...new Set(d.rings.map((r,i)=>wearer(d,i)))].map(person).filter(Boolean);
  const stats=[['Center',esc(h.big),esc(h.small)],['Metal',`${swatch(f0.metal)} ${esc(metalLabel(f0))}`,''],
   isRing(d)?['Ring size',esc(wearers.map(w=>w.size?sizeLabel(w.size).split(' · ')[0]:'').filter(Boolean).join(' / ')||'Not set'),wearers.length>1?esc(wearers.map(w=>w.name).join(' / ')):esc(wearers[0]?.finger||'')]:['For',esc(forNames(d)),''],
-  ['Estimate',money(designCost(d)),p?.budget?'Budget '+esc(p.budget):'']];
+  ['Estimate',money(designCost(d)),budgetOf(d)?'Budget '+esc(budgetOf(d)):'']];
  const who=w=>tile(wearers.length>1?esc(w.name):'Wearer',(isRing(d)?[['Name',w.name],['Worn on',w.finger],['Size found by',w.sizeSource],['Knuckle / fit',w.knuckle]]:[['Name',w.name],['Necklace length',pieceOf(d)==='Necklace'?w.chainLength:''],['Wrist size',pieceOf(d)==='Bracelet'?w.wristSize:''],['Ankle size',pieceOf(d)==='Anklet'?w.ankleSize:'']]).filter(x=>x[1]).map(([a,b])=>[a,esc(b)]))
   +tile(wearers.length>1?esc(w.name)+': taste':'Taste',[['Metals',(w.metals||[]).join(', ')],['Stones',(w.stonePref||[]).join(', ')],['Style',(w.stylePref||[]).join(', ')],['Undertone',w.undertone],['Lifestyle',w.lifestyle],['Sensitivities',w.allergy],['Birthstone',w.birthMonth]].filter(x=>x[1]).map(([a,b])=>[a,esc(b)]),'',w.notes?`<p class="q">“${esc(w.notes)}”</p>`:'');
  const findTiles=dFinds(d).map(l=>`<section class="tile find">${findPhoto(l)?`<div class="lthumb">${ph(findPhoto(l))}</div>`:''}<div><h3>Listing we liked · ${esc(l.store)}</h3><p>${esc(l.desc)}</p><p class="u">${esc(l.url)}</p></div></section>`).join('');
@@ -915,7 +926,7 @@ function searchTerms(d){const f=resolve(d,0);const t=[];const on=k=>f[k]&&!/^(No
  if(d.kind==='set')t.push('bridal set');
  return [...new Set(t.join(' ').split(' '))].join(' ')}
 const PRICE={'Under $1,500':[0,1500],'$1,500–3,000':[1500,3000],'$3,000–5,000':[3000,5000],'$5,000–8,000':[5000,8000],'$8,000–12,000':[8000,12000],'$12,000–20,000':[12000,20000],'$20,000+':[20000,0]};
-function simPrice(d){const p=S.ui.simP&&S.ui.simP[d.id];if(p!==undefined)return p;const w=person(d.recipient);return w&&PRICE[w.budget]?w.budget:''}
+function simPrice(d){const p=S.ui.simP&&S.ui.simP[d.id];if(p!==undefined)return p;return PRICE[budgetOf(d)]?budgetOf(d):''}
 const priceNum=s=>{const m=String(s||'').replace(/,/g,'').match(/\d+(\.\d+)?/);return m?+m[0]:NaN};
 function searchURL(q,where,pr){const r=PRICE[pr];const tb=r?'&tbs='+encodeURIComponent('mr:1,price:1'+(r[0]?',ppr_min:'+r[0]:'')+(r[1]?',ppr_max:'+r[1]:'')):'';const g=(x,m)=>'https://www.google.com/search?q='+encodeURIComponent(x)+(m?'&tbm='+m:'')+(m==='shop'?tb:'');
  if(where==='shopping')return g(q,'shop');if(where==='images')return g(q,'isch');if(where==='pinterest')return 'https://www.pinterest.com/search/pins/?q='+encodeURIComponent(q);
