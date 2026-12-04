@@ -46,6 +46,7 @@ const schema={
    kind:{enum:['single','set'],description:'"set" only when piece is "Ring set".'},
    recipient:{type:'string',description:'person.id of the main wearer'},
    status:{enum:O.status},rating:{type:'integer',minimum:0,maximum:5},notes:{type:'string'},
+   budget:{enum:['',...O.budget],description:'Budget for this design. Empty means use the wearer\'s budget'},
    due:{type:'string',description:'Needed-by date, YYYY-MM-DD or "". With the lead time it gives the order-by date'},
    quotes:{type:'array',description:'Private jeweler quotes. Never printed, never put in a share or brief link',items:{type:'object',properties:{id:{type:'string'},who:{type:'string',maxLength:60},price:{type:['number','string'],description:'US dollars, or ""'},lead:{enum:['',...O.leadTime]}}}},
    sharedKeys:{type:'array',items:{enum:Object.keys(LABEL)},description:'Ring sets only: fields that apply to every ring. Their values live in "shared", not on each ring.'},
