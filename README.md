@@ -5,7 +5,7 @@
 Design, compare and brief custom jewelry: engagement rings, wedding bands, ring sets, other rings,
 necklaces, bracelets, earrings, nose rings and anklets. It is a static site that saves in the browser.
 Connecting a Supabase project adds sign-in, designing together with a partner, shared photos, the
-partner questionnaire and in-app search results: see [docs/SUPABASE.md](docs/SUPABASE.md).
+partner questionnaire and link photos: see [docs/SUPABASE.md](docs/SUPABASE.md).
 
 The app began as "Banded", a ring planner. The repository name, the web address and the storage key
 `banded-v1` keep that name so nothing already saved or bookmarked breaks.
@@ -26,7 +26,7 @@ There is no build step. Fonts load from Google Fonts; the Supabase client loads 
 | `js/config.js` | Holds the Supabase URL and public key when sign-in is turned on |
 | `supabase/schema.sql` | Tables, access rules and photo storage for sign-in |
 | `supabase/questionnaire.sql` | The one extra table and two functions behind the partner questionnaire |
-| `supabase/functions/ring-search/` | Server function behind in-app search results and link photos |
+| `supabase/functions/ring-search/` | Optional server function that fetches the photo for a pasted store link |
 | `docs/SUPABASE.md` | Setup steps, how sync works, limits, what was tested |
 | `schema/genorae.schema.json` | JSON Schema for the saved data (generated) |
 | `docs/SCHEMA.md` | The data model, with every field by jewelry type (generated) |

@@ -940,54 +940,31 @@ function searchTerms(d){const f=resolve(d,0);const t=[];const on=k=>f[k]&&!/^(No
  return [...new Set(t.join(' ').split(' '))].join(' ')}
 const PRICE={'Under $1,500':[0,1500],'$1,500–3,000':[1500,3000],'$3,000–5,000':[3000,5000],'$5,000–8,000':[5000,8000],'$8,000–12,000':[8000,12000],'$12,000–20,000':[12000,20000],'$20,000+':[20000,0]};
 function simPrice(d){const p=S.ui.simP&&S.ui.simP[d.id];if(p!==undefined)return p;return PRICE[budgetOf(d)]?budgetOf(d):''}
-const priceNum=s=>{const m=String(s||'').replace(/,/g,'').match(/\d+(\.\d+)?/);return m?+m[0]:NaN};
 function searchURL(q,where,pr){const r=PRICE[pr];const tb=r?'&tbs='+encodeURIComponent('mr:1,price:1'+(r[0]?',ppr_min:'+r[0]:'')+(r[1]?',ppr_max:'+r[1]:'')):'';const g=(x,m)=>'https://www.google.com/search?q='+encodeURIComponent(x)+(m?'&tbm='+m:'')+(m==='shop'?tb:'');
  if(where==='shopping')return g(q,'shop');if(where==='images')return g(q,'isch');if(where==='pinterest')return 'https://www.pinterest.com/search/pins/?q='+encodeURIComponent(q);
  const st=S.stores.find(x=>x.id===where);return st?g('site:'+st.domain+' '+q):g(q,'shop')}
 /* ================= Similar rings ================= */
-/* "Search design" lands here. The search words are built from the design, so nothing is retyped.
-   Signed in, results load in the page with photo, price and link (through the ring-search function).
-   Otherwise the same search opens on each store's own site with one tap. */
-const SIM={};
+/* "Search design" lands here. The search words are built from the design, so nothing is retyped,
+   and the same search opens on each store's own site with one tap. */
+/* Search: the design becomes search words, and each store opens with them filled in. Nothing is fetched into the app. */
 function vSimilar(el){const d=design(S.ui.design)||S.designs[0];if(!d){location.hash='#designs';return}S.ui.design=d.id;
- S.ui.simQ=S.ui.simQ||{};const q=(S.ui.simQ[d.id]||searchTerms(d)).trim();const st=S.stores.find(x=>x.id===S.ui.simWhere);const where=st?st.id:'all';const pr=simPrice(d);
- const key=d.id+'|'+q+'|'+where+'|'+pr;const hit=SIM[key];
+ S.ui.simQ=S.ui.simQ||{};const q=(S.ui.simQ[d.id]||searchTerms(d)).trim();const pr=simPrice(d);
  const places=[['shopping','Google Shopping'],['images','Google Images'],['pinterest','Pinterest'],...S.stores.map(x=>[x.id,x.name])];
- const saved=r=>S.finds.some(x=>x.url===r.link);
- const results=!cloud.ready?(CLOUD_ON?`<div class="panel" style="padding:32px 24px;text-align:center"><h2>See photos and prices here</h2><p class="sub" style="margin:8px auto 16px">Sign in and matching pieces load on this page, ready to scroll and save.</p><button class="btn gold" id="sm-in">Sign in</button></div>`:'')
-  :!hit||hit.busy?'<div class="panel muted" style="padding:40px;text-align:center" id="sm-wait">Finding pieces like yours…</div>'
-  :hit.err?'<div class="panel" style="padding:32px 24px;text-align:center"><p class="err">Results could not be loaded just now. Try Search again, or open the search on a store below.</p></div>'
-  :hit.rows.length?`<div class="rgrid">${hit.rows.map((r,n)=>`<article class="panel rcard"><a href="${esc(r.link)}" target="_blank" rel="noopener" aria-label="${esc(r.title)}">${ph({url:r.image,note:r.title})}</a><div class="body"><div class="tt">${esc(r.title)}</div><div class="dd">${esc(r.store)}</div><div class="foot"><span class="price mono">${esc(r.price||'See site')}</span><div class="row" style="flex-wrap:nowrap;gap:4px"><button class="btn sm" data-keep="${n}" ${saved(r)?'disabled':''}>${saved(r)?'Saved':'Save'}</button><a class="btn sm ghost" href="${esc(r.link)}" target="_blank" rel="noopener">Open ↗</a></div></div></div></article>`).join('')}</div>`
-  :'<div class="panel muted" style="padding:40px;text-align:center">Nothing matched. Try fewer search words.</div>';
  el.innerHTML=`<div><a href="#design-${d.id}" class="btn ghost sm back" style="padding-left:0">← Back to design</a></div>
- <div class="head"><div><div class="eyebrow">Search · ${esc(pieceOf(d))}</div><h1>Pieces like yours</h1><p class="sub">Searched from the choices you made for “${esc(d.name)}”, so there is nothing to retype. Save one you like and it joins this design's finds and its brief.</p></div>
+ <div class="head"><div><div class="eyebrow">Search · ${esc(pieceOf(d))}</div><h1>Search the stores</h1><p class="sub">The choices you made for “${esc(d.name)}” are already written as search words. Open them on any store below. When you find a piece you like, paste its link under Saved finds on the design.</p></div>
   <div class="row"><select id="sm-d" class="filled" style="width:auto" aria-label="Design">${S.designs.map(x=>`<option value="${x.id}" ${x.id===d.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div></div>
  <form class="panel form2" id="sm-f">
   <div class="f wide"><label for="sm-q"><span>Search words</span><span class="hint">filled in from the design</span></label><textarea id="sm-q" rows="3">${esc(q)}</textarea></div>
-  <div class="f"><label for="sm-price"><span>Price range</span>${person(d.recipient)&&person(d.recipient).budget?`<span class="hint">from ${esc(person(d.recipient).name)}'s budget</span>`:''}</label><select id="sm-price" class="filled"><option value="">Any price</option>${O.budget.map(o=>`<option ${o===pr?'selected':''}>${esc(o)}</option>`).join('')}</select></div>
-  ${cloud.ready?`<div class="f"><label for="sm-where">Where to look</label><select id="sm-where" class="filled"><option value="all">All stores</option>${S.stores.map(x=>`<option value="${x.id}" ${x.id===where?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
-  <div class="f" style="justify-content:flex-end"><div class="row"><button class="btn gold" id="sm-go">Search again</button><button type="button" class="btn ghost" id="sm-reset">Reset words</button></div></div>`:`<div class="f wide"><div class="row"><button class="btn" id="sm-go">Update links</button><button type="button" class="btn ghost" id="sm-reset">Reset words</button></div></div>`}
+  <div class="f"><label for="sm-price"><span>Price range</span>${budgetOf(d)?`<span class="hint">from the budget</span>`:''}</label><select id="sm-price" class="filled"><option value="">Any price</option>${O.budget.map(o=>`<option ${o===pr?'selected':''}>${esc(o)}</option>`).join('')}</select></div>
+  <div class="f" style="justify-content:flex-end"><div class="row"><button class="btn" id="sm-go">Update links</button><button type="button" class="btn ghost" id="sm-reset">Reset words</button></div></div>
  </form>
- ${results}
- <section class="panel block"><header><h2>${cloud.ready?'Open the same search elsewhere':'Open this search'}</h2></header>
-  <div class="list">${places.map(([id,name])=>`<div class="li"><div><div class="tt">${esc(name)}</div></div><a class="btn sm" href="${esc(searchURL(q,id,pr))}" target="_blank" rel="noopener">Open ↗</a></div>`).join('')}</div></section>`;
+ <section class="panel block"><header><h2>Where to search</h2></header>
+  <div class="list">${places.map(([id,name])=>`<div class="li"><div><div class="tt">${esc(name)}</div></div><a class="btn sm gold" href="${esc(searchURL(q,id,pr))}" target="_blank" rel="noopener">Search ↗</a></div>`).join('')}</div></section>`;
  $('#sm-d').onchange=e=>{S.ui.design=e.target.value;save();render();window.scrollTo(0,0)};
  $('#sm-q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#sm-go').click()}};
  $('#sm-price').onchange=e=>{S.ui.simP=S.ui.simP||{};S.ui.simP[d.id]=e.target.value;save();render()};
- $('#sm-f').onsubmit=e=>{e.preventDefault();const v=$('#sm-q').value.replace(/\s+/g,' ').trim();if(v&&v!==searchTerms(d))S.ui.simQ[d.id]=v;else delete S.ui.simQ[d.id];const w=$('#sm-where');if(w)S.ui.simWhere=w.value;delete SIM[d.id+'|'+(v||searchTerms(d))+'|'+(w&&S.stores.find(x=>x.id===w.value)?w.value:'all')+'|'+pr];save();render()};
- $('#sm-reset').onclick=()=>{delete S.ui.simQ[d.id];save();render()};
- {const w=$('#sm-where');if(w)w.onchange=()=>{S.ui.simWhere=w.value;save();render()}}
- {const b=$('#sm-in');if(b)b.onclick=()=>authModal('in')}
- el.querySelectorAll('[data-keep]').forEach(b=>b.onclick=()=>{const r=hit.rows[+b.dataset.keep];const m=S.stores.find(x=>r.link.includes(x.domain));
-  const nf={id:'f'+uid(),url:r.link,store:m?m.name:(r.store||'Other'),desc:r.title.slice(0,90),tag:'Overall look',liked:true,design:d.id};if(r.price)nf.price=r.price;
-  if(r.image){const np=addWebPhoto(nf.id,r.image,r.link);if(np)nf.photo=np.id}
-  S.finds.unshift(nf);save();b.textContent='Saved';b.disabled=true;toast('Saved to this design\'s finds')});
- if(cloud.ready&&!hit&&q)simRun(key,q,st,pr)}
-async function simRun(key,q,st,pr){SIM[key]={busy:true};let out;const r=PRICE[pr];
- try{const {data,error}=await cloud.sb.functions.invoke('ring-search',{body:{q,store:st?st.name:'',min:r?r[0]:0,max:r?r[1]:0}});if(error)throw error;
-  out={rows:(Array.isArray(data&&data.results)?data.results:[]).filter(r=>r&&/^https:\/\//i.test(r.link||'')).filter(x=>{if(!r)return true;const n=priceNum(x.price);return isNaN(n)||(n>=r[0]*0.9&&(!r[1]||n<=r[1]*1.1))}).slice(0,40).map(r=>({title:String(r.title||'').slice(0,140),price:String(r.price||'').slice(0,24),store:String(r.store||'').slice(0,60),link:r.link,image:/^https:\/\//i.test(r.image||'')?r.image:''}))}}
- catch(e){out={err:true,rows:[]}}
- SIM[key]=out;if(view()==='similar'&&$('#sm-wait'))keepScroll()}
+ $('#sm-f').onsubmit=e=>{e.preventDefault();const v=$('#sm-q').value.replace(/\s+/g,' ').trim();if(v&&v!==searchTerms(d))S.ui.simQ[d.id]=v;else delete S.ui.simQ[d.id];save();render();toast('Links updated')};
+ $('#sm-reset').onclick=()=>{delete S.ui.simQ[d.id];save();render()}}
 
 /* ================= photos ================= */
 /* Real photos only: your own uploads, or a photo that already exists on a store's site. Nothing is drawn or generated. */
