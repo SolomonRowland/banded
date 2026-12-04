@@ -513,7 +513,7 @@ function vDesigner(el){const id=location.hash.slice(8);const d=design(id);if(!d)
  <div class="dhead"><div style="flex:1;min-width:240px"><div class="eyebrow">${esc(isSet?'Ring set':kindLabel(d))} · ${FORWHO[d.forWho]?FORWHO[d.forWho]+' · ':'for '}${esc(forNames(d))}</div><input class="title-input" id="d-name" value="${esc(d.name)}" aria-label="Design name"></div>
   <div class="row">${isRing(d)?`<select id="d-who" class="filled" style="width:auto" aria-label="Designed for">${d.forWho?'':'<option value="">Designed for…</option>'}${O.forWho.map(w=>`<option value="${w}" ${w===d.forWho?'selected':''}>For ${w==='Myself'?'myself':w.toLowerCase()}</option>`).join('')}</select>`:''}<select id="d-status" class="filled" style="width:auto">${O.status.map(s=>`<option ${s===d.status?'selected':''}>${s}</option>`).join('')}</select>
   <span class="stars" id="d-stars" aria-label="Rating">${[1,2,3,4,5].map(n=>`<button data-r="${n}" class="${n<=d.rating?'on':''}" aria-label="${n} stars">★</button>`).join('')}</span>
-  <button class="btn sm gold" id="d-search">Search design</button><button class="btn sm" id="d-brief">Brief</button><select id="d-more" style="width:auto" aria-label="More"><option value="">More</option><option value="guide">Guide</option><option value="share">Share link</option><option value="dup">Duplicate design</option><option value="del">Delete design</option></select></div></div>
+  <button class="btn sm gold" id="d-search">Search design</button><button class="btn sm" id="d-brief">Share</button><select id="d-more" style="width:auto" aria-label="More"><option value="">More</option><option value="guide">Guide</option><option value="dup">Duplicate design</option><option value="del">Delete design</option></select></div></div>
  ${isSet?`<div class="tabs" role="tablist">${d.rings.map((rr,j)=>{return `<button class="tab ${j===i?'on':''}" data-ring="${j}" role="tab">${esc(rr.role)}${rr.recipient&&rr.recipient!==d.recipient?` <span class="muted" style="font-weight:500">· ${esc(person(rr.recipient)?.name)}</span>`:''}</button>`}).join('')}</div>
  <div class="setnote"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b4f86" stroke-width="1.8" style="flex:none;margin-top:1px"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><div><b>Shared across the set:</b> ${d.sharedKeys.map(k=>LABEL[k]).join(', ')||'nothing yet'}. Tap <b>This ring</b> or <b>⛓ All rings</b> on any field to change what's shared. Size stays separate for a band sized to someone else.</div></div>`:''}
  <div class="designer">
@@ -564,7 +564,7 @@ function vDesigner(el){const id=location.hash.slice(8);const d=design(id);if(!d)
  $('#d-name').oninput=e=>{d.name=e.target.value;save()};
  $('#d-status').onchange=e=>{d.status=e.target.value;save()};{const w=$('#d-who');if(w)w.onchange=()=>{d.forWho=w.value;save();render()}}
  $('#d-stars').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;d.rating=+b.dataset.r===d.rating?0:+b.dataset.r;save();render()};
- $('#d-brief').onclick=()=>location.hash='#brief';
+ $('#d-brief').onclick=()=>shareSheet(d);
  $('#d-search').onclick=()=>{location.hash='#similar'};
  el.querySelectorAll('[data-take]').forEach(x=>x.onchange=()=>{d.takes=d.takes||{};if(x.value)d.takes[x.dataset.take]=x.value;else delete d.takes[x.dataset.take];save();keepScroll()});
  $('#ph-up').onclick=()=>$('#ph-file').click();
@@ -850,7 +850,7 @@ function vBrief(el,viewOnly){const d=design(S.ui.design)||S.designs[0];if(!d){lo
  const whoTiles=wearers.map(who).join('')+(takesText(d)?tile('What we think',[],'',`<p class="q">${esc(takesText(d))}</p>`):'');
  el.innerHTML=(viewOnly?`<div class="head"><div><div class="eyebrow">${APP} · shared brief</div><h1>${esc(pieceOf(d))} brief</h1><p class="sub">A read-only design brief. Nothing here can be changed.</p></div><div class="brief-tools"><button class="btn gold" id="b-pdf">Save as PDF</button></div></div>`
   :`<div><a href="#design-${d.id}" class="btn ghost sm back">← Back to design</a></div><div class="head"><div><div class="eyebrow">${esc(pieceOf(d))} brief</div><h1>Hand it to a jeweler</h1><p class="sub">One organized sheet with every spec, size, engraving and note. Save it as a PDF, or copy a read-only link to text a jeweler.</p></div>
-  <div class="brief-tools"><select id="b-d" class="filled" style="width:auto" aria-label="Design">${S.designs.map(x=>`<option value="${x.id}" ${x.id===d.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="btn" id="b-copy">Copy image prompt</button><button class="btn" id="b-link">Copy jeweler link</button><button class="btn gold" id="b-pdf">Save as PDF</button></div></div>`)+`
+  <div class="brief-tools"><select id="b-d" class="filled" style="width:auto" aria-label="Design">${S.designs.map(x=>`<option value="${x.id}" ${x.id===d.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="btn" id="b-copy">Copy image prompt</button><button class="btn" id="b-link">Copy link</button><button class="btn gold" id="b-pdf">Save as PDF</button></div></div>`)+`
  <article class="paper" id="paper">
   <header class="bh"><img class="bi" src="assets/icon-192.png" alt="" onerror="this.remove()"><div class="bn"><div class="wm">${APP}</div><small>${esc(pieceOf(d))} brief</small></div><div class="bd"><b>${today}</b><span>${dueInfo(d)?'Needed by '+longDate(dueInfo(d).due):'Status: '+esc(d.status)}</span></div></header>
   <div class="bt"><div class="eyebrow">${esc([pieceOf(d)==='Other ring'?kindLabel(d):pieceOf(d),FORWHO[d.forWho]||'',forNames(d)].filter(Boolean).join(' · '))}</div><h1>${esc(d.name)}</h1>
@@ -872,12 +872,25 @@ function vBrief(el,viewOnly){const d=design(S.ui.design)||S.designs[0];if(!d){lo
  </article>`;
  $('#b-pdf').onclick=()=>{if(FRAMED){toast('In the installed app this opens Print, where you choose Save as PDF. This preview has printing turned off.');return}window.print()};
  if(viewOnly)return;
- $('#b-link').onclick=async()=>{if(FRAMED){toast('Links work in the installed app. This preview cannot be linked to.');return}const ids=[...new Set(d.rings.map((r,i)=>wearer(d,i)))];const {quotes,takes,...dd}=d;
-  const link=location.href.split('#')[0]+'#b='+await packLink({v:1,design:dd,people:S.people.filter(p=>ids.includes(p.id)),photos:photosOf(d.id).filter(p=>p.url).map(p=>({id:p.id,url:p.url,page:p.page,note:p.note,text:p.text})),finds:dFinds(d).map(x=>({store:x.store,url:x.url,desc:x.desc}))});
-  const ok=()=>toast('Jeweler link copied. Paste it into a text or email.');navigator.clipboard?navigator.clipboard.writeText(link).then(ok,()=>prompt('Copy this link',link)):prompt('Copy this link',link)};
+ $('#b-link').onclick=async()=>{if(FRAMED){toast('Links work in the installed app. This preview cannot be linked to.');return}copyText(await briefLink(d),'Jeweler link copied. Paste it into a text or email.')};
  $('#b-d').onchange=e=>{S.ui.design=e.target.value;save();render()};
  $('#b-copy').onclick=()=>{navigator.clipboard?.writeText(prompt).then(()=>toast('Image prompt copied'),()=>{const r=document.createRange();r.selectNodeContents($('#b-prompt'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Prompt selected. Press Copy.')})};
 }
+async function briefLink(d){const ids=[...new Set(d.rings.map((r,i)=>wearer(d,i)))];const {quotes,takes,...dd}=d;
+ return location.href.split('#')[0]+'#b='+await packLink({v:1,design:dd,people:S.people.filter(p=>ids.includes(p.id)),photos:photosOf(d.id).filter(p=>p.url).map(p=>({id:p.id,url:p.url,page:p.page,note:p.note,text:p.text})),finds:dFinds(d).map(x=>({store:x.store,url:x.url,desc:x.desc}))})}
+function copyText(t,msg){const ok=()=>toast(msg);const no=()=>prompt('Copy this link',t);navigator.clipboard?navigator.clipboard.writeText(t).then(ok,no):no()}
+/* One place to send a design out: a read-only link, a PDF, or an editable copy. */
+function shareSheet(d){const L=$('#layer');const row=(k,t,s)=>`<button type="button" class="shrow" data-sh="${k}"><b>${t}</b><span>${s}</span></button>`;
+ L.innerHTML=`<div class="scrim" id="scrim"><div class="panel modal" role="dialog" aria-label="Share" style="width:min(460px,100%)"><div><div class="eyebrow">Share</div><h2 style="font-size:30px;margin-top:6px">${esc(d.name)}</h2></div>
+  <div class="shlist">${row('text','Text or email a link','A read-only brief for a jeweler. They can view and print it, not change it.')}${row('pdf','Save as PDF','Opens the brief ready to print or save.')}${row('view','View the brief','See the sheet before you send it.')}${row('copy','Send an editable copy','For your partner: they get their own copy of this design to change.')}</div>
+  <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="sh-x">Close</button></div></div></div>`;
+ const close=()=>L.innerHTML='';$('#sh-x').onclick=close;$('#scrim').onclick=e=>{if(e.target.id==='scrim')close()};
+ L.querySelectorAll('[data-sh]').forEach(b=>b.onclick=async()=>{const k=b.dataset.sh;
+  if(k==='copy'){shareModal(d);return}
+  if(k==='text'){if(FRAMED){toast('Links work in the installed app. This preview cannot be linked to.');return}const link=await briefLink(d);close();
+   if(navigator.share){try{await navigator.share({title:APP+': '+d.name,text:d.name+' · '+pieceOf(d).toLowerCase()+' brief',url:link});return}catch(e){if(e&&e.name==='AbortError')return}}
+   copyText(link,'Link copied. Paste it into a text or email.');return}
+  S.ui.design=d.id;close();location.hash='#brief';if(k==='pdf')setTimeout(()=>{if(FRAMED)toast('In the installed app this opens Print, where you choose Save as PDF.');else window.print()},450)})}
 /* A brief opened from a link: read-only, and nothing on this device is touched. */
 let VIEW_ONLY=false;
 async function briefPage(){let j=null;try{j=tidy(await unpackLink(location.hash.slice(3)))}catch(e){}

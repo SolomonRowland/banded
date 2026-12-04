@@ -479,6 +479,11 @@ table.cmp{border-collapse:separate;border-spacing:0;width:100%;min-width:720px}
 #gate.bview .wrap{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
 body:has(#gate.bview) .top,body:has(#gate.bview) .main,body:has(#gate.bview) .bottom{display:none}
 @media print{#gate.bview{display:block!important;position:static!important;padding:0!important;background:#fff!important;overflow:visible!important}}
+.shlist{display:flex;flex-direction:column;gap:8px}
+.shrow{display:flex;flex-direction:column;gap:3px;text-align:left;padding:14px 16px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}
+.shrow:hover,.shrow:focus-visible{border-color:var(--sapphire);background:var(--sapphire-tint);outline:none}
+.shrow b{font-family:var(--f-display);font-size:19px;font-weight:500}
+.shrow span{font-size:13px;color:var(--muted)}
 /* brief v2: tiles */
 .paper{padding:40px 44px;font-size:13px;border-radius:18px}
 .paper::before{display:none}
